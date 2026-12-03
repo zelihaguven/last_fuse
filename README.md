@@ -11,7 +11,9 @@ Four houses on one power line. Someone is locked inside each, and Fatih walks al
 - Four houses and four people to rescue (Ilgın, İclal, Zehra, İrem Eda), each with their own ability
 - A monster that reacts to noise; hide, run or stun it
 - A timed fuse task; failing it makes Fatih stronger
-- Good, middle and worst endings
+- Endings that change with who you saved, who you left and what you chose
+- Item locations are shuffled on every run
+- A three-storey house with rotten floorboards you can fall through
 - Watch mode and gallery: see the key moments without playing
 - Turkish and English
 - Keyboard and mouse, or touch controls
