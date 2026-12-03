@@ -251,6 +251,9 @@ tr: {
   noEscape: 'Benden kaçamazsın.', seen: 'SENİ GÖRDÜ. KAÇ.', sawHide: 'Seni dolaba girerken gördü.', doorSelf: 'Kapı kendi kendine kapandı.', dontgo: '"...gitme..."',
   gotKey: 'Paslı bir anahtar. Üstünde "I." yazıyor.', gotFuse: 'Sigorta. Kutu koridorun sonunda olmalı.', gotGun: 'Tabanca. Üç mermi. Daha fazlası yok.',
   gotMed: 'İlk yardım çantası (H ile kullan).', gotBat: 'Yedek pil. Fener yeniden dolu.', emptyBox: 'Sigorta yuvası boş.', power: 'Elektrik geldi. Uzun sürmeyecek.',
+  iclalAsk: 'Eray beni buraya kilitleyip yine Gürcistan\'a mı gitti?', chYes: '1 · Evet', chLibya: '2 · Hayır, Libya\'ya gitti',
+  iclalYes: 'Tabii gitti. Neyse. Önce yüzüğümü bulmalıyız, bu evde bir yerde düşürdüm. Bulursan karşılığını veririm. Sürgülü kapıları bana bırak.', iclalNo: 'Libya mı?! Eray\'ı bulup öldürmeliyim. Yürü. Sürgülü kapıları bana bırak.',
+  a_ring: 'Yüzüğü al', gotRing: 'Yüzüğüm! Al, tezgâhın altına sakladığım mermiler senin olsun.', o_ring: 'İclal\'in yüzüğünü bul. Bulursan fazladan mermi verir.', iclalRage: 'İntikamımı senden alacağım!', rageSay: 'Fatih\'in üstüne atıldı. Kaç!',
   ilginAsk: 'Sevgilim... onu gördün mü? Beni buraya o kilitledi. "Ses çıkarma, döneceğim" dedi. Dönmedi.', chFind: '1 · Onu bulalım', chLeave: '2 · Vakit yok, gidiyoruz',
   ilginFind: 'Bu evden çıkmış olamaz. Köşelere bak; korkunca hep bir köşeye siner. Çantam sende kalsın.', ilginLeave: 'Peki... Çantamı al. O yaklaşırsa Q\'ya bas, ben oyalarım.', should: '"Bulmalıydın..."',
   o_lover: 'Ilgın\'ın sevgilisini evde ara. Köşelere bak.', loverName: 'Ilgın\'ın sevgilisi', loverSay: 'Ilgın! Yaşıyorsun... Bende bir sis bombası var, tek bir tane. Gözlerinizi kapatın ve kapıya koşun!', interSmoke: 'Sis dağıldığında üçünüz de sokaktaydınız. ',
@@ -285,7 +288,7 @@ tr: {
   stats: (m, s, r, sh, b, p) => `Süre ${m}:${s} · kurtarılan ${r}/4 · ${sh} mermi · sigorta ${b} kez attı · ${p} puan`,
   whispers: ['gitme', 'buradayım', 'arkana bak', 'sessiz ol', 'kal'],
   house: n => `${n}. ev`, scExit: n => `Sigorta takılınca lambalar yanar, kilit sarıya döner ve ${n} saniye başlar. İki nottaki dört haneli kodu süre bitmeden girmelisin.`,
-  scSurv: { ilgin: 'Kilitli odada bekliyor. Onu bulunca sevgilisini sorar: ararsan evin bir köşesinde sis bombasıyla bekler ve sizi doğrudan dışarı çıkarır; aramazsan canının yarısı gider. Her iki durumda bir sargı verir ve Q ile Fatih\'i bir kez oyalar.', iclal: 'Eray Usta onu arka odaya kilitledi. Kurtarırsan sürgülü kileri açar; sonraki evlerde kilitli kapılar anahtarsız açılır.', zehra: 'Kendini alttaki odaya kilitledi. Ayıcığı Ege\'yi getirmeden yerinden kıpırdamaz. Getirirsen ona sarılır, iki sargı verir ve sonraki her evin başında bir tane daha.', irem: 'Ablası Nazen onu aşağıdaki odaya kilitledi. Kurtarırsan Fatih\'i iki kez oyalar. Dördünü de çıkarırsan iyi son açılır.' },
+  scSurv: { ilgin: 'Kilitli odada bekliyor. Onu bulunca sevgilisini sorar: ararsan evin bir köşesinde sis bombasıyla bekler ve sizi doğrudan dışarı çıkarır; aramazsan canının yarısı gider. Her iki durumda bir sargı verir ve Q ile Fatih\'i bir kez oyalar.', iclal: 'Eray Usta onu arka odaya kilitledi. Bulunca Eray\'ı sorar: "Evet" dersen yüzüğünü aratır ve bulursan fazladan mermi verir; "Libya" dersen Fatih\'le karşılaşınca ona saldırıp sana zaman kazandırır. Her durumda sürgülü kileri açar; sonraki evlerde kilitli kapılar anahtarsız açılır.', zehra: 'Kendini alttaki odaya kilitledi. Ayıcığı Ege\'yi getirmeden yerinden kıpırdamaz. Getirirsen ona sarılır, iki sargı verir ve sonraki her evin başında bir tane daha.', irem: 'Ablası Nazen onu aşağıdaki odaya kilitledi. Kurtarırsan Fatih\'i iki kez oyalar. Dördünü de çıkarırsan iyi son açılır.' },
   sc: [['Karşılaşma', 'Koridorun ucunda iki ışık belirir. Önce yavaş yürür; seni gördüğü an kollarını kaldırıp koşar. Fenerin titremeye başlaması yaklaştığının işaretidir.'],
        ['Kovalamaca', 'Yürüyerek ondan kaçamazsın: o 4,2 m/sn, sen 3,2. Koşarsan (5,4) açılırsın ama nefesin 6 saniyede biter. Yakalarsa 40 hasar.'],
        ['Saklanma', 'Dolabın içinden bakıyorsun. Girerken seni görmediyse odayı arar, bulamaz ve çekilir. Gördüyse dolaptan çekip çıkarır.'],
@@ -296,7 +299,7 @@ tr: {
       ['Eşyalar', 'Soldan sağa: anahtar (Ilgın\'ın odası), sigorta (çıkış kilidi), tabanca (3 mermi), ilk yardım çantası (+40 sağlık), yedek pil, not. Gizli kilerde ayrıca konserveler var.'],
       ['Koridor', 'Evin omurgası. Lambalar yalnızca sigorta takılıyken yanar. Canavar çoğu zaman buradan gelir.'],
       ['Evin dışı', 'Çıkış kapısının öbür yanı. Sokakta dört ev var, hepsinin penceresinde aynı titrek ışık. Her birinde kilitli bir kişi bekliyor.'],
-      ['Harita', 'Oyunda harita yok; bu yalnızca galeri için. S başlangıç · 1-3 notlar · K anahtar · F sigorta · B sigorta kutusu · G tabanca · + ilk yardım · P pil · E kurtarılacak kişi · D dolap · V kiler kapağı · L merdiven · Y konserve · A ayıcık Ege · mor: gizli geçit · kırmızı: kilitli kapı · mavi: sürgülü kapı · yeşil: çıkış.']]
+      ['Harita', 'Oyunda harita yok; bu yalnızca galeri için. S başlangıç · 1-3 notlar · K anahtar · F sigorta · B sigorta kutusu · G tabanca · + ilk yardım · P pil · E kurtarılacak kişi · D dolap · V kiler kapağı · L merdiven · Y konserve · A ayıcık Ege · O yüzük · mor: gizli geçit · kırmızı: kilitli kapı · mavi: sürgülü kapı · yeşil: çıkış.']]
 },
 en: {
   title: 'Last Fuse', sub: 'Four houses · Playable prototype',
@@ -319,6 +322,9 @@ en: {
   noEscape: 'You cannot escape me.', seen: 'IT SAW YOU. RUN.', sawHide: 'It watched you climb into the wardrobe.', doorSelf: 'The door closed by itself.', dontgo: '"...don\'t go..."',
   gotKey: 'A rusty key. It is engraved "I."', gotFuse: 'A fuse. The box must be at the end of the corridor.', gotGun: 'A pistol. Three rounds. There are no more.',
   gotMed: 'First-aid kit (press H to use).', gotBat: 'A spare battery. The flashlight is full again.', emptyBox: 'The fuse slot is empty.', power: 'The power is back. It will not last.',
+  iclalAsk: 'Did Eray lock me in here and run off to Georgia again?', chYes: '1 · Yes', chLibya: '2 · No, he went to Libya',
+  iclalYes: 'Of course he did. Never mind. First we have to find my ring, I dropped it somewhere in this house. Find it and I will make it worth your while. Leave bolted doors to me.', iclalNo: 'Libya?! I have to find Eray and kill him. Move. Leave bolted doors to me.',
+  a_ring: 'Take the ring', gotRing: 'My ring! Here, the rounds I hid under the workbench are yours.', o_ring: 'Find İclal\'s ring. She will give you extra rounds for it.', iclalRage: 'I will take my revenge on you!', rageSay: 'She throws herself at Fatih. Run!',
   ilginAsk: 'My love... have you seen him? He is the one who locked me in here. "Stay quiet, I will come back," he said. He never did.', chFind: '1 · Let us find him', chLeave: '2 · No time, we are leaving',
   ilginFind: 'He cannot have left this house. Check the corners; when he is scared he always curls up in one. Keep my kit.', ilginLeave: 'All right... Take my kit. If it gets close, press Q and I will draw it away.', should: '"You should have found him..."',
   o_lover: 'Search the house for Ilgın\'s lover. Check the corners.', loverName: 'Ilgın\'s lover', loverSay: 'Ilgın! You are alive... I have one smoke bomb, just one. Close your eyes and run for the door!', interSmoke: 'When the smoke cleared, all three of you were out on the street. ',
@@ -353,7 +359,7 @@ en: {
   stats: (m, s, r, sh, b, p) => `Time ${m}:${s} · rescued ${r}/4 · ${sh} rounds fired · fuse blew ${b} times · ${p} points`,
   whispers: ['don\'t go', 'I am here', 'behind you', 'be quiet', 'stay'],
   house: n => `House ${n}`, scExit: n => `With the fuse in, the lamps come on, the lock turns amber and ${n} seconds begin. Enter the four-digit code from the two notes before time runs out.`,
-  scSurv: { ilgin: 'She waits in the locked room. When you find her she asks about her lover: look for him and he is waiting in a corner with a smoke bomb that takes you straight out; refuse and you lose half your health. Either way she hands over a dressing and distracts Fatih once with Q.', iclal: 'Master Eray locked her in the back room. Rescue her and she opens the bolted storeroom; in later houses locked doors open without a key.', zehra: 'She locked herself in the room at the bottom and will not move without her teddy bear, Ege. Bring him and she hugs him, hands over two dressings, and one more at the start of each later house.', irem: 'Her sister Nazen locked her in the room downstairs. Rescue her and she distracts Fatih twice. Get all four out for the good ending.' },
+  scSurv: { ilgin: 'She waits in the locked room. When you find her she asks about her lover: look for him and he is waiting in a corner with a smoke bomb that takes you straight out; refuse and you lose half your health. Either way she hands over a dressing and distracts Fatih once with Q.', iclal: 'Master Eray locked her in the back room. She asks about him: say yes and she sends you after her ring, with extra rounds if you find it; say Libya and she attacks Fatih when he shows up, buying you time. Either way she opens the bolted storeroom, and in later houses locked doors open without a key.', zehra: 'She locked herself in the room at the bottom and will not move without her teddy bear, Ege. Bring him and she hugs him, hands over two dressings, and one more at the start of each later house.', irem: 'Her sister Nazen locked her in the room downstairs. Rescue her and she distracts Fatih twice. Get all four out for the good ending.' },
   sc: [['The encounter', 'Two lights appear at the end of the corridor. It walks slowly at first; the moment it sees you it raises its arms and runs. A flickering flashlight means it is close.'],
        ['The chase', 'You cannot walk away from it: it moves at 4.2 m/s, you at 3.2. Sprinting (5.4) opens the gap, but your breath lasts 6 seconds. A catch costs 40 health.'],
        ['Hiding', 'You are looking out of a wardrobe. If it did not see you climb in, it searches the room, finds nothing and leaves. If it did, it drags you out.'],
@@ -364,7 +370,7 @@ en: {
       ['Items', 'Left to right: key (Ilgın\'s room), fuse (exit lock), pistol (3 rounds), first-aid kit (+40 health), spare battery, note. The hidden cellar also holds canned food.'],
       ['The corridor', 'The spine of the house. The lamps only burn while the fuse is in. The monster usually arrives through here.'],
       ['Outside', 'The other side of the exit door. Four houses on the street, the same trembling light in each window. Someone is locked inside each one.'],
-      ['Map', 'There is no map in the game; this is for the gallery only. S start · 1-3 notes · K key · F fuse · B fuse box · G pistol · + first aid · P battery · E survivor · D wardrobe · V cellar hatch · L ladder · Y canned food · A Ege the bear · purple: secret passage · red: locked door · blue: bolted door · green: exit.']]
+      ['Map', 'There is no map in the game; this is for the gallery only. S start · 1-3 notes · K key · F fuse · B fuse box · G pistol · + first aid · P battery · E survivor · D wardrobe · V cellar hatch · L ladder · Y canned food · A Ege the bear · O ring · purple: secret passage · red: locked door · blue: bolted door · green: exit.']]
 }};
 let lang = 'tr', state = 'menu';
 try { lang = localStorage.getItem('ke_lang') || ((navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en'); } catch (e) {}
@@ -385,7 +391,7 @@ const LEVELS = [
     '#.#####D###.#####', '#.#k.b#..f#.#P..#', '#.#...#...H.#...#', '#.#W.V#.3.#.#..m#', '#.###D#####.#K###', '#..............B#', '#######X#########',
     '#########L.y..y##', '#########..y...##', '#########y.....##', '#################'] },
   { surv: 'iclal', sv: [9, 10], ex: [6, 8], hide: { w: [10, 1], yaw: -2.75, door: [11, 5], wp: [[11, 6], [11, 5], [11, 4], [11, 3], [11, 2], [11, 3], [11, 5], [11, 6]] }, timer: 90, hint: 2, corr: [6, 2, 14], lamps: [[4, 6], [11, 6], [6, 9]], map: [
-    '#################', '#S..D....#W..#1.#', '#...#....#...D..#', '#...#..T.D...#..#', '##D##....#.2.#m.#', '#...###D###D###D#', '#...............#',
+    '#################', '#S..D....#W..#1.#', '#...#....#...D..#', '#...#..T.D...#.r#', '##D##....#.2.#m.#', '#...###D###D###D#', '#...............#',
     '#D####.####R###.#', '#..k.#.#P.#g.m#.#', '#.W..#.K..#...#.#', '#f...#.#..#.y.#B#', '######X##########'] },
   { surv: 'zehra', sv: [3, 13], ex: [10, 10], hide: { w: [3, 1], yaw: 2.6, door: [2, 4], wp: [[2, 5], [2, 4], [2, 3], [1, 2], [2, 2], [2, 3], [2, 4], [2, 5]] }, timer: 90, hint: 2, corr: [5, 2, 14], lamps: [[4, 5], [11, 5], [8, 10]], map: [
     '#################', '#1.W#b.....t#..m#', '#...D...T...D...#', '#...#.......#..2#', '##D###D###D###D##', '#...............#', '#.###.#####.###.#',
@@ -506,6 +512,7 @@ function itemMesh(type) {
   else if (type === 'gun') { const m = glow(0x8f959e, .25); g.add(box(.05, .07, .3, m, 0, .05, 0), box(.045, .15, .07, m, 0, -.05, .1)); }
   else if (type === 'medkit') { g.add(box(.3, .2, .12, glow(0xd8d2c4, .25), 0, 0, 0)); const r = B_(0xb3201a); for (const z of [.066, -.066]) g.add(box(.14, .04, .01, r, 0, 0, z), box(.04, .14, .01, r, 0, 0, z)); }
   else if (type === 'food') g.add(cyl(.07, .07, .13, glow(0xa8432f, .35), 0, 0, 0), cyl(.072, .072, .02, glow(0x9a9a92, .2), 0, .07, 0), cyl(.071, .071, .05, glow(0xd8cfae, .3), 0, 0, 0));
+  else if (type === 'ring') { const m = glow(0xe0b84a, .6); const r = new THREE.Mesh(new THREE.TorusGeometry(.07, .016, 8, 20), m); g.add(r, sph(.028, glow(0xb3201a, .7), 0, .085, 0)); }
   else if (type === 'bear') { const f = glow(0x8a5a36, .3), d = glow(0xc9a47a, .3), k = B_(0x0c0a09); g.add(sph(.1, f, 0, -.04, 0), sph(.078, f, 0, .11, 0), sph(.03, f, -.06, .18, 0), sph(.03, f, .06, .18, 0), sph(.034, d, 0, .095, .062), sph(.012, k, -.028, .13, .066), sph(.012, k, .028, .13, .066), sph(.012, k, 0, .105, .094));
     for (const q of [-1, 1]) g.add(sph(.04, f, q * .105, 0, .02), sph(.045, f, q * .06, -.13, .04)); }
   else if (type === 'battery') g.add(cyl(.04, .04, .15, glow(0xb7d94a, .5), 0, 0, 0), cyl(.018, .018, .03, glow(0x8a8f99, .2), 0, .09, 0));
@@ -529,9 +536,9 @@ function makeDoor(cx, cz, lock) {
   doors.push(d); interact.push(d); return d;
 }
 const doorAt = (cx, cz) => doors.find(d => d.cx === cx && d.cz === cz);
-const ITEM = { t: 'bear', y: 'food', k: 'key', f: 'fuse', g: 'gun', m: 'medkit', b: 'battery', '1': 'note', '2': 'note', '3': 'note' };
+const ITEM = { r: 'ring', t: 'bear', y: 'food', k: 'key', f: 'fuse', g: 'gun', m: 'medkit', b: 'battery', '1': 'note', '2': 'note', '3': 'note' };
 function makeItem(ch, cx, cz) { const type = ITEM[ch], c = cellC(cx, cz), mesh = itemMesh(type); mesh.position.set(c.x, .95, c.z); world.add(mesh);
-  const it = { kind: 'item', type, n: +ch || 0, x: c.x, z: c.z, mesh, taken: false }; items.push(it); interact.push(it); }
+  const it = { kind: 'item', type, n: +ch || 0, x: c.x, z: c.z, mesh, taken: false }; if (type === 'ring') mesh.visible = false; items.push(it); interact.push(it); }
 function buildLevel(n) {
   LV = n; LEVEL = LEVELS[n]; MAP = LEVEL.map; H = MAP.length; W = MAP[0].length; grid = MAP.map(r => r.split(''));
   while (world.children.length) world.remove(world.children[0]);
@@ -577,7 +584,7 @@ function buildLevel(n) {
   if (S.bear) { S.mesh.remove(S.bear); S.bear = null; }
   LOVER.on = false; LOVER.mesh.visible = false; $('smoke').style.opacity = 0;
   if (LEVEL.lover) { const c = cellC(...LEVEL.lover); LOVER.x = c.x + .7; LOVER.z = c.z - .7; LOVER.mesh.position.set(LOVER.x, 0, LOVER.z); LOVER.mesh.rotation.y = -Math.PI * .75; interact.push(LOVER); }
-  Object.assign(G, { seekLover: false, smoke: false, hasBear: false, askedBear: false, notes: new Set(), hasKey: false, hasFuse: false, fuseIn: false, power: false, timer: 0, codeOk: false, knowsExit: false, knowsSurv: false, scares: 0, caught: 0, deaths: 0, blownH: 0 });
+  Object.assign(G, { seekRing: false, hasRing: false, rage: false, rageUsed: false, rageT: 0, seekLover: false, smoke: false, hasBear: false, askedBear: false, notes: new Set(), hasKey: false, hasFuse: false, fuseIn: false, power: false, timer: 0, codeOk: false, knowsExit: false, knowsSurv: false, scares: 0, caught: 0, deaths: 0, blownH: 0 });
   if (n > 0) { P.bat = 100; P.light = true; if (C.rescued.has('zehra')) G.medkits++; }
   hud.o = hud.p = hud.i = null;
   // odalar: kapılarla ayrılan zemin bölgeleri; ana koridora açık olan bölge oda sayılmaz
@@ -588,9 +595,15 @@ function buildLevel(n) {
   lastRegion = roomOf[startCell[1] * W + startCell[0]];
 }
 // Ilgın'ın sorusu: sevgilisini aramak (sis bombasıyla çıkış) ya da aramamak (canın yarısı gider)
-function choose(find) { if (modal !== 'choice') return; closeModal(); S.following = true; G.medkits++; C.decoys++; sfx.pick();
+let chFn = null;
+function ask(line, a, b, fn, pitch) { $('chWho').textContent = S.name; $('chText').textContent = '"' + t(line) + '"'; $('chA').textContent = t(a); $('chB').textContent = t(b); chFn = fn; speak(t(line), .9, pitch || 1.5, .95); openModal('choice'); }
+function choose(first) { if (modal !== 'choice') return; closeModal(); const f = chFn; chFn = null; if (f) f(first); }
+function ilginChoice(find) { S.following = true; G.medkits++; C.decoys++; sfx.pick();
   if (find) { G.seekLover = true; LOVER.on = true; LOVER.mesh.visible = true; say(S.name + ': "' + t('ilginFind') + '"', 8); speak(t('ilginFind'), .9, 1.5, .95); }
   else { P.hp = Math.max(1, Math.ceil(P.hp / 2)); $('hurt').style.opacity = .9; setTimeout(() => $('hurt').style.opacity = P.hp < 35 ? .35 : 0, 900); sfx.whisper(); flick = 2; say(t('should'), 6); speak(t('should'), 1, .5, .8); } }
+// İclal: "Evet" yüzük arayışını açar (bulunursa fazladan mermi); "Libya" derse Fatih'le karşılaşınca ona saldırıp zaman kazandırır
+function iclalChoice(yes) { S.following = true; sfx.pick(); const k = yes ? 'iclalYes' : 'iclalNo'; say(S.name + ': "' + t(k) + '"', 9); speak(t(k), .9, 1.4, 1);
+  if (yes) { G.seekRing = true; items.forEach(i => { if (i.type === 'ring' && !i.taken) i.mesh.visible = true; }); } else G.rage = true; }
 $('chA').onclick = () => choose(true); $('chB').onclick = () => choose(false);
 function houseDone(saved, how) { if (state !== 'play') return; C.notes += G.notes.size; C.cleared++; if (saved) C.rescued.add(S.id); if (!G.blownH) G.str = Math.max(0, G.str - 1);
   if (LV === LEVELS.length - 1) { end(C.rescued.size === LEVELS.length ? 'good' : 'mid'); return; }
@@ -784,7 +797,7 @@ function keypadPress(k) { if (k === 'C') entry = ''; else if (entry.length < 4) 
 '123456789C0'.split('').forEach(k => { const b = document.createElement('button'); b.textContent = k; b.onclick = () => keypadPress(k); $('padKeys').appendChild(b); });
 
 function label(o) {
-  if (o.kind === 'item') return o.type === 'note' ? t('a_read') : t('a_' + o.type);
+  if (o.kind === 'item') return o.type === 'ring' && !G.seekRing ? null : o.type === 'note' ? t('a_read') : t('a_' + o.type);
   if (o.kind === 'wardrobe') return t('a_hide');
   if (o.kind === 'hatch') return t('a_hatch'); if (o.kind === 'ladder') return t('a_ladder');
   if (o.kind === 'fusebox') return G.power ? null : G.fuseIn ? t('a_lever') : G.hasFuse ? t('a_insert') : t('a_box');
@@ -807,6 +820,7 @@ function use() {
     else if (o.type === 'fuse') { G.hasFuse = true; say(t('gotFuse')); addNoise(35); }
     else if (o.type === 'gun') { G.hasGun = true; G.ammo += LV ? 2 : 3; gunMesh.visible = true; say(t(LV ? 'gotAmmo' : 'gotGun')); }
     else if (o.type === 'medkit') { G.medkits++; say(t('gotMed')); }
+    else if (o.type === 'ring') { G.hasRing = true; G.hasGun = true; gunMesh.visible = true; G.ammo += 3; say('İclal: "' + t('gotRing') + '"', 7); speak(t('gotRing'), .9, 1.4, 1); }
     else if (o.type === 'bear') { G.hasBear = true; say(t('gotBear'), 5); }
     else if (o.type === 'battery') { P.bat = 100; say(t('gotBat')); }
     else if (o.type === 'food') { G.food++; P.hp = Math.min(100, P.hp + 10); say(t('gotFood')); } }
@@ -821,7 +835,8 @@ function use() {
     setTimeout(() => { if (state !== 'play') return; $('smoke').style.opacity = 1; burst({ f: 2400, type: 'highpass', q: 1, dur: 2.2, att: .05, vol: .35 }); sfx.slam(); }, 1400);
     setTimeout(() => { if (state === 'play') houseDone(true, 'smoke'); }, 3200); }
   else if (o.kind === 'survivor') { const id = S.id;
-    if (id === 'ilgin') { $('chWho').textContent = S.name; $('chText').textContent = '"' + t('ilginAsk') + '"'; $('chA').textContent = t('chFind'); $('chB').textContent = t('chLeave'); speak(t('ilginAsk'), .9, 1.5, .95); openModal('choice'); return; }
+    if (id === 'ilgin') { ask('ilginAsk', 'chFind', 'chLeave', ilginChoice); return; }
+    if (id === 'iclal') { ask('iclalAsk', 'chYes', 'chLibya', iclalChoice, 1.4); return; }
     if (id === 'zehra' && !G.hasBear) { G.askedBear = G.knowsSurv = true; sfx.click(); say('Zehra: "' + t('zehraAsk') + '"', 8); speak(t('zehraAsk'), .9, 1.3, .9); return; }   // Ege gelmeden ne sargı verir ne peşine takılır
     if (id === 'zehra') { G.hasBear = false; S.bear = itemMesh('bear'); S.bear.scale.setScalar(1.25); S.bear.position.set(0, 1.2, .2); S.mesh.add(S.bear); }
     S.following = true; sfx.pick(); if (id === 'ilgin') { G.medkits++; C.decoys++; } else if (id === 'zehra') G.medkits += 2; else if (id === 'irem') C.decoys += 2;
@@ -910,7 +925,7 @@ $('btnAgain').onclick = () => location.reload();
 /* ---------- Galeri / Gallery ---------- */
 const SC = ['enc', 'chase', 'hide', 'elif', 'exit'], GAL = ['scene', 'scene', 'scene', 'scene', 'scene', 'studio', 'studio', 'studio', 'interior', 'ext', 'map']; let galI = 0;
 function drawMap() { const c = $('mapCv'), g = c.getContext('2d'), s = 38; c.height = H * s; g.fillStyle = '#0b090b'; g.fillRect(0, 0, c.width, c.height); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 17px Inter, sans-serif';
-  const col = { '#': '#1c181c', D: '#8a6a45', K: '#b3201a', R: '#4f6f8f', X: '#6fae7a', H: '#6a4a8a', W: '#4a3a2a' }, sym = { t: 'A', V: 'V', L: 'L', y: 'Y', S: 'S', k: 'K', f: 'F', B: 'B', g: 'G', m: '+', b: 'P', P: 'E', W: 'D', '1': '1', '2': '2', '3': '3' };
+  const col = { '#': '#1c181c', D: '#8a6a45', K: '#b3201a', R: '#4f6f8f', X: '#6fae7a', H: '#6a4a8a', W: '#4a3a2a' }, sym = { r: 'O', t: 'A', V: 'V', L: 'L', y: 'Y', S: 'S', k: 'K', f: 'F', B: 'B', g: 'G', m: '+', b: 'P', P: 'E', W: 'D', '1': '1', '2': '2', '3': '3' };
   MAP.forEach((r, z) => r.split('').forEach((ch, x) => { g.fillStyle = col[ch] || '#3a3028'; g.fillRect(x * s + 1, z * s + 1, s - 2, s - 2);
     if (sym[ch]) { g.fillStyle = ch === 'P' ? '#9fb4d0' : ch === 'W' ? '#8f867a' : '#d9a441'; g.fillText(sym[ch], x * s + s / 2, z * s + s / 2 + 1); } })); }
 // Sahneler: oyunun kilit anlarını oynamadan izlemek için kendi kendine dönen kısa canlandırmalar
@@ -996,7 +1011,9 @@ function update(dt) {
   noise = Math.max(0, noise - 7 * dt);
   updateMonster(dt);
   if (state !== 'play') return;
-  if (S.following && !inCellar()) { const o = P.hidden ? P.prev : P, d = dist(S, o); if (d > 2.2) moveAgent(S, o, d > 5 ? 6 : 3.8, dt); }   // geride kalınca koşarak yetişir
+  if (G.rage && !G.rageUsed && S.following && M.active && M.state !== 'stun' && (M.state === 'chase' ? dist(M, P) < 9 : dist(M, P) < 6)) { G.rageUsed = true; G.rageT = 6; M.state = 'stun'; M.stun = 6; sfx.hit(); say('İclal: "' + t('iclalRage') + '" ' + t('rageSay'), 6); speak(t('iclalRage'), 1, 1.3, 1.1); }
+  if (G.rageT > 0) { G.rageT -= dt; if (M.active && dist(S, M) > 1.1) moveAgent(S, M, 7, dt); }
+  else if (S.following && !inCellar()) { const o = P.hidden ? P.prev : P, d = dist(S, o); if (d > 2.2) moveAgent(S, o, d > 5 ? 6 : 3.8, dt); }   // geride kalınca koşarak yetişir
   S.mesh.position.set(S.x, 0, S.z); if (S.face !== undefined) S.mesh.rotation.y = S.face;
   if (G.power) { G.timer -= dt; if (G.timer <= 0) { G.power = false; G.blown++; G.blownH++; G.str = Math.min(3, G.str + 1); sfx.off(); say(t('blown'), 4); noise = 160; lastNoise = { x: P.x, z: P.z }; flick = 2;
       if (inCellar()) M.cooldown = 0; else if (!M.active) { M.cooldown = 0; spawnMonster({ x: P.x, z: P.z }, true); } else { M.state = 'investigate'; M.target = { x: P.x, z: P.z }; } } }
@@ -1025,9 +1042,10 @@ function hud(dt) {
   if (S.following) inv.push('<span>' + t('i_with', S.name) + '</span>'); if (C.decoys) inv.push(t('i_decoy', C.decoys)); if (P.crouch) inv.push(t('i_crouch')); if (!P.light) inv.push(t('i_dark'));
   const ih = inv.join('<br>'); if (hud.i !== ih) { hud.i = ih; $('inv').innerHTML = ih; }
   const d1 = G.notes.has(1) ? code.slice(0, 2) : '??', d2 = G.notes.has(2) ? code.slice(2) : '??'; let o;
-  if (!G.knowsExit && !G.notes.size && !G.fuseIn && !G.askedBear && !G.seekLover) o = t('o_explore');
+  if (!G.knowsExit && !G.notes.size && !G.fuseIn && !G.askedBear && !G.seekLover && !G.seekRing) o = t('o_explore');
   else { o = `${t('o_lock')}: <b>${d1} ${d2}</b><br>` + t(G.power ? 'o_power' : G.fuseIn ? 'o_reset' : G.hasFuse ? 'o_insert' : 'o_find');
     if (G.seekLover && !G.smoke) o += '<br>' + t('o_lover');
+    if (G.seekRing && !G.hasRing) o += '<br>' + t('o_ring');
     if (G.askedBear && !S.following) o += '<br>' + t(G.hasBear ? 'o_bearGive' : 'o_bearFind'); else if (G.knowsSurv && !S.following) o += '<br>' + t(G.hasKey || C.rescued.has('iclal') ? 'o_elifKey' : 'o_elifNo', S.name); }
   if (hud.o !== o) { hud.o = o; $('objText').innerHTML = o; }
   const tm = $('timer'); tm.hidden = !G.power; if (G.power) { const s = Math.ceil(G.timer); tm.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); tm.style.color = G.timer < 15 ? 'var(--blood)' : 'var(--lamp)'; }
@@ -1055,7 +1073,7 @@ function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now;
   winLit.forEach(w => { const v = .55 + .45 * Math.sin(now / 130 + w.ph) * Math.sin(now / 370 + w.ph * 2); w.m.color.setRGB(.85 * v, .64 * v, .25 * v); });
   renderer.render(scene, camera); requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
-window.__g = { G, P, M, S, C, LEVELS, bfs, toCell, cellC, use, hurt, galStep, galHouse, scare, LOVER, choose, get roomOf() { return roomOf; }, get roomVisits() { return roomVisits; }, buildLevel, houseDone, spawnMonster, end, get doors() { return doors; }, get items() { return items; }, get code() { return code; }, get state() { return state; }, get lang() { return lang; }, get lv() { return LV; } };
+window.__g = { G, P, M, S, C, LEVELS, bfs, toCell, cellC, use, hurt, galStep, galHouse, scare, LOVER, choose, moveAgent, get roomOf() { return roomOf; }, get roomVisits() { return roomVisits; }, buildLevel, houseDone, spawnMonster, end, get doors() { return doors; }, get items() { return items; }, get code() { return code; }, get state() { return state; }, get lang() { return lang; }, get lv() { return LV; } };
 })();
 </script>
 </body>
