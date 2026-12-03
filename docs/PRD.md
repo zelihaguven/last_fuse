@@ -1,7 +1,5 @@
 # Last Fuse: Product requirements (PRD)
 
-> Bu belge oyunla birlikte güncellenen tasarım dokümanının dışa aktarımıdır (3 Aralık 2026). Belge İngilizce yazılmıştır.
-> Oyun tasarım dokümanı için: [GDD.md](GDD.md)
 
 ## 1. Summary
 
