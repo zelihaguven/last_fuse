@@ -264,7 +264,7 @@ tr: {
   say_ilgin: 'Seni o mu gönderdi? Boş ver. Çantamı al. O yaklaşırsa Q\'ya bas, ben oyalarım.', elifRun: 'Koş!', say_iclal: 'Eray Usta mı açtırdı? Sürgülü kapıları bana bırak. Bundan sonra kilitli kapı seni durdurmaz.', say_zehra: 'Ege... Buldun onu. Gel buraya yavrum. Al, iki sargı senin. Sonraki evde de çantam açık.', say_irem: 'Ablam nerede? Ben onu kandırmayı biliyorum. İki kere bağırırım, sen kaç.',
   next: 'Sıradaki ev', interK: n => `${n}. ev geride kaldı`, interSaved: n => `${n} seninle`, interLeft: n => `${n} içeride kaldı`, interNext: (n, nm) => `Sokağın karşısında ${n}. evin penceresinde aynı ışık titriyor. İçeride biri var: ${nm}.`, enter: n => `${n}. ev. Kapı arkandan kilitlendi.`,
   a_bar: 'Sürgülü kapı', barSay: 'İçeriden sürgülü. Bunu ancak bir çilingir açar.', barOpen: 'İclal sürgüyü bir telle açtı.', gotAmmo: 'Bir tabanca ve iki mermi.',
-  lockDead: 'Kilit ölü. Elektrik yok.', lockedSay: 'Kilitli. İçeriden biri kapıya vuruyor.', unlocked: 'Kilit açıldı.', empty: 'Boş.',
+  lockDead: 'Kilit ölü. Elektrik yok.', noKeyHere: 'Bu kapı anahtarla açılmaz; anahtar, içinden vurma sesi gelen kapıyı açar.', lockedSay: 'Kilitli. İçeriden biri kapıya vuruyor.', unlocked: 'Kilit açıldı.', empty: 'Boş.',
   stagger: 'Sendeledi. Çok sürmez.', noStop: 'Kurşun onu durdurmadı.', healed: 'Yaranı sardın.', decoy: 'Evin öbür ucundan bir bağırış geldi. Fatih sese döndü.',
   blown: 'Sigorta attı. Ev öfkeli.', secret: 'Duvar yere doğru kayıyor.', lesson: 'Seni yakaladı ve bıraktı. Bir dahakine bırakmayacak.',
   checkpoint: 'Uyandığın odada gözlerini açıyorsun. İkinci bir şansın olmayacak.', gotFood: 'Konserve. Karnın doyuyor (+10 sağlık, +50 puan).', down: 'Kilere iniyorsun. Burası sessiz.', up: 'Yukarı çıkıyorsun.', a_food: 'Konserveyi al', a_hatch: 'Zemin kapağını kaldır', a_ladder: 'Merdivenden çık', batDead: 'Fenerin pili bitti.', batLow: 'Fener titriyor. Pil azalıyor.',
@@ -335,7 +335,7 @@ en: {
   say_ilgin: 'Did he send you? Never mind. Take my kit. If it gets close, press Q and I will draw it away.', elifRun: 'Run!', say_iclal: 'Did Master Eray have you open this? Leave bolted doors to me. From now on a locked door will not stop you.', say_zehra: 'Ege... You found him. Come here, little one. Take these, two dressings. My bag stays open in the next house too.', say_irem: 'Where is my sister? I know how to trick him. I will shout twice, you run.',
   next: 'Next house', interK: n => `House ${n} is behind you`, interSaved: n => `${n} is with you`, interLeft: n => `${n} stayed inside`, interNext: (n, nm) => `Across the street the same light trembles in the window of house ${n}. Someone is inside: ${nm}.`, enter: n => `House ${n}. The door locks behind you.`,
   a_bar: 'Bolted door', barSay: 'Bolted from the inside. Only a locksmith could open this.', barOpen: 'İclal slips the bolt with a wire.', gotAmmo: 'A pistol and two rounds.',
-  lockDead: 'The lock is dead. No power.', lockedSay: 'Locked. Someone inside is knocking on the door.', unlocked: 'Unlocked.', empty: 'Empty.',
+  lockDead: 'The lock is dead. No power.', noKeyHere: 'The key does not fit this door; it opens the door with the knocking behind it.', lockedSay: 'Locked. Someone inside is knocking on the door.', unlocked: 'Unlocked.', empty: 'Empty.',
   stagger: 'It staggers. Not for long.', noStop: 'The bullet did not stop it.', healed: 'You dress the wound.', decoy: 'A shout comes from the far end of the house. Fatih turns toward it.',
   blown: 'The fuse blew. The house is angry.', secret: 'The wall sinks into the floor.', lesson: 'It caught you and let go. It will not let go next time.',
   checkpoint: 'You open your eyes in the room where you woke. There will be no second chance.', gotFood: 'Canned food. You eat (+10 health, +50 points).', down: 'You climb down into the cellar. It is quiet here.', up: 'You climb back up.', a_food: 'Take canned food', a_hatch: 'Lift the floor hatch', a_ladder: 'Climb the ladder', batDead: 'The flashlight battery is dead.', batLow: 'The flashlight flickers. The battery is running low.',
@@ -851,8 +851,8 @@ function use() {
     say(S.name + ': "' + t('say_' + id) + '"', 8); voice('say_' + id, .9, id === 'irem' ? 1.9 : 1.5, .95); }
   else if (o.kind === 'door') {
     if (o.lock === 'secret') { o.open = true; sfx.stone(); addNoise(20); say(t('secret')); return; }
-    if (o.lock === 'exit') { G.knowsExit = true; if (!G.power) { sfx.click(); say(t('lockDead')); } else { entry = ''; $('disp').textContent = '····'; openModal('keypad'); } return; }
-    if (o.lock === 'bar' && !o.unlocked) { if (S.following && S.id === 'iclal') { o.unlocked = true; say(t('barOpen')); } else { sfx.click(); say(t('barSay')); return; } }
+    if (o.lock === 'exit') { G.knowsExit = true; if (!G.power) { sfx.click(); say(t('lockDead') + (G.hasKey ? ' ' + t('noKeyHere') : ''), 5); } else { entry = ''; $('disp').textContent = '····'; openModal('keypad'); } return; }
+    if (o.lock === 'bar' && !o.unlocked) { if (S.following && S.id === 'iclal') { o.unlocked = true; say(t('barOpen')); } else { sfx.click(); say(t('barSay') + (G.hasKey ? ' ' + t('noKeyHere') : ''), 5); return; } }
     if (o.lock === 'key' && !o.unlocked) { if (!G.hasKey && !C.rescued.has('iclal')) { sfx.click(); addNoise(8); G.knowsSurv = true; say(t('lockedSay')); return; } o.unlocked = true; say(t('unlocked')); }
     const [px, pz] = toCell(P.x, P.z), [mx, mz] = toCell(M.x, M.z);
     if (o.open && ((px === o.cx && pz === o.cz) || (M.active && mx === o.cx && mz === o.cz))) return;
