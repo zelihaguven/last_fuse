@@ -17,6 +17,7 @@ Four houses on one power line. Someone is locked inside each, and Fatih walks al
 - İyi, orta ve en kötü son
 - İzleme modu ve galeri: oynamadan kilit anları izle
 - Türkçe ve İngilizce
+- Klavye-fare ve dokunmatik denetim
 - Tüm sesler tarayıcıda üretilir; ses dosyası yok
 
 ## Kontroller / Controls
@@ -32,6 +33,9 @@ Four houses on one power line. Someone is locked inside each, and Fatih walks al
 | H | Sargı kullan / Use first aid |
 | J / Tab | Günlük / Journal |
 | Fare / Mouse | Bak, sol tık veya Boşluk ile ateş / Look, left click or Space to fire |
+
+**Telefon / Phone:** Telefonu yan tut. Sol yarıda sürükleyerek yürü (halkanın dışına itersen koşarsın), sağ yarıda sürükleyerek bak, düğmeler sağ altta.
+Hold the phone sideways. Drag on the left half to walk (push past the ring to sprint), drag on the right half to look, buttons at the bottom right.
 
 ## Geliştirme / Development
 
