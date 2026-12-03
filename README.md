@@ -30,6 +30,7 @@ Four houses on one power line. Someone is locked inside each, and Fatih walks al
 | Q | Distract |
 | H | Use first aid |
 | J / Tab | Journal |
+| M | Map (3 times per house) |
 | Mouse | Look; left click or Space to fire |
 
 **Phone:** Hold the phone sideways. Drag on the left half to walk (push past the ring to sprint), drag on the right half to look. The buttons are at the bottom right.
@@ -43,12 +44,9 @@ For anyone curious about how the game was designed:
 
 ## Voice credits
 
-The opening narration was generated with [Piper](https://github.com/OHF-Voice/piper1-gpl), a free text-to-speech engine, and is embedded in `index.html`.
+All voices were generated with [Chatterbox Multilingual](https://github.com/resemble-ai/chatterbox) (MIT), a free text-to-speech model. Each voice is steered by a short synthetic reference clip made with a [Piper](https://github.com/OHF-Voice/piper1-gpl) English voice: the narrator, Enes and Fatih `ryan`, Ilgın `kristin`, İclal `ljspeech`, Zehra `amy`, İrem Eda `hfc_female`. Chatterbox output carries an inaudible watermark that marks it as AI-generated.
 
-- Turkish: `tr_TR-dfki-medium`, trained on the [DFKI OT dataset](https://github.com/marytts/dfki-ot-data/) (CC BY-NC-SA 4.0, non-commercial)
-- English: `en_US-kristin-medium`, trained on public-domain LibriVox recordings
-
-Character lines (`audio/vo/`) were generated with [Chatterbox Multilingual](https://github.com/resemble-ai/chatterbox) (MIT). Each character has its own voice, steered by a short synthetic reference clip made with a Piper English voice: Ilgın `kristin`, İclal `ljspeech`, Zehra `amy`, İrem Eda `hfc_female`, Enes and Fatih `ryan`. Chatterbox output carries an inaudible watermark that marks it as AI-generated. If a clip fails to load, the game falls back to the browser's speech synthesis.
+The opening narration is embedded in `index.html`; character lines load from `audio/vo/`. If a clip fails to load, the game falls back to the browser's speech synthesis.
 
 ## Audio files
 
