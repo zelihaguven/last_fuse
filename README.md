@@ -48,6 +48,16 @@ The opening narration was generated with [Piper](https://github.com/OHF-Voice/pi
 - Turkish: `tr_TR-dfki-medium`, trained on the [DFKI OT dataset](https://github.com/marytts/dfki-ot-data/) (CC BY-NC-SA 4.0, non-commercial)
 - English: `en_US-kristin-medium`, trained on public-domain LibriVox recordings
 
+Character lines (`audio/vo/`) were generated with [Chatterbox Multilingual](https://github.com/resemble-ai/chatterbox) (MIT). Each character has its own voice, steered by a short synthetic reference clip made with a Piper English voice: Ilgın `kristin`, İclal `ljspeech`, Zehra `amy`, İrem Eda `hfc_female`, Enes and Fatih `ryan`. Chatterbox output carries an inaudible watermark that marks it as AI-generated. If a clip fails to load, the game falls back to the browser's speech synthesis.
+
+## Audio files
+
+Everything you hear is in `audio/`:
+
+- `audio/vo/tr`, `audio/vo/en`: character lines (mp3), used by the game
+- `audio/intro/tr`, `audio/intro/en`: the opening narration (mp3); the game uses the copies embedded in `index.html`
+- `audio/sfx`: every sound effect and ambience layer rendered to WAV. In the game these are synthesised live with Web Audio, so the files are a reference export
+
 ## Development
 
 The whole game is one file, `index.html`, with no build step. three.js r128 loads from cdnjs and the fonts from Google Fonts.

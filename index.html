@@ -596,13 +596,13 @@ function buildLevel(n) {
 }
 // Ilgın'ın sorusu: sevgilisini aramak (sis bombasıyla çıkış) ya da aramamak (canın yarısı gider)
 let chFn = null;
-function ask(line, a, b, fn, pitch) { $('chWho').textContent = S.name; $('chText').textContent = '"' + t(line) + '"'; $('chA').textContent = t(a); $('chB').textContent = t(b); chFn = fn; speak(t(line), .9, pitch || 1.5, .95); openModal('choice'); }
+function ask(line, a, b, fn, pitch) { $('chWho').textContent = S.name; $('chText').textContent = '"' + t(line) + '"'; $('chA').textContent = t(a); $('chB').textContent = t(b); chFn = fn; voice(line, .9, pitch || 1.5, .95); openModal('choice'); }
 function choose(first) { if (modal !== 'choice') return; closeModal(); const f = chFn; chFn = null; if (f) f(first); }
 function ilginChoice(find) { S.following = true; G.medkits++; C.decoys++; sfx.pick();
-  if (find) { G.seekLover = true; LOVER.on = true; LOVER.mesh.visible = true; say(S.name + ': "' + t('ilginFind') + '"', 8); speak(t('ilginFind'), .9, 1.5, .95); }
-  else { P.hp = Math.max(1, Math.ceil(P.hp / 2)); $('hurt').style.opacity = .9; setTimeout(() => $('hurt').style.opacity = P.hp < 35 ? .35 : 0, 900); sfx.whisper(); flick = 2; say(t('should'), 6); speak(t('should'), 1, .5, .8); } }
+  if (find) { G.seekLover = true; LOVER.on = true; LOVER.mesh.visible = true; say(S.name + ': "' + t('ilginFind') + '"', 8); voice('ilginFind', .9, 1.5, .95); }
+  else { P.hp = Math.max(1, Math.ceil(P.hp / 2)); $('hurt').style.opacity = .9; setTimeout(() => $('hurt').style.opacity = P.hp < 35 ? .35 : 0, 900); sfx.whisper(); flick = 2; say(t('should'), 6); voice('should', 1, .5, .8); } }
 // İclal: "Evet" yüzük arayışını açar (bulunursa fazladan mermi); "Libya" derse Fatih'le karşılaşınca ona saldırıp zaman kazandırır
-function iclalChoice(yes) { S.following = true; sfx.pick(); const k = yes ? 'iclalYes' : 'iclalNo'; say(S.name + ': "' + t(k) + '"', 9); speak(t(k), .9, 1.4, 1);
+function iclalChoice(yes) { S.following = true; sfx.pick(); const k = yes ? 'iclalYes' : 'iclalNo'; say(S.name + ': "' + t(k) + '"', 9); voice(k, .9, 1.4, 1);
   if (yes) { G.seekRing = true; items.forEach(i => { if (i.type === 'ring' && !i.taken) i.mesh.visible = true; }); } else G.rage = true; }
 $('chA').onclick = () => choose(true); $('chB').onclick = () => choose(false);
 function houseDone(saved, how) { if (state !== 'play') return; C.notes += G.notes.size; C.cleared++; if (saved) C.rescued.add(S.id); if (!G.blownH) G.str = Math.max(0, G.str - 1);
@@ -619,7 +619,7 @@ const shadow = { mesh: makeMonster(false), t: 0, vx: 0 };
 const scare = { mesh: makeMonster(true), t: 0 }; let roomOf = [], roomVisits = {}, lastRegion = -1;
 function scareNow() { const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); let d = 1.15; while (d > .5 && solidAt(P.x + fx * d, P.z + fz * d)) d -= .15;
   const m = scare.mesh, x = P.x + fx * d, z = P.z + fz * d; m.position.set(x, -.85, z); m.rotation.y = Math.atan2(P.x - x, P.z - z); m.userData.arms.forEach(a => a.rotation.x = -1.3); m.visible = true; scare.t = 1.2; P.pitch = 0;
-  sfx.sting(); tone({ f: 90, to: 45, dur: 1.1, vol: .3, type: 'sawtooth' }); $('hurt').style.opacity = .7; flick = 2.5; say(t('noEscape'), 4); speak(t('noEscape'), 1, .4, .8); }
+  sfx.sting(); tone({ f: 90, to: 45, dur: 1.1, vol: .3, type: 'sawtooth' }); $('hurt').style.opacity = .7; flick = 2.5; say(t('noEscape'), 4); voice('noEscape', 1, .4, .8); }
 const LOVER = { kind: 'lover', mesh: makeMan(), x: 0, z: 0, on: false };
 const S = { kind: 'survivor', mesh: makeElif(), x: 0, z: 0, following: false, used: false, path: null, repath: 0 };
 
@@ -683,6 +683,10 @@ function tone(o) { if (!AC) return; const t0 = AC.currentTime + (o.at || 0), s =
 function speak(txt, vol, pitch, rate) { try { const ss = window.speechSynthesis; if (!ss || !window.SpeechSynthesisUtterance) return;
   const vs = ss.getVoices(), v = vs.find(x => x.lang && x.lang.toLowerCase().startsWith(lang)); if (!v && (lang === 'tr' || vs.length)) return;
   const u = new SpeechSynthesisUtterance(txt); if (v) u.voice = v; u.lang = lang === 'tr' ? 'tr-TR' : 'en-US'; u.volume = vol; u.pitch = pitch; u.rate = rate; ss.speak(u); } catch (e) {} }
+// Karakter replikleri: audio/vo/<dil>/<anahtar>.mp3 (önceden üretilmiş sesler). Dosya çalmazsa tarayıcı sentezine düşer.
+let voxCur = null;
+function voice(key, vol, pitch, rate, txt) { const fb = () => speak(txt || t(key), vol, pitch, rate);
+  try { const a = new Audio('audio/vo/' + lang + '/' + key + '.mp3'); a.volume = Math.min(1, vol); a.onerror = fb; if (!txt) { if (voxCur) voxCur.pause(); voxCur = a; } const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) { fb(); } }
 const sfx = {
   step: v => burst({ f: rnd(300, 500), dur: .09, vol: v }),
   door: () => { burst({ f: 500, dur: .35, vol: .25, type: 'bandpass', q: 3 }); tone({ f: 180, to: 90, dur: .3, vol: .12, type: 'triangle' }); },
@@ -690,7 +694,7 @@ const sfx = {
   stone: () => { burst({ f: 140, dur: 1.6, vol: .5, att: .3 }); tone({ f: 44, to: 38, dur: 1.6, vol: .4, att: .3 }); },
   pick: () => { tone({ f: 660, dur: .12, vol: .12 }); tone({ f: 990, dur: .18, vol: .1, at: .08 }); },
   whisper: () => { const p = rnd(-1, 1); for (let i = 0; i < 5; i++) burst({ f: rnd(1800, 3200), type: 'bandpass', q: 6, dur: rnd(.15, .4), att: .08, vol: .13, pan: p, at: i * rnd(.12, .26) });
-    const w = t('whispers'); speak(w[(Math.random() * w.length) | 0], .45, .2, .65); },
+    const w = t('whispers'), i = (Math.random() * w.length) | 0; voice('wh' + i, .5, .2, .65, w[i]); },
   sting: () => { for (const f of [311, 329, 466, 493]) tone({ f, to: f * .94, dur: 1.6, vol: .13, type: 'sawtooth', att: .02 }); burst({ f: 2400, type: 'highpass', dur: .5, vol: .18 }); },
   shot: () => { burst({ f: 3000, dur: .35, vol: 1 }); tone({ f: 140, to: 40, dur: .25, vol: .8 }); },
   click: () => burst({ f: 3000, type: 'highpass', dur: .04, vol: .3 }),
@@ -820,7 +824,7 @@ function use() {
     else if (o.type === 'fuse') { G.hasFuse = true; say(t('gotFuse')); addNoise(35); }
     else if (o.type === 'gun') { G.hasGun = true; G.ammo += LV ? 2 : 3; gunMesh.visible = true; say(t(LV ? 'gotAmmo' : 'gotGun')); }
     else if (o.type === 'medkit') { G.medkits++; say(t('gotMed')); }
-    else if (o.type === 'ring') { G.hasRing = true; G.hasGun = true; gunMesh.visible = true; G.ammo += 3; say('İclal: "' + t('gotRing') + '"', 7); speak(t('gotRing'), .9, 1.4, 1); }
+    else if (o.type === 'ring') { G.hasRing = true; G.hasGun = true; gunMesh.visible = true; G.ammo += 3; say('İclal: "' + t('gotRing') + '"', 7); voice('gotRing', .9, 1.4, 1); }
     else if (o.type === 'bear') { G.hasBear = true; say(t('gotBear'), 5); }
     else if (o.type === 'battery') { P.bat = 100; say(t('gotBat')); }
     else if (o.type === 'food') { G.food++; P.hp = Math.min(100, P.hp + 10); say(t('gotFood')); } }
@@ -830,17 +834,17 @@ function use() {
   else if (o.kind === 'fusebox') { if (!G.fuseIn && !G.hasFuse) { say(t('emptyBox')); return; }
     if (!G.fuseIn) { G.fuseIn = true; G.hasFuse = false; }
     G.power = true; G.timer = G.blownH ? 60 : LEVEL.timer; sfx.power(); addNoise(45); say(t('power')); }
-  else if (o.kind === 'lover') { G.smoke = true; say(t('loverName') + ': "' + t('loverSay') + '"', 6); speak(t('loverSay'), .9, .9, 1);
+  else if (o.kind === 'lover') { G.smoke = true; say(t('loverName') + ': "' + t('loverSay') + '"', 6); voice('loverSay', .9, .9, 1);
     Object.assign(M, { active: false, state: 'absent', cooldown: 99 }); M.mesh.visible = false; noise = 0;
     setTimeout(() => { if (state !== 'play') return; $('smoke').style.opacity = 1; burst({ f: 2400, type: 'highpass', q: 1, dur: 2.2, att: .05, vol: .35 }); sfx.slam(); }, 1400);
     setTimeout(() => { if (state === 'play') houseDone(true, 'smoke'); }, 3200); }
   else if (o.kind === 'survivor') { const id = S.id;
     if (id === 'ilgin') { ask('ilginAsk', 'chFind', 'chLeave', ilginChoice); return; }
     if (id === 'iclal') { ask('iclalAsk', 'chYes', 'chLibya', iclalChoice, 1.4); return; }
-    if (id === 'zehra' && !G.hasBear) { G.askedBear = G.knowsSurv = true; sfx.click(); say('Zehra: "' + t('zehraAsk') + '"', 8); speak(t('zehraAsk'), .9, 1.3, .9); return; }   // Ege gelmeden ne sargı verir ne peşine takılır
+    if (id === 'zehra' && !G.hasBear) { G.askedBear = G.knowsSurv = true; sfx.click(); say('Zehra: "' + t('zehraAsk') + '"', 8); voice('zehraAsk', .9, 1.3, .9); return; }   // Ege gelmeden ne sargı verir ne peşine takılır
     if (id === 'zehra') { G.hasBear = false; S.bear = itemMesh('bear'); S.bear.scale.setScalar(1.25); S.bear.position.set(0, 1.2, .2); S.mesh.add(S.bear); }
     S.following = true; sfx.pick(); if (id === 'ilgin') { G.medkits++; C.decoys++; } else if (id === 'zehra') G.medkits += 2; else if (id === 'irem') C.decoys += 2;
-    say(S.name + ': "' + t('say_' + id) + '"', 8); speak(t('say_' + id), .9, id === 'irem' ? 1.9 : 1.5, .95); }
+    say(S.name + ': "' + t('say_' + id) + '"', 8); voice('say_' + id, .9, id === 'irem' ? 1.9 : 1.5, .95); }
   else if (o.kind === 'door') {
     if (o.lock === 'secret') { o.open = true; sfx.stone(); addNoise(20); say(t('secret')); return; }
     if (o.lock === 'exit') { G.knowsExit = true; if (!G.power) { sfx.click(); say(t('lockDead')); } else { entry = ''; $('disp').textContent = '····'; openModal('keypad'); } return; }
@@ -858,7 +862,7 @@ function fire() { if (!G.hasGun || P.hidden || state !== 'play' || paused || mod
   else if (M.blind <= 0) { M.state = 'chase'; M.sinceSeen = 0; M.lastKnown = { x: P.x, z: P.z }; } }
 function heal() { if (G.medkits > 0 && P.hp < 100) { G.medkits--; P.hp = Math.min(100, P.hp + 40); sfx.pick(); $('hurt').style.opacity = 0; say(t('healed'), 2); } }
 function distract() { if (!C.decoys || !M.active) return; C.decoys--; const { dd } = bfsMap(...toCell(P.x, P.z)); let far = 0, fc = 0; for (let i = 0; i < dd.length; i++) if (dd[i] > far) { far = dd[i]; fc = i; }
-  M.state = 'investigate'; M.target = cellC(fc % W, (fc / W) | 0); M.blind = 7; M.path = null; M.sinceSeen = 99; sfx.slam(); say(t('decoy'), 4); speak(t('elifRun'), 1, 1.6, 1.2); }
+  M.state = 'investigate'; M.target = cellC(fc % W, (fc / W) | 0); M.blind = 7; M.path = null; M.sinceSeen = 99; sfx.slam(); say(t('decoy'), 4); voice('elifRun', 1, 1.6, 1.2); }
 
 /* ---------- Girdi / Input ---------- */
 const keys = {}; let dragging = false;
@@ -1011,7 +1015,7 @@ function update(dt) {
   noise = Math.max(0, noise - 7 * dt);
   updateMonster(dt);
   if (state !== 'play') return;
-  if (G.rage && !G.rageUsed && S.following && M.active && M.state !== 'stun' && (M.state === 'chase' ? dist(M, P) < 9 : dist(M, P) < 6)) { G.rageUsed = true; G.rageT = 6; M.state = 'stun'; M.stun = 6; sfx.hit(); say('İclal: "' + t('iclalRage') + '" ' + t('rageSay'), 6); speak(t('iclalRage'), 1, 1.3, 1.1); }
+  if (G.rage && !G.rageUsed && S.following && M.active && M.state !== 'stun' && (M.state === 'chase' ? dist(M, P) < 9 : dist(M, P) < 6)) { G.rageUsed = true; G.rageT = 6; M.state = 'stun'; M.stun = 6; sfx.hit(); say('İclal: "' + t('iclalRage') + '" ' + t('rageSay'), 6); voice('iclalRage', 1, 1.3, 1.1); }
   if (G.rageT > 0) { G.rageT -= dt; if (M.active && dist(S, M) > 1.1) moveAgent(S, M, 7, dt); }
   else if (S.following && !inCellar()) { const o = P.hidden ? P.prev : P, d = dist(S, o); if (d > 2.2) moveAgent(S, o, d > 5 ? 6 : 3.8, dt); }   // geride kalınca koşarak yetişir
   S.mesh.position.set(S.x, 0, S.z); if (S.face !== undefined) S.mesh.rotation.y = S.face;
