@@ -235,7 +235,7 @@ tr: {
   kphint: 'Klavyeden de yazabilirsin. Esc: vazgeç', again: 'Yeniden dene', back: 'Geri',
   lab_obj: 'Hedef', lab_noise: 'Gürültü', lab_hp: 'Sağlık', lab_st: 'Nefes', lab_bat: 'Fener pili', loadErr: '3B kütüphanesi yüklenemedi. Sayfayı yenilemeyi dene.',
   wake: 'Başın zonkluyor. Burası neresi?', heard: 'Ev sesini duydu.', woke: 'Bir şey uyandı.', gone: 'Ayak sesleri kesildi. Şimdilik.',
-  seen: 'SENİ GÖRDÜ. KAÇ.', sawHide: 'Seni dolaba girerken gördü.', doorSelf: 'Kapı kendi kendine kapandı.', dontgo: '"...gitme..."',
+  noEscape: 'Benden kaçamazsın.', seen: 'SENİ GÖRDÜ. KAÇ.', sawHide: 'Seni dolaba girerken gördü.', doorSelf: 'Kapı kendi kendine kapandı.', dontgo: '"...gitme..."',
   gotKey: 'Paslı bir anahtar. Üstünde "I." yazıyor.', gotFuse: 'Sigorta. Kutu koridorun sonunda olmalı.', gotGun: 'Tabanca. Üç mermi. Daha fazlası yok.',
   gotMed: 'İlk yardım çantası (H ile kullan).', gotBat: 'Yedek pil. Fener yeniden dolu.', emptyBox: 'Sigorta yuvası boş.', power: 'Elektrik geldi. Uzun sürmeyecek.',
   say_ilgin: 'Seni o mu gönderdi? Boş ver. Çantamı al. O yaklaşırsa Q\'ya bas, ben oyalarım.', elifRun: 'Koş!', say_iclal: 'Eray Usta mı açtırdı? Sürgülü kapıları bana bırak. Bundan sonra kilitli kapı seni durdurmaz.', say_zehra: 'Yaralı mısın? Al, iki sargı. Sonraki evde de çantam açık.', say_irem: 'Ablam nerede? Ben onu kandırmayı biliyorum. İki kere bağırırım, sen kaç.',
@@ -294,7 +294,7 @@ en: {
   kphint: 'You can type on the keyboard too. Esc: cancel', again: 'Try again', back: 'Back',
   lab_obj: 'Objective', lab_noise: 'Noise', lab_hp: 'Health', lab_st: 'Breath', lab_bat: 'Flashlight', loadErr: 'The 3D library failed to load. Try refreshing the page.',
   wake: 'Your head is pounding. Where is this?', heard: 'The house heard you.', woke: 'Something woke up.', gone: 'The footsteps stop. For now.',
-  seen: 'IT SAW YOU. RUN.', sawHide: 'It watched you climb into the wardrobe.', doorSelf: 'The door closed by itself.', dontgo: '"...don\'t go..."',
+  noEscape: 'You cannot escape me.', seen: 'IT SAW YOU. RUN.', sawHide: 'It watched you climb into the wardrobe.', doorSelf: 'The door closed by itself.', dontgo: '"...don\'t go..."',
   gotKey: 'A rusty key. It is engraved "I."', gotFuse: 'A fuse. The box must be at the end of the corridor.', gotGun: 'A pistol. Three rounds. There are no more.',
   gotMed: 'First-aid kit (press H to use).', gotBat: 'A spare battery. The flashlight is full again.', emptyBox: 'The fuse slot is empty.', power: 'The power is back. It will not last.',
   say_ilgin: 'Did he send you? Never mind. Take my kit. If it gets close, press Q and I will draw it away.', elifRun: 'Run!', say_iclal: 'Did Master Eray have you open this? Leave bolted doors to me. From now on a locked door will not stop you.', say_zehra: 'Are you hurt? Here, two dressings. My bag stays open in the next house too.', say_irem: 'Where is my sister? I know how to trick him. I will shout twice, you run.',
@@ -543,6 +543,12 @@ function buildLevel(n) {
   Object.assign(G, { notes: new Set(), hasKey: false, hasFuse: false, fuseIn: false, power: false, timer: 0, codeOk: false, knowsExit: false, knowsSurv: false, scares: 0, caught: 0, deaths: 0, blownH: 0 });
   if (n > 0) { P.bat = 100; P.light = true; if (C.rescued.has('zehra')) G.medkits++; }
   hud.o = hud.p = hud.i = null;
+  // odalar: kapılarla ayrılan zemin bölgeleri; ana koridora açık olan bölge oda sayılmaz
+  roomOf = new Int16Array(W * H).fill(-1); roomVisits = {}; scare.t = 0; scare.mesh.visible = false; let rid = 0; const zMax = LEVEL.cellarZ || H;
+  for (let z = 0; z < zMax; z++) for (let x = 0; x < W; x++) if (grid[z][x] === '.' && roomOf[z * W + x] < 0) { const q = [[x, z]]; roomOf[z * W + x] = rid;
+    while (q.length) { const [a, b] = q.pop(); for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = a + dx, nz = b + dz; if (nz < zMax && grid[nz] && grid[nz][nx] === '.' && roomOf[nz * W + nx] < 0) { roomOf[nz * W + nx] = rid; q.push([nx, nz]); } } } rid++; }
+  const hall = roomOf[LEVEL.corr[0] * W + LEVEL.corr[1]]; for (let i = 0; i < roomOf.length; i++) if (roomOf[i] === hall) roomOf[i] = -2;
+  lastRegion = roomOf[startCell[1] * W + startCell[0]];
 }
 function houseDone(saved) { if (state !== 'play') return; C.notes += G.notes.size; C.cleared++; if (saved) C.rescued.add(S.id); if (!G.blownH) G.str = Math.max(0, G.str - 1);
   if (LV === LEVELS.length - 1) { end(C.rescued.size === LEVELS.length ? 'good' : 'mid'); return; }
@@ -554,6 +560,11 @@ $('btnNext').onclick = () => { $('end').hidden = true; $('btnNext').hidden = tru
 
 const M = { mesh: makeMonster(true), active: false, state: 'absent', x: 0, z: 0, path: null, repath: 0, target: null, lastKnown: null, sinceSeen: 99, atkCd: 0, stun: 0, searchT: 0, cooldown: 14, aggro: 0, hits: 0, blind: 0 };
 const shadow = { mesh: makeMonster(false), t: 0, vx: 0 };
+// Döngü korkutması: aynı odaya dördüncü girişte Fatih yüzünün dibinde belirir
+const scare = { mesh: makeMonster(true), t: 0 }; let roomOf = [], roomVisits = {}, lastRegion = -1;
+function scareNow() { const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); let d = 1.15; while (d > .5 && solidAt(P.x + fx * d, P.z + fz * d)) d -= .15;
+  const m = scare.mesh, x = P.x + fx * d, z = P.z + fz * d; m.position.set(x, -.85, z); m.rotation.y = Math.atan2(P.x - x, P.z - z); m.userData.arms.forEach(a => a.rotation.x = -1.3); m.visible = true; scare.t = 1.2; P.pitch = 0;
+  sfx.sting(); tone({ f: 90, to: 45, dur: 1.1, vol: .3, type: 'sawtooth' }); $('hurt').style.opacity = .7; flick = 2.5; say(t('noEscape'), 4); speak(t('noEscape'), 1, .4, .8); }
 const S = { kind: 'survivor', mesh: makeElif(), x: 0, z: 0, following: false, used: false, path: null, repath: 0 };
 
 /* ---------- Evin dışı / Exterior ---------- */
@@ -725,7 +736,7 @@ function openModal(id) { modal = id; $(id).hidden = false; if (document.pointerL
 function closeModal() { if (!modal) return; $(modal).hidden = true; modal = null; tryLock(); cv.focus(); }
 let entry = '';
 function keypadPress(k) { if (k === 'C') entry = ''; else if (entry.length < 4) entry += k; sfx.beep(700 + 60 * (+k || 0)); addNoise(3); const d = $('disp'); d.classList.remove('bad'); d.textContent = entry.padEnd(4, '·');
-  if (entry.length === 4) { if (entry === code) { G.codeOk = true; sfx.beep(1320); closeModal(); houseDone(S.following && dist(S, P) < 9); }
+  if (entry.length === 4) { if (entry === code) { G.codeOk = true; sfx.beep(1320); closeModal(); houseDone(S.following); }
     else { d.classList.add('bad'); sfx.beep(180); addNoise(18); entry = ''; setTimeout(() => { if (modal === 'keypad') d.textContent = '····'; }, 500); } } }
 '123456789C0'.split('').forEach(k => { const b = document.createElement('button'); b.textContent = k; b.onclick = () => keypadPress(k); $('padKeys').appendChild(b); });
 
@@ -907,6 +918,9 @@ function updatePlayer(dt) {
   const [cx, cz] = toCell(P.x, P.z), key = cx + ',' + cz;
   if (key !== lastCell) { const prev = lastCell && lastCell.split(',').map(Number); lastCell = key;
     if (prev) { const d = doorAt(prev[0], prev[1]); if (d && d.open && !d.lock && !M.active && (G.scares < 1 || Math.random() < .12)) { G.scares++; setTimeout(() => { slam(d); if (G.scares === 1) say(t('doorSelf'), 3); }, 500); } }
+    { const r = inCellar() ? -1 : roomOf[cz * W + cx]; if (r !== -1 && r !== undefined && r !== lastRegion) { lastRegion = r;
+        if (r >= 0 && (roomVisits[r] || 0) < 4) { roomVisits[r] = (roomVisits[r] || 0) + 1; }
+        if (r >= 0 && roomVisits[r] >= 4 && !M.active && !P.hidden) { roomVisits[r] = 0; scareNow(); } } }
     if (trigCell && cx === trigCell[0] && cz === trigCell[1]) { trigCell = null; doors.forEach(d => { if (Math.abs(d.cx - cx) <= 2 && Math.abs(d.cz - cz) <= 2) slam(d); }); sfx.whisper(); flick = 1.5; say(t('dontgo'), 3); }
     if (cz === LEVEL.corr[0] && !shadowDone) { shadowDone = true; const fx = cx < 8 ? LEVEL.corr[2] : LEVEL.corr[1], c = cellC(fx, cz); shadow.mesh.position.set(c.x, 0, c.z); shadow.mesh.visible = true; shadow.t = .9; shadow.vx = cx < 8 ? 4 : -4; tone({ f: 233, to: 220, dur: 1.2, vol: .1, type: 'sawtooth' }); }
   }
@@ -917,10 +931,11 @@ function update(dt) {
   noise = Math.max(0, noise - 7 * dt);
   updateMonster(dt);
   if (state !== 'play') return;
-  if (S.following && !P.hidden && !inCellar() && dist(S, P) > 2.2) moveAgent(S, P, 3.6, dt);
+  if (S.following && !inCellar()) { const o = P.hidden ? P.prev : P, d = dist(S, o); if (d > 2.2) moveAgent(S, o, d > 5 ? 6 : 3.8, dt); }   // geride kalınca koşarak yetişir
   S.mesh.position.set(S.x, 0, S.z); if (S.face !== undefined) S.mesh.rotation.y = S.face;
   if (G.power) { G.timer -= dt; if (G.timer <= 0) { G.power = false; G.blown++; G.blownH++; G.str = Math.min(3, G.str + 1); sfx.off(); say(t('blown'), 4); noise = 160; lastNoise = { x: P.x, z: P.z }; flick = 2;
       if (inCellar()) M.cooldown = 0; else if (!M.active) { M.cooldown = 0; spawnMonster({ x: P.x, z: P.z }, true); } else { M.state = 'investigate'; M.target = { x: P.x, z: P.z }; } } }
+  if (scare.t > 0) { scare.t -= dt; scare.mesh.position.y = -.85 + Math.sin(time * 40) * .02; if (scare.t <= 0) { scare.mesh.visible = false; $('hurt').style.opacity = P.hp < 35 ? .35 : 0; noise = 160; lastNoise = { x: P.x, z: P.z }; M.cooldown = Math.min(M.cooldown, 2); } }
   if (shadow.t > 0) { shadow.t -= dt; shadow.mesh.position.x += shadow.vx * dt; if (shadow.t <= 0) shadow.mesh.visible = false; }
   for (const d of doors) { d.ang += ((d.open ? (d.lock === 'secret' ? 1 : 1.45) : 0) - d.ang) * Math.min(1, dt * (d.lock === 'secret' ? 1.6 : 7));
     if (d.lock === 'secret') d.pivot.position.y = WH / 2 - d.ang * WH * 1.03; else d.pivot.rotation.y = d.base + d.ang; }
@@ -974,7 +989,7 @@ function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now;
   winLit.forEach(w => { const v = .55 + .45 * Math.sin(now / 130 + w.ph) * Math.sin(now / 370 + w.ph * 2); w.m.color.setRGB(.85 * v, .64 * v, .25 * v); });
   renderer.render(scene, camera); requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
-window.__g = { G, P, M, S, C, LEVELS, bfs, toCell, cellC, use, hurt, galStep, galHouse, buildLevel, houseDone, spawnMonster, end, get doors() { return doors; }, get items() { return items; }, get code() { return code; }, get state() { return state; }, get lang() { return lang; }, get lv() { return LV; } };
+window.__g = { G, P, M, S, C, LEVELS, bfs, toCell, cellC, use, hurt, galStep, galHouse, scare, get roomOf() { return roomOf; }, get roomVisits() { return roomVisits; }, buildLevel, houseDone, spawnMonster, end, get doors() { return doors; }, get items() { return items; }, get code() { return code; }, get state() { return state; }, get lang() { return lang; }, get lv() { return LV; } };
 })();
 </script>
 </body>
