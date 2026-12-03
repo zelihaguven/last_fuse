@@ -633,7 +633,7 @@ function iclalChoice(yes) { S.following = true; C.iclalAns = yes; sfx.pick(); co
 $('chA').onclick = () => choose(true); $('chB').onclick = () => choose(false);
 function houseDone(saved, how) { if (state !== 'play') return; C.notes += G.notes.size; C.cleared++; if (saved) C.rescued.add(S.id); if (!G.blownH) G.str = Math.max(0, G.str - 1);
   if (LV === LEVELS.length - 1) { end('out'); return; }
-  state = 'inter'; setTimeout(() => $('smoke').style.opacity = 0, 900); if (document.pointerLockElement) document.exitPointerLock(); if (AC) growlG.gain.value = 0; exitDoor.open = true; sfx.door();
+  state = 'inter'; setTimeout(() => $('smoke').style.opacity = 0, 900); if (document.pointerLockElement) document.exitPointerLock(); if (AC) { growlG.gain.value = 0; tensG.gain.value = 0; } exitDoor.open = true; sfx.door();
   $('endKind').textContent = t('interK', LV + 1); $('endTitle').textContent = t(saved ? 'interSaved' : 'interLeft', S.name); $('endBody').classList.add('all'); $('endBody').onclick = null; $('endBody').textContent = (how === 'smoke' ? t('interSmoke') : '') + t('interNext', LV + 2, SURV[LEVELS[LV + 1].surv].name); $('endStats').textContent = '';
   $('btnAgain').hidden = true; $('btnNext').hidden = false;
   setTimeout(() => { $('hud').hidden = true; $('pause').hidden = true; setView('ext'); $('end').hidden = false; }, 600); }
@@ -663,9 +663,9 @@ function stagePass() { const [px, pz] = toCell(P.x, P.z), { dd } = bfsMap(px, pz
   Object.assign(ghost, { mode: 'pass', x: a.x, z: a.z, goals: [vc, b], t: 16, path: null, repath: 0, stepT: 0 }); ghost.mesh.position.set(a.x, 0, a.z); ghost.mesh.visible = true;
   if (!G.passSaid) { G.passSaid = true; say(t('passSay'), 4); } return true; }
 function behindYou() { const bx = Math.sin(P.yaw), bz = Math.cos(P.yaw); let d = 3.2; while (d > 1.5 && (solidAt(P.x + bx * d, P.z + bz * d) || !los(P, { x: P.x + bx * d, z: P.z + bz * d }))) d -= .3; if (d <= 1.5) return false;
-  Object.assign(ghost, { mode: 'behind', x: P.x + bx * d, z: P.z + bz * d, t: 8, seen: 0 }); ghost.mesh.position.set(ghost.x, 0, ghost.z); ghost.mesh.rotation.y = Math.atan2(P.x - ghost.x, P.z - ghost.z); ghost.mesh.userData.arms.forEach(a => a.rotation.x = -.24); ghost.mesh.visible = true;
-  shMesh.position.set(P.x - bx * 2.1, .03, P.z - bz * 2.1); shMesh.rotation.y = P.yaw; shMesh.material.opacity = .7; shMesh.visible = true; bhL.position.set(ghost.x + bx * .9, 2.1, ghost.z + bz * .9);
-  const p = rnd(-.3, .3); for (let i = 0; i < 4; i++) burst({ f: rnd(1800, 3200), type: 'bandpass', q: 6, dur: rnd(.15, .4), att: .08, vol: .12, pan: p, at: i * rnd(.12, .26) }); voice('wh2', .8, .2, .65, t('whispers')[2]); return true; }
+  Object.assign(ghost, { mode: 'behind', x: P.x + bx * d, z: P.z + bz * d, t: 11, seen: 0, stepT: .6 }); ghost.mesh.position.set(ghost.x, 0, ghost.z); ghost.mesh.rotation.y = Math.atan2(P.x - ghost.x, P.z - ghost.z); ghost.mesh.userData.arms.forEach(a => a.rotation.x = -.24); ghost.mesh.visible = true;
+  shMesh.position.set(P.x - bx * 2.1, .03, P.z - bz * 2.1); shMesh.rotation.y = P.yaw; shMesh.material.opacity = .9; shMesh.scale.set(1.5, 1, 1); shMesh.visible = true; bhL.position.set(ghost.x + bx * .9, 2.1, ghost.z + bz * .9);
+  const p = rnd(-.3, .3); for (let i = 0; i < 4; i++) burst({ f: rnd(1800, 3200), type: 'bandpass', q: 6, dur: rnd(.15, .4), att: .08, vol: .12, pan: p, at: i * rnd(.12, .26) }); voice('wh2', 1, .2, .65, t('whispers')[2]); tone({ f: 58, to: 42, dur: 2, vol: .28, type: 'sawtooth', att: .2 }); flick = 1.2; return true; }
 function ghostStep() { const dx = ghost.x - P.x, dz = ghost.z - P.z, d = Math.hypot(dx, dz) || 1, vol = clamp(.5 - d * .028, .06, .45), pan = clamp((dx * Math.cos(P.yaw) - dz * Math.sin(P.yaw)) / d, -1, 1);
   burst({ f: 190, dur: .13, vol, pan }); tone({ f: 62, to: 40, dur: .12, vol: vol * .8, pan }); burst({ f: 1400, type: 'bandpass', q: 5, dur: .04, vol: vol * .35, pan, at: .22 }); }
 function updateExtras(dt) {
@@ -685,7 +685,10 @@ function updateExtras(dt) {
     if (dist(ghost, P) < 2.2 || noise >= thr()) { const gx = ghost.x, gz = ghost.z; ghostOff(); Object.assign(M, { active: true, x: gx, z: gz, state: 'chase', lastKnown: { x: P.x, z: P.z }, target: { x: P.x, z: P.z }, path: null, repath: 0, sinceSeen: 0, stun: 0, blind: 0 }); M.mesh.visible = true; M.aggro++; G.seen++; sfx.sting(); say(t('seen'), 2.5); }
     return; }
   if (ghost.mode === 'behind') { ghost.t -= dt; const dx = ghost.x - P.x, dz = ghost.z - P.z, d = Math.hypot(dx, dz) || 1; if ((dx * -Math.sin(P.yaw) + dz * -Math.cos(P.yaw)) / d > .6) ghost.seen += dt;
-    shMesh.material.opacity = Math.min(.7, ghost.t * .25); bhL.intensity = Math.min(1.3, (8 - ghost.t) * 2.5, ghost.t * .5) * (.85 + Math.sin(time * 23) * .15); if (ghost.seen > .7 || ghost.t <= 0 || M.active || d > 9) ghostOff(); return; }
+    if (d > 1.5 && ghost.seen <= 0) { const nx = ghost.x - dx / d * .38 * dt, nz = ghost.z - dz / d * .38 * dt; if (!solidAt(nx, nz)) { ghost.x = nx; ghost.z = nz; ghost.mesh.position.set(nx, 0, nz); } }   // sen bakmadıkça sokulur
+    ghost.mesh.rotation.y = Math.atan2(P.x - ghost.x, P.z - ghost.z); bhL.position.set(ghost.x + dx / d * .9, 2.1, ghost.z + dz / d * .9);
+    ghost.stepT -= dt; if (ghost.stepT <= 0) { ghost.stepT = 1.5; burst({ f: 520, type: 'bandpass', q: 1.2, dur: .9, att: .35, vol: clamp(.5 - d * .1, .12, .4) }); }   // ensende hırıltılı nefes
+    shMesh.material.opacity = Math.min(.9, ghost.t * .3); bhL.intensity = Math.min(2.6, (11 - ghost.t) * 3, ghost.t * .6) * (.8 + Math.sin(time * 23) * .2); if (ghost.seen > .9 || ghost.t <= 0 || M.active || d > 9) ghostOff(); return; }
   if (M.active || Z.on || G.zT > 0 || inCellar() || P.hidden || modal) return;
   G.passT -= dt; G.behindT -= dt;
   if (G.passT <= 0) G.passT = stagePass() ? rnd(50, 80) : 5; else if (G.behindT <= 0) G.behindT = behindYou() ? rnd(70, 110) : 7; }
@@ -725,7 +728,7 @@ function setView(v) { view = v; scene.fog.density = v === 'play' || v === 'inter
   if (v !== 'play') flash.intensity = v === 'interior' ? 1.7 : 0; }
 
 /* ---------- Ses / Audio ---------- */
-let AC = null, master, nbuf, growlG;
+let AC = null, master, nbuf, growlG, tensG;
 function initAudio() {
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
   master = AC.createGain(); master.gain.value = .85; master.connect(AC.destination);
@@ -737,6 +740,9 @@ function initAudio() {
   const wind = loop(330, 'bandpass', .035), lfo = AC.createOscillator(), lg = AC.createGain(); lfo.frequency.value = .07; lg.gain.value = .03; lfo.connect(lg); lg.connect(wind.gain); lfo.start();
   growlG = AC.createGain(); growlG.gain.value = 0; const gl = AC.createBiquadFilter(); gl.frequency.value = 220; growlG.connect(gl); gl.connect(master);
   for (const f of [52, 55.7]) { const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(growlG); o.start(); }
+  // Gerilim katmanı: tehdit yaklaştıkça yükselen, titreyen uyumsuz yaylılar
+  tensG = AC.createGain(); tensG.gain.value = 0; const tf = AC.createBiquadFilter(); tf.frequency.value = 900; const trem = AC.createGain(); trem.gain.value = .7; const tl = AC.createOscillator(), tlg = AC.createGain(); tl.frequency.value = 9; tlg.gain.value = .3; tl.connect(tlg); tlg.connect(trem.gain); tl.start();
+  tensG.connect(tf); tf.connect(trem); trem.connect(master); for (const f of [110, 116.5, 155.6, 233.1, 247]) { const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = rnd(-12, 12); o.connect(tensG); o.start(); }
   try { speechSynthesis.getVoices(); } catch (e) {}
 }
 function out(g, pan) { if (pan && AC.createStereoPanner) { const p = AC.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(master); } else g.connect(master); }
@@ -765,7 +771,7 @@ const sfx = {
   stone: () => { burst({ f: 140, dur: 1.6, vol: .5, att: .3 }); tone({ f: 44, to: 38, dur: 1.6, vol: .4, att: .3 }); },
   pick: () => { tone({ f: 660, dur: .12, vol: .12 }); tone({ f: 990, dur: .18, vol: .1, at: .08 }); },
   whisper: () => { const p = rnd(-1, 1); for (let i = 0; i < 5; i++) burst({ f: rnd(1800, 3200), type: 'bandpass', q: 6, dur: rnd(.15, .4), att: .08, vol: .13, pan: p, at: i * rnd(.12, .26) });
-    const w = t('whispers'); let i = (Math.random() * (w.length - 1)) | 0; if (i >= 2) i++; voice('wh' + i, .5, .2, .65, w[i]); },
+    const w = t('whispers'); let i = (Math.random() * (w.length - 1)) | 0; if (i >= 2) i++; voice('wh' + i, .6, .2, .65, w[i]); tone({ f: 58, to: 44, dur: 1.5, vol: .16, type: 'sawtooth', att: .15 }); },
   sting: () => { for (const f of [311, 329, 466, 493]) tone({ f, to: f * .94, dur: 1.6, vol: .13, type: 'sawtooth', att: .02 }); burst({ f: 2400, type: 'highpass', dur: .5, vol: .18 }); },
   shot: () => { burst({ f: 3000, dur: .35, vol: 1 }); tone({ f: 140, to: 40, dur: .25, vol: .8 }); },
   click: () => burst({ f: 3000, type: 'highpass', dur: .04, vol: .3 }),
@@ -1064,7 +1070,7 @@ function galCam(now, dt) { const a = RM ? .6 : now / 3500, gi = galI - SC.length
 
 /* ---------- Oyuncu / Player ---------- */
 function solidAt(x, z) { const r = .42; for (const [ox, oz] of [[-r, -r], [r, -r], [-r, r], [r, r]]) { const [cx, cz] = toCell(x + ox, z + oz); if (blocked(cx, cz)) return true; } return false; }
-let lastCell = null, hbT = 0, whisperT = 25, ambT = 6, flick = 0, lowWarned = false;
+let danT = 0, lastCell = null, hbT = 0, whisperT = 25, ambT = 6, flick = 0, lowWarned = false;
 function updatePlayer(dt) {
   if (keys.ArrowLeft) P.yaw += 2 * dt; if (keys.ArrowRight) P.yaw -= 2 * dt; if (keys.ArrowUp) P.pitch = Math.min(1.3, P.pitch + 1.4 * dt); if (keys.ArrowDown) P.pitch = Math.max(-1.3, P.pitch - 1.4 * dt);
   let mx = 0, mz = 0; if (!P.hidden) { if (keys.KeyW) mz -= 1; if (keys.KeyS) mz += 1; if (keys.KeyA) mx -= 1; if (keys.KeyD) mx += 1; mx += tmx; mz += tmz; }
@@ -1105,13 +1111,15 @@ function update(dt) {
   for (const d of doors) { d.ang += ((d.open ? (d.lock === 'secret' ? 1 : 1.45) : 0) - d.ang) * Math.min(1, dt * (d.lock === 'secret' ? 1.6 : 7));
     if (d.lock === 'secret') d.pivot.position.y = WH / 2 - d.ang * WH * 1.03; else d.pivot.rotation.y = d.base + d.ang; }
   for (const it of items) if (!it.taken) { it.mesh.rotation.y += dt * 1.2; it.mesh.position.y = .95 + Math.sin(time * 2 + it.x) * .05; }
-  flick = Math.max(0, flick - dt); const near = M.active ? dist(M, P) : 99;
+  flick = Math.max(0, flick - dt); const near = Math.min(M.active ? dist(M, P) : 99, ghost.mode ? dist(ghost, P) : 99, Z.on ? dist(Z, P) : 99), threat = near < 99;
   let fi = P.light ? 1.7 : 0; if (fi && (flick > 0 || near < 9 || P.bat < 20) && Math.random() < .25) fi *= rnd(.1, .8); flash.intensity = fi;
   lamps.forEach(o => { o.l.intensity = (G.power ? 1.1 : .28) * (Math.random() < .04 ? .3 : 1) * (flick > 0 ? rnd(0, 1) : 1); o.b.material.color.setHex(G.power ? 0xffd9a0 : 0x6b5030); });
   fuseBox.led.material.color.setHex(G.power ? 0x33dd55 : 0x551111);
   const ec = G.power ? 0xe0a84a : 0xff2a1a; exitGlow.color.setHex(ec); exitLed.material.color.setHex(ec); exitGlow.intensity = .5 + Math.sin(time * 3) * .15;
-  if (AC) { growlG.gain.value += ((M.active ? clamp(1 - near / 14, 0, 1) * (M.state === 'chase' ? .5 : .22) : 0) - growlG.gain.value) * .1;
-    hbT -= dt; if ((M.active && near < 16) || P.hp < 35) { if (hbT <= 0) { sfx.heart(); hbT = clamp(near / 14, .38, 1.1); } }
+  if (AC) { growlG.gain.value += ((M.active ? clamp(1 - near / 14, 0, 1) * (M.state === 'chase' ? .5 : .22) : ghost.mode ? clamp(1 - near / 11, 0, 1) * .4 : 0) - growlG.gain.value) * .1;
+    tensG.gain.value += ((threat ? clamp(1 - near / 13, 0, 1) ** 1.5 * .09 : 0) - tensG.gain.value) * .06;
+    danT -= dt; if (threat && near < 12 && danT <= 0) { const k = 1 - near / 12; tone({ f: 49, to: 34, dur: .55, vol: .2 + .45 * k }); burst({ f: 130, dur: .4, vol: .15 + .4 * k }); if (k > .55) tone({ f: 466, to: 440, dur: .3, vol: .05 + .08 * k, type: 'sawtooth' }); danT = clamp(near / 9, .26, 1.3); }
+    hbT -= dt; if ((threat && near < 16) || P.hp < 35) { if (hbT <= 0) { sfx.heart(); hbT = clamp(near / 14, .27, 1.1); } }
     ambT -= dt; if (ambT <= 0) { ambT = rnd(4, 10); ambient[(Math.random() * ambient.length) | 0](); }
     whisperT -= dt; if (whisperT <= 0) { whisperT = rnd(22, 45); if (!M.active) sfx.whisper(); } }
   hud(dt);
@@ -1136,7 +1144,7 @@ function hud(dt) {
   const tg = findTarget(), ph = P.hidden ? `<kbd>E</kbd>${t('a_unhide')}` : tg ? `<kbd>E</kbd>${label(tg)}` : ''; if (hud.p !== ph) { hud.p = ph; $('prompt').innerHTML = ph; }
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').style.opacity = 0; }
 }
-function end(kind) { if (state === 'end') return; state = 'end'; if (document.pointerLockElement) document.exitPointerLock(); if (AC) growlG.gain.value = 0;
+function end(kind) { if (state === 'end') return; state = 'end'; if (document.pointerLockElement) document.exitPointerLock(); if (AC) { growlG.gain.value = 0; tensG.gain.value = 0; }
   try { speechSynthesis.cancel(); } catch (e) {}
   if (kind !== 'dead') { exitDoor.open = true; sfx.door(); } else sfx.sting();
   const n = C.rescued.size, k2 = kind === 'dead' ? 'dead' : n === 4 ? 'good' : n ? 'mid' : 'alone', e = t('e_' + k2), body = $('endBody'), late = [$('endStats'), $('btnAgain').parentNode]; $('endKind').textContent = e[0]; $('endTitle').textContent = e[1];
