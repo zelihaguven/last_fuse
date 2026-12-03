@@ -5,8 +5,8 @@ Generated with Google Gemini text-to-speech (`generateContent`, prebuilt voices)
 Models used (free-tier daily quotas forced a mix):
 
 - `gemini-3.1-flash-tts-preview`: iclal, enes
-- `gemini-2.5-flash-preview-tts`: narrator, zehra, fatih
-- `gemini-3.8-flash-tts`: ilgin, plus `zehraAsk` and `fatihPain`
+- `gemini-2.5-flash-preview-tts`: narrator, zehra, fatih (incl. `tr/deal*`, `tr/fatihPain`)
+- `gemini-3.8-flash-tts`: ilgin, plus `zehraAsk`, `en/fatihPain` and `en/deal*`
 - `gemini-3.8-flash-lite-tts`: irem, plus `en/wh1`-`en/wh4`
 
 | Character | Gemini voice | Style direction |
@@ -16,7 +16,7 @@ Models used (free-tier daily quotas forced a mix):
 | iclal | Kore | Tough, sarcastic, angry woman in her thirties. Low voice, bitter, sharp, dry contempt, brisk; pleased and gruff when she gets her ring back. `iclalRage`: loud, raw, furious shout. |
 | zehra | Gacrux | Gentle, motherly older woman, frightened, soft trembling hushed voice; tender and loving when she talks to or about her teddy bear Ege. |
 | irem | Zephyr | Quick, brave teenage girl whispering fast and eagerly, slightly out of breath. `elifRun`: short, loud, urgent, panicked shout. |
-| fatih | Algenib | The monster: very deep, cold, menacing male voice, deliberate and threatening. `wh*`: creepy, breathy, slightly drawn-out whispers. `fatihPain`: in agony, raspy, growling, crying out in pain. |
+| fatih | Algenib | The monster: very deep, cold, menacing male voice, deliberate and threatening. `wh*`: creepy, breathy, slightly drawn-out whispers. `fatihPain`: a clear, pained, raspy cry. `deal*`: slow, low, menacing, clearly articulated. |
 
 English prompts also carried the pronunciation note: Enes = "EH-ness", Eray = "eh-RYE", Ege = "EH-geh" (hard g, two syllables), Ilgın = "uhl-GUHN" (hard g).
 
