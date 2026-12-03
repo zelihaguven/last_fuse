@@ -15,7 +15,8 @@ Four houses on one power line. Someone is locked inside each, and Fatih walks al
 - Watch mode and gallery: see the key moments without playing
 - Turkish and English
 - Keyboard and mouse, or touch controls
-- Every sound is generated in the browser; there are no audio files
+- Voiced opening narration in both languages
+- Every other sound is generated in the browser
 
 ## Controls
 
@@ -39,6 +40,13 @@ For anyone curious about how the game was designed:
 
 - [PRD: product requirements](docs/PRD.md) — goals, platform, requirements table, risks, roadmap
 - [GDD: game design document](docs/GDD.md) — monster and noise values, floor plans, story frame, the four-house campaign, touch controls
+
+## Voice credits
+
+The opening narration was generated with [Piper](https://github.com/OHF-Voice/piper1-gpl), a free text-to-speech engine, and is embedded in `index.html`.
+
+- Turkish: `tr_TR-dfki-medium`, trained on the [DFKI OT dataset](https://github.com/marytts/dfki-ot-data/) (CC BY-NC-SA 4.0, non-commercial)
+- English: `en_US-kristin-medium`, trained on public-domain LibriVox recordings
 
 ## Development
 
