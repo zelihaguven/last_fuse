@@ -37,6 +37,14 @@ Four houses on one power line. Someone is locked inside each, and Fatih walks al
 **Telefon / Phone:** Telefonu yan tut. Sol yarıda sürükleyerek yürü (halkanın dışına itersen koşarsın), sağ yarıda sürükleyerek bak, düğmeler sağ altta.
 Hold the phone sideways. Drag on the left half to walk (push past the ring to sprint), drag on the right half to look, buttons at the bottom right.
 
+## Tasarım dokümanları / Design documents
+
+Oyunun nasıl tasarlandığını merak edenler için (İngilizce):
+For anyone curious about how the game was designed (in English):
+
+- [PRD: ürün gereksinimleri / product requirements](docs/PRD.md) — hedefler, platform, gereksinim tablosu, riskler, yol haritası
+- [GDD: oyun tasarım dokümanı / game design document](docs/GDD.md) — canavar ve gürültü değerleri, ev planları, hikâye çerçevesi, dört evlik kampanya, dokunmatik denetimler
+
 ## Geliştirme / Development
 
 Oyun tek dosyadır: `index.html`. Derleme adımı yok. three.js r128 cdnjs'ten, yazı tipleri Google Fonts'tan yüklenir.
