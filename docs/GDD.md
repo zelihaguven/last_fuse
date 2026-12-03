@@ -1,10 +1,5 @@
 # Last Fuse: Game design document (GDD v1.1)
 
-> Bu belge oyunla birlikte güncellenen tasarım dokümanının dışa aktarımıdır (3 Aralık 2026). Belge İngilizce yazılmıştır.
-> Ürün gereksinimleri için: [PRD.md](PRD.md)
-> Bu sürüm, Unity dersi için yazılan GDD v1.0'a göre değişenleri anlatır; v1.0 bu depoda yer almıyor.
-
-This part lists changes against GDD v1.0 (Zeliha Ilgın Güven, 3 December 2026). Anything not mentioned here stands as written in v1.0.
 
 ## 6. Platform change and what was adopted
 
