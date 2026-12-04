@@ -92,7 +92,7 @@ The designer asked for a story frame on 3 December 2026. Everything below is new
 | --- | --- | --- | --- |
 | 1 | Ilgın, a student | Distracts the monster once (tutorial rescue) | Her lover |
 | 2 | İclal, a locksmith's apprentice | Opens barred doors (C1) | Her master, Eray |
-| 3 | Zehra, a retired nurse | Supplies first-aid kits (C3) | Herself |
+| 3 | Zehra, a young primary school teacher | Supplies first-aid kits (C3) | Herself |
 | 4 | İrem Eda, a child who has learned his habits | Distracts the monster, two uses (C2) | Her older sister, Nazen |
 
 **What each ending reveals.**
@@ -113,8 +113,8 @@ The four houses are played in a fixed order. Entering the correct exit code ends
 | --- | --- | --- | --- |
 | 1 | Ilgın | Ten rooms, secret wall, optional cellar | 1 first-aid kit, 1 distraction |
 | 2 | İclal | Eray's workshop. A bolted storeroom holds a pistol, a first-aid kit and food | Opens the bolted door while she follows. In later houses, key doors open without a key |
-| 3 | Zehra | Ring corridor around a centre room where the player wakes. She locked herself in a room below the corridor | 2 first-aid kits now, 1 more at the start of each later house |
-| 4 | İrem Eda | Two corridors, a sliding wall into the fuse room, a 75 s fuse instead of 90 s | 2 distractions |
+| 3 | Zehra | Three storeys joined by stairs, with rotten floorboards (section 13). She locked herself in a room on the first floor | 2 first-aid kits once Ege is found, 1 more at the start of each later house |
+| 4 | İrem Eda | Two corridors, a sliding wall, a cellar where the fuse sits on her sister's table (section 13), a 75 s fuse instead of 90 s | 2 distractions |
 
 Rules that changed with the campaign:
 
@@ -148,3 +148,63 @@ Layout changes in touch mode: the inventory moves to the top so the buttons have
 Not changed: speeds, noise values, the monster and the fuse timer are identical on touch and desktop.
 
 Checked on 3 December 2026 in an emulated phone (844 by 390): walking, sprinting, looking, every button, pause and the portrait screen. Not checked: a real phone. Safari on iPhone does not allow fullscreen or an orientation lock, so the player turns the phone by hand there. Frame rate on older phones has not been measured, and touch difficulty has not been playtested.
+
+## 13. Changes built on 3 and 4 December 2026 (v0.9)
+
+This section records what the build does now. Where it disagrees with sections 10 to 12, this section is current.
+
+**All houses**
+
+- Loose items (key, fuse, pistol, first-aid kits, batteries, food) are shuffled to different corners on every run. Notes stay where they are. The fuse is always placed far from the fuse box.
+- Rooms are furnished: sofas, beds, televisions, tables, shelves, dressers, rugs and pictures. Furniture blocks movement for the player and for Fatih, and is never placed where it would cut off a door, an item or a person.
+- The in-game map (M) opens three times per house.
+- Spare batteries go to the pocket and are fitted with B.
+- Fatih also goes looking for the player without any noise, walks past ahead of the player, and sometimes stands behind them. Tension music, drum hits and the heartbeat rise as he gets closer. From time to time every lamp turns red.
+- The player cannot walk through Fatih or through the turned.
+- A menu (Esc, or the Menu button on touch) offers resume, restart chapter, main page, volume and mute.
+- Dying shows "Retry this chapter", which restarts the current house with what the player had on entering it.
+
+**House 1, Ilgın and Enes**
+
+- Ilgın joins without a question and gives the pistol. A little later Enes appears, turned.
+- The choice is "Shoot Enes" or "Heal him". Shooting takes two hits and Ilgın leaves with the player.
+- An antidote sits in the cellar. Taking it needs two presses: the first shows "Are you sure you want to take me?".
+- Healing with the antidote: Enes recovers and runs at Fatih. Fatih stays away for one minute, with a countdown, and no scare of any kind happens in that minute. Ilgın and Enes leave together (+300 points).
+- Healing without the antidote: a warning appears, Enes bites Ilgın, and both chase the player. Ilgın is not rescued.
+
+**House 2, İclal**
+
+- Unchanged in structure. Her attack on Fatih now turns the camera toward him, lasts eight seconds and is heard as repeated blows.
+
+**House 3, Zehra**
+
+- Zehra is a young primary school teacher. Ege, the bear, is her class mascot.
+- The house has three storeys joined by stairs (E to climb). A "Floor n / 3" line shows under the objective.
+- Rotten boards drop the player one floor. The fall hurts, then Fatih appears in the player's face and gives chase from right behind.
+- Order is fixed: find Zehra first, then search for Ege with her. Ege is in the attic and cannot be seen before she asks.
+- Zehra leaves with the player even without Ege, but the ending changes (see below).
+
+**House 4, İrem Eda**
+
+- The fuse cannot be found before İrem Eda. When she is found she screams (a real sound), Fatih says he is in pain, a message says his health has dropped (his strength falls one step), and then "Now the fuse can be found" appears.
+- The fuse is on a table in the cellar, guarded by the ghost of her sister. The ghost pushes the player back and takes three hits. İrem Eda shouts "Do not shoot" and steps into the line of fire; the player has to get around her.
+- Four keepsakes of her sister are hidden in the house, 150 points each.
+
+**Finale**
+
+- On leaving House 4 Fatih appears and offers a choice: sacrifice someone, or play his game.
+- Sacrifice: the player picks one of the rescued among Zehra, İclal and İrem Eda. Each has her own short scene. The game then ends (−500 points).
+- Play: a fifth, three-storey house. Fatih is at full strength and returns within seconds. The exit code is written nowhere: four objects on three floors each show one digit, and the player has to remember them.
+- Escaping the fifth house ends on a blood-red "THE END..." (+1000 points).
+- If no one can be sacrificed, the game is forced.
+
+**Endings**
+
+- The ending text is assembled from one line per person, chosen by what happened to them, plus a closing line.
+- Two consequences are shown as short scenes before the ending text: Fatih tearing Ege apart (Zehra left without him, −150), and Ilgın and Enes rising as the turned (Ilgın was lost, −150).
+
+**Voices**
+
+- The opening narration and all character lines are generated with Gemini text-to-speech in Turkish and English; `audio/VOICES.md` lists the model and voice for each. Lines without a clip fall back to the browser's speech synthesis.
+
+Checked in a headless browser on 3 and 4 December 2026: each flow above was driven through its real interactions with no script errors, and every house was rebuilt 15 times with shuffled items and furniture with nothing left unreachable. Not checked: a full run from start to finish by a person, difficulty and pacing, how the sounds and voices actually sound, a real phone, and the live site.
