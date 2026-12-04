@@ -97,6 +97,7 @@ kbd{font-family:var(--body);font-size:11px;font-weight:600;border:1px solid var(
 .lfMenu button.sel::after{content:"";position:absolute;left:12%;right:12%;bottom:calc(-7*var(--u));height:2px;background:#ff8a2a;box-shadow:0 0 10px 2px #ff7a1a}
 .lfMenu button.pressed{animation:lfZap .35s steps(2)}@keyframes lfZap{0%{filter:invert(1)}50%{filter:brightness(2.2)}100%{filter:none}}
 .lfMenu button:focus{outline:none}
+.lfMenu button[hidden]{display:none}
 .lfLang{position:absolute;right:calc(24*var(--u) + env(safe-area-inset-right,0px));top:calc(20*var(--u) + env(safe-area-inset-top,0px));display:flex;gap:calc(6*var(--u))}
 .lfLang button{min-height:0;border-radius:0;font:600 calc(14*var(--u))/1 'Barlow Condensed',var(--body);letter-spacing:.2em;padding:calc(7*var(--u)) calc(12*var(--u));color:#b22222;background:transparent;border:1px solid #b22222;cursor:pointer}
 .lfLang button[aria-pressed="true"]{background:#b22222;color:#1b0707}
@@ -231,7 +232,7 @@ body.touch .keys,body.touch .desk{display:none}
     <svg viewBox="0 0 1280 720" preserveAspectRatio="none" aria-hidden="true"><g transform="translate(0,-48)"><path id="lfUnburnt" pathLength="1" d="M200 262 C260 250 300 276 360 262 S470 250 520 262 S620 276 680 262 S790 250 840 262 S950 276 1010 262 S1080 252 1090 262"/><path id="lfBurnt" pathLength="1" stroke-dasharray="0 1" d="M200 262 C260 250 300 276 360 262 S470 250 520 262 S620 276 680 262 S790 250 840 262 S950 276 1010 262 S1080 252 1090 262"/></g></svg>
     <canvas id="lfSparks"></canvas></div>
   <div class="lfHero"><div class="lfTitle" role="heading" aria-level="1">Last <em id="lfWord">Fuse</em></div><div class="lfSub" data-t="slogan"></div></div>
-  <nav class="lfMenu"><button id="btnStart" data-t="start"></button><button id="btnScn" data-t="scenes"></button><button id="btnGal" data-t="gallery"></button><button id="btnKeys" data-t="controls"></button></nav>
+  <nav class="lfMenu"><button id="btnCont" data-t="cont" hidden></button><button id="btnStart" data-t="start"></button><button id="btnScn" data-t="scenes"></button><button id="btnGal" data-t="gallery"></button><button id="btnKeys" data-t="controls"></button></nav>
   <div class="lfLang"><button id="lgTR" lang="tr">TÜRKÇE</button><button id="lgEN" lang="en">ENG</button></div>
   <div class="lfWarn" data-t="warn"></div>
   <div class="lfL lfScan"></div><canvas id="lfGrain"></canvas>
@@ -307,7 +308,7 @@ tr: {
   touchtip: 'Kulaklık önerilir. Telefonu yan tut. Ekranın sol yarısına dokunup sürükleyerek yürü; halkanın dışına itersen koşarsın (gürültü yapar). Sağ yarıda sürükleyerek etrafa bak. Düğmeler sağ altta.',
   tip: 'Kulaklık önerilir. Fare kilitlenmezse basılı tutup sürükleyerek ya da ok tuşlarıyla bakabilirsin. Esc duraklatır.',
   warn: 'Uyarı: karanlık temalar, ani korkutmalar, şiddet. 16 yaş ve üzeri.',
-  start: 'Uyan', gallery: 'Galeri', scenes: 'Sahneler', slogan: 'Last Fuse or Last Chance?', controls: 'Kontroller', ok: 'Tamam', paused: 'Menü', resume: 'Devam etmek için tıkla', close: 'Kapat (E)', exitlock: 'Çıkış kilidi · 4 hane',
+  start: 'Uyan', cont: 'Devam et', newGame: 'Yeni oyun', contd: n => `Kaldığın yerden: ${HN[n - 1] ? HN[n - 1] + ' evinin' : 'son evin'} başı.`, gallery: 'Galeri', scenes: 'Sahneler', slogan: 'Last Fuse or Last Chance?', controls: 'Kontroller', ok: 'Tamam', paused: 'Menü', resume: 'Devam etmek için tıkla', close: 'Kapat (E)', exitlock: 'Çıkış kilidi · 4 hane',
   kphint: 'Klavyeden de yazabilirsin. Esc: vazgeç', again: 'Yeniden dene', back: 'Geri',
   lab_obj: 'Hedef', lab_noise: 'Gürültü', lab_hp: 'Sağlık', lab_st: 'Nefes', lab_bat: 'Fener pili', loadErr: '3B kütüphanesi yüklenemedi. Sayfayı yenilemeyi dene.',
   wake: 'Başın zonkluyor. Burası neresi?', heard: 'Ev sesini duydu.', woke: 'Bir şey uyandı.', gone: 'Ayak sesleri kesildi. Şimdilik.',
@@ -403,7 +404,7 @@ en: {
   touchtip: 'Headphones recommended. Hold the phone sideways. Touch and drag on the left half to walk; push past the ring to sprint (it is noisy). Drag on the right half to look around. Buttons are at the bottom right.',
   tip: 'Headphones recommended. If the mouse does not lock, hold and drag or use the arrow keys to look. Esc pauses.',
   warn: 'Warning: dark themes, jump scares, violence. Ages 16 and up.',
-  start: 'Wake up', gallery: 'Gallery', scenes: 'Scenes', slogan: 'Last Fuse or Last Chance?', controls: 'Controls', ok: 'Got it', paused: 'Menu', resume: 'Click to continue', close: 'Close (E)', exitlock: 'Exit lock · 4 digits',
+  start: 'Wake up', cont: 'Continue', newGame: 'New game', contd: n => `Picking up at the start of ${HN[n - 1] ? 'the ' + HN[n - 1] + ' house' : 'the last house'}.`, gallery: 'Gallery', scenes: 'Scenes', slogan: 'Last Fuse or Last Chance?', controls: 'Controls', ok: 'Got it', paused: 'Menu', resume: 'Click to continue', close: 'Close (E)', exitlock: 'Exit lock · 4 digits',
   kphint: 'You can type on the keyboard too. Esc: cancel', again: 'Try again', back: 'Back',
   lab_obj: 'Objective', lab_noise: 'Noise', lab_hp: 'Health', lab_st: 'Breath', lab_bat: 'Flashlight', loadErr: 'The 3D library failed to load. Try refreshing the page.',
   wake: 'Your head is pounding. Where is this?', heard: 'The house heard you.', woke: 'Something woke up.', gone: 'The footsteps stop. For now.',
@@ -1136,7 +1137,9 @@ function slam(d) { if (!d.open || d.lock === 'secret') return; const [px, pz] = 
 function hurt(n) { P.hp -= n; sfx.hit(); $('hurt').style.opacity = .9; setTimeout(() => $('hurt').style.opacity = P.hp < 35 ? .35 : 0, 350); if (P.hp <= 0) die(); }
 // Kontrol noktası: her evin başında kampanya durumu saklanır; ölünce ya da menüden o evin başına dönülür.
 let CK = null; const GK = ['ammo', 'hasGun', 'medkits', 'food', 'blown', 'shots', 'seen', 'str', 'bats'];
-function snap() { const g = {}; GK.forEach(k => g[k] = G[k]); CK = { lv: LV, time, g, c: Object.assign({}, C, { rescued: [...C.rescued] }) }; }
+function snap() { const g = {}; GK.forEach(k => g[k] = G[k]); CK = { lv: LV, time, g, c: Object.assign({}, C, { rescued: [...C.rescued] }) }; try { localStorage.setItem('lf_save', JSON.stringify(Object.assign({ v: 1 }, CK))); } catch (e) {} }
+// Kayıt: her evin başındaki kontrol noktası tarayıcıda saklanır; ana ekrandan kaldığın evden devam edilir. Oyun bitince silinir.
+function loadSave() { try { const o = JSON.parse(localStorage.getItem('lf_save') || 'null'); return o && o.v === 1 && o.lv >= 0 && o.lv < LEVELS.length && o.c && Array.isArray(o.c.rescued) && o.g ? o : null; } catch (e) { return null; } }
 function finalTune() { S.left = true; S.mesh.visible = false; G.str = 3; G.huntT = 14; G.redT = 12; M.cooldown = 6; }
 function retry() { if (!CK) return location.reload(); Object.keys(C).forEach(k => delete C[k]); Object.assign(C, CK.c, { rescued: new Set(CK.c.rescued) }); Object.assign(G, CK.g); time = CK.time; CUT = null; if (modal) closeModal();
   ['end', 'pause', 'cut', 'theEnd', 'slats'].forEach(id => $(id).hidden = true); $('btnNext').hidden = true; $('hurt').style.opacity = 0; if (cutL) cutL.intensity = 0; P.hp = 100; P.st = 100; P.hidden = false;
@@ -1385,8 +1388,10 @@ function introShow() { const L = t('intro'); if (introI >= L.length) return star
 function introNext() { if (state !== 'intro') return; introI++; introShow(); }
 function startPlay() { introStop(); preVox(); buildLevel(0, true); snap(); $('intro').hidden = true; setView('play'); $('hud').hidden = false; state = 'play'; cv.focus(); tryLock(); say(t('wake') + ' ' + t('mapWarn'), 7); }
 // Ana ekran: yanan fitil, şimşek ve şimşekte bir an görünen Fatih. Olay zamanlaması tasarım paketindeki gibi (düzensiz aralıklar, her üçüncü olayda Fatih).
+if (loadSave()) { $('btnCont').hidden = false; $('btnStart').dataset.t = 'newGame'; $('btnStart').textContent = t('newGame'); }
+$('btnCont').onclick = () => { const sv = loadSave(); if (!sv) return; if (!AC) initAudio(); goFull(); $('start').hidden = true; $('intro').hidden = true; preVox(); CK = sv; retry(); say(t('contd', LV + 1), 6); };
 (function lfMenu() { const st = $('start'), fat = $('lfFatih'), word = $('lfWord'), burnt = $('lfBurnt'), cvS = $('lfSparks'), cs = cvS.getContext('2d'), R = (a, b) => a + Math.random() * (b - a), J = ms => ms * R(.7, 1.35);
-  const btns = [...st.querySelectorAll('.lfMenu button')]; let sel = 0; const setSel = i => { sel = (i + btns.length) % btns.length; btns.forEach((b, k) => b.classList.toggle('sel', k === sel)); };
+  const btns = [...st.querySelectorAll('.lfMenu button')].filter(b => !b.hidden); let sel = 0; const setSel = i => { sel = (i + btns.length) % btns.length; btns.forEach((b, k) => b.classList.toggle('sel', k === sel)); };
   btns.forEach((b, i) => { b.addEventListener('mouseenter', () => setSel(i)); b.addEventListener('focus', () => setSel(i)); b.addEventListener('click', () => { b.classList.remove('pressed'); void b.offsetWidth; b.classList.add('pressed'); }); }); setSel(0);
   addEventListener('keydown', e => { if (st.hidden || state !== 'menu' || !$('keysScr').hidden) return; if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { setSel(sel + 1); e.preventDefault(); } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { setSel(sel - 1); e.preventDefault(); } else if (e.key === 'Enter') { e.preventDefault(); btns[sel].click(); } });
   // sis dokusu ve film greni
@@ -1574,7 +1579,7 @@ function hud(dt) {
 }
 function end(kind) { if (state === 'end') return; state = 'end'; if (document.pointerLockElement) document.exitPointerLock(); if (AC) { growlG.gain.value = 0; tensG.gain.value = 0; }
   try { speechSynthesis.cancel(); } catch (e) {}
-  if (kind !== 'dead') { exitDoor.open = true; sfx.door(); } else sfx.sting();
+  if (kind !== 'dead') { exitDoor.open = true; sfx.door(); try { localStorage.removeItem('lf_save'); } catch (e) {} } else sfx.sting();
   if (kind === 'dead' && CK) { $('btnAgain').dataset.retry = '1'; $('btnAgain').textContent = t('againCh'); $('btnHome').hidden = false; } else { delete $('btnAgain').dataset.retry; $('btnAgain').textContent = t('again'); $('btnHome').hidden = true; }
   const n = C.rescued.size, k2 = kind === 'dead' ? 'dead' : n === 4 ? 'good' : n ? 'mid' : 'alone', e = t(kind === 'dead' && LEVEL.final ? 'e_deadF' : 'e_' + k2), body = $('endBody'), late = [$('endStats'), $('btnAgain').parentNode]; $('endKind').textContent = e[0]; $('endTitle').textContent = kind === 'escape' ? 'THE END...' : e[1]; $('endTitle').classList.toggle('blood', kind === 'escape'); if (kind === 'escape') { $('theEnd').hidden = false; tone({ f: 55, to: 36, dur: 5, vol: .3, type: 'sawtooth', att: .5 }); setTimeout(() => $('theEnd').hidden = true, 6500); }
   if (kind === 'dead') { body.textContent = e[2]; if (LEVEL.final) setTimeout(() => voice('deadF', 1, .3, .7, e[2]), 1200); } else { const R = C.rescued, L = [t(R.has('ilgin') ? (C.enesSaved ? 'en_ilgin6' : C.enesDead ? 'en_ilgin1' : 'en_ilgin0') : C.ilginZombie ? 'en_ilgin5' : C.ilginTaken ? 'en_ilgin4' : C.ilginLeft ? 'en_ilgin2' : 'en_ilgin3'), t(R.has('iclal') ? (C.iclalAns === false ? 'en_iclal2' : C.ring ? 'en_iclal0' : 'en_iclal1') : 'en_iclal3'), t(R.has('zehra') ? (C.egeLost ? 'en_zehra2' : 'en_zehra0') : 'en_zehra1'), t(R.has('irem') ? ((C.keeps || 0) >= 4 ? 'en_irem2' : C.sisterShot ? 'en_irem3' : 'en_irem0') : 'en_irem1'), t(n === 4 ? 'en_close4' : n ? 'en_closeN' : 'en_close0')];
