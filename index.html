@@ -47,6 +47,7 @@ body{background:var(--soot);color:var(--bone);font-family:var(--body);overflow:h
 #hud{position:fixed;inset:0;pointer-events:none;font-size:13px}
 #hud>div{position:absolute}
 .lab{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dust)}
+#calmHud{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:4px 12px;border:1px solid #6b8f6b88;border-radius:99px;background:#0009;color:#b9d8b9;font-size:13px;letter-spacing:.06em;white-space:nowrap}
 #obj{top:calc(14px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));max-width:min(340px,60vw);line-height:1.45;text-shadow:0 1px 3px #000}
 #obj b{color:var(--lamp);font-weight:600}
 #noiseBox{top:calc(14px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));width:130px;text-align:right}
@@ -207,6 +208,7 @@ body.touch .keys,body.touch .desk{display:none}
 
 <div id="hud" hidden>
   <button class="ghost" id="btnMenu" data-t="mnBtn"></button>
+  <div id="calmHud" hidden></div>
   <div id="obj"><div class="lab" data-t="lab_obj"></div><div id="objText"></div></div>
   <div id="timer" hidden></div>
   <div id="noiseBox"><div class="lab" data-t="lab_noise"></div><div class="bar" id="nz"><i></i></div><div class="lab" id="mstate" style="margin-top:6px"></div></div>
@@ -360,7 +362,7 @@ tr: {
   checkpoint: 'Uyandığın odada gözlerini açıyorsun. İkinci bir şansın olmayacak.', gotFood: 'Konserve. Karnın doyuyor (+10 sağlık, +50 puan).', down: 'Kilere iniyorsun. Burası sessiz.', up: 'Yukarı çıkıyorsun.', a_food: 'Konserveyi al', a_hatch: 'Zemin kapağını kaldır', a_ladder: 'Merdivenden çık', batDead: 'Fenerin pili bitti.', batLow: 'Fener titriyor. Pil azalıyor.',
   a_read: 'Notu oku', a_key: 'Anahtarı al', a_fuse: 'Sigortayı al', a_gun: 'Tabancayı al', a_medkit: 'İlk yardım çantasını al', a_battery: 'Pili al', a_bear: 'Ayıcığı al', a_giveBear: 'Ege\'yi ver', gotBear: 'Eski bir oyuncak ayı. Kulağındaki etikette "Ege" yazıyor.', i_bear: 'Ege <span>(ayıcık)</span>',
   zehraAsk: 'Ege... ayıcığım. Kaçarken üst katta düşürdüm. Onu bulmadan bu evden çıkmam. Gel, birlikte arayalım. Basamaklara dikkat et, tahtalar çürük.', o_bearFind: 'Zehra\'yla birlikte Ege\'yi ara. Çatı katında düşürmüş.', o_bearGive: 'Ege\'yi Zehra\'ya götür.',
-  a_hide: 'Dolaba saklan', a_unhide: 'Dolaptan çık', a_noHide: 'Dolap artık seni saklamıyor', hideFirst: (n, k) => `Bu evde dolaba yalnızca ${n} kez girebilirsin. Kalan: ${k}`, hideLeft: k => `Kalan dolap hakkı: ${k}`, hideLast: 'Bu evdeki son saklanışın. Dolaplar artık seni saklamayacak.', a_lever: 'Şalteri kaldır', a_insert: 'Sigortayı tak', a_box: 'Sigorta kutusu (boş)', a_talk: 'Konuş',
+  calmHud: s => `Fatih uzakta · ${s} sn`, calmEnd: 'Fatih yeniden dolaşıyor.', letGo: 'Seni bıraktı. Bir süre gelmeyecek.', stLeft: k => `Kalan merdiven hakkı: ${k}`, stLast: 'Merdiven çürüdü. Bundan sonra her kullanışta canın yanar.', stHurt: 'Çürük basamaklar canını yaktı.', a_hide: 'Dolaba saklan', a_unhide: 'Dolaptan çık', a_noHide: 'Dolap artık seni saklamıyor', hideFirst: (n, k) => `Bu evde dolaba yalnızca ${n} kez girebilirsin. Kalan: ${k}`, hideLeft: k => `Kalan dolap hakkı: ${k}`, hideLast: 'Bu evdeki son saklanışın. Dolaplar artık seni saklamayacak.', a_lever: 'Şalteri kaldır', a_insert: 'Sigortayı tak', a_box: 'Sigorta kutusu (boş)', a_talk: 'Konuş',
   a_code: 'Kodu gir', a_exit: 'Çıkış kapısı', a_unlock: 'Kilidi aç', a_locked: 'Kilitli', a_close: 'Kapıyı kapat', a_open: 'Kapıyı aç', a_push: 'Duvarı it',
   i_gun: 'Tabanca', i_med: 'İlk yardım', i_key: 'Anahtar', i_fuse: 'Sigorta', i_elifQ: 'Ilgın <span>· Q: oyala</span>', i_elif: '<span>Ilgın yanında</span>',
   i_with: n => `${n} yanında`, i_decoy: n => `Oyalama <span>× ${n} · Q</span>`, i_crouch: '<span>Çömelmiş</span>', i_dark: '<span>Fener kapalı</span>', m_chase: 'Peşinde', m_stun: 'Sersemledi', m_search: 'Arıyor',
@@ -456,7 +458,7 @@ en: {
   checkpoint: 'You open your eyes in the room where you woke. There will be no second chance.', gotFood: 'Canned food. You eat (+10 health, +50 points).', down: 'You climb down into the cellar. It is quiet here.', up: 'You climb back up.', a_food: 'Take canned food', a_hatch: 'Lift the floor hatch', a_ladder: 'Climb the ladder', batDead: 'The flashlight battery is dead.', batLow: 'The flashlight flickers. The battery is running low.',
   a_read: 'Read note', a_key: 'Take key', a_fuse: 'Take fuse', a_gun: 'Take pistol', a_medkit: 'Take first-aid kit', a_battery: 'Take battery', a_bear: 'Take the bear', a_giveBear: 'Give her Ege', gotBear: 'An old teddy bear. The tag on its ear says "Ege".', i_bear: 'Ege <span>(teddy bear)</span>',
   zehraAsk: 'Ege... my bear. I dropped him upstairs when I ran. I am not leaving this house without him. Come, we will look together. Mind the steps, the boards are rotten.', o_bearFind: 'Search for Ege with Zehra. She dropped him in the attic.', o_bearGive: 'Take Ege to Zehra.',
-  a_hide: 'Hide in wardrobe', a_unhide: 'Leave wardrobe', a_noHide: 'The wardrobe no longer hides you', hideFirst: (n, k) => `You can only hide in a wardrobe ${n} times in this house. Left: ${k}`, hideLeft: k => `Hiding left: ${k}`, hideLast: 'Your last hiding in this house. The wardrobes will not hide you again.', a_lever: 'Reset breaker', a_insert: 'Insert fuse', a_box: 'Fuse box (empty)', a_talk: 'Talk',
+  calmHud: s => `Fatih is away · ${s}s`, calmEnd: 'Fatih is roaming again.', letGo: 'He let you go. He will stay away for a while.', stLeft: k => `Stair uses left: ${k}`, stLast: 'The stairs have rotted. Every use hurts from now on.', stHurt: 'The rotten steps hurt you.', a_hide: 'Hide in wardrobe', a_unhide: 'Leave wardrobe', a_noHide: 'The wardrobe no longer hides you', hideFirst: (n, k) => `You can only hide in a wardrobe ${n} times in this house. Left: ${k}`, hideLeft: k => `Hiding left: ${k}`, hideLast: 'Your last hiding in this house. The wardrobes will not hide you again.', a_lever: 'Reset breaker', a_insert: 'Insert fuse', a_box: 'Fuse box (empty)', a_talk: 'Talk',
   a_code: 'Enter code', a_exit: 'Exit door', a_unlock: 'Unlock', a_locked: 'Locked', a_close: 'Close door', a_open: 'Open door', a_push: 'Push the wall',
   i_gun: 'Pistol', i_med: 'First aid', i_key: 'Key', i_fuse: 'Fuse', i_elifQ: 'Ilgın <span>· Q: distract</span>', i_elif: '<span>Ilgın is with you</span>',
   i_with: n => `${n} is with you`, i_decoy: n => `Distract <span>× ${n} · Q</span>`, i_crouch: '<span>Crouching</span>', i_dark: '<span>Flashlight off</span>', m_chase: 'Hunting', m_stun: 'Stunned', m_search: 'Searching',
@@ -852,7 +854,7 @@ function buildLevel(n, shuf) {
   Object.assign(M, { active: false, state: 'absent', cooldown: 14, aggro: 0 }); M.mesh.visible = false; noise = 0;
   if (S.bear) { S.mesh.remove(S.bear); S.bear = null; }
   LOVER.on = false; LOVER.mesh.visible = false; Z.on = Z.dead = false; S.left = S.taken = S.zomb = false; S.mesh.rotation.z = 0; Z.cured = false; Z.run = 0; Z.withU = false; S.face = undefined; S.mesh.visible = true; ghostOff(); $('smoke').style.opacity = 0;
-  Object.assign(G, { ghMiss: 0, ghDrop: false, fuseFree: false, medLate: false, hides: 5, enesT: 0, seqT: 0, seqN: 0, fuseOpen: false, ghSay: 0, antidote: false, freeT: 0, zMode: null, goT: 0, iremT: 0, painT: 0, lookT: 0, fallT: 0, fallS: 0, warpT: 0, bearGiven: false, red: 0, redT: rnd(40, 75), huntT: rnd(45, 70) - 6 * n, zT: 0, zAskT: 0, iremN: 0, passSaid: false, passT: rnd(20, 32), behindT: rnd(50, 75), maps: 3, seekRing: false, hasRing: false, rage: false, rageUsed: false, rageT: 0, seekLover: false, smoke: false, hasBear: false, askedBear: false, notes: new Set(), hasKey: false, hasFuse: false, fuseIn: false, power: false, timer: 0, codeOk: false, knowsExit: false, knowsSurv: false, scares: 0, caught: 0, deaths: 0, blownH: 0 });
+  Object.assign(G, { ghMiss: 0, ghDrop: false, fuseFree: false, medLate: false, hides: 5, calm: 0, stairs: 6, enesT: 0, seqT: 0, seqN: 0, fuseOpen: false, ghSay: 0, antidote: false, freeT: 0, zMode: null, goT: 0, iremT: 0, painT: 0, lookT: 0, fallT: 0, fallS: 0, warpT: 0, bearGiven: false, red: 0, redT: rnd(40, 75), huntT: rnd(45, 70) - 6 * n, zT: 0, zAskT: 0, iremN: 0, passSaid: false, passT: rnd(20, 32), behindT: rnd(50, 75), maps: 3, seekRing: false, hasRing: false, rage: false, rageUsed: false, rageT: 0, seekLover: false, smoke: false, hasBear: false, askedBear: false, notes: new Set(), hasKey: false, hasFuse: false, fuseIn: false, power: false, timer: 0, codeOk: false, knowsExit: false, knowsSurv: false, scares: 0, caught: 0, deaths: 0, blownH: 0 });
   if (n > 0) { P.bat = 100; P.light = true; }
   hud.o = hud.p = hud.i = null;
   // odalar: kapılarla ayrılan zemin bölgeleri; ana koridora açık olan bölge oda sayılmaz
@@ -902,7 +904,7 @@ const M = { mesh: makeMonster(true), active: false, state: 'absent', x: 0, z: 0,
 const shadow = { mesh: makeMonster(false), t: 0, vx: 0 };
 // Döngü korkutması: aynı odaya dördüncü girişte Fatih yüzünün dibinde belirir
 const scare = { mesh: makeMonster(true), t: 0 }; let roomOf = [], roomVisits = {}, lastRegion = -1, scH = 0, scGap = 999, scTick = 50;   // scH: bu evde geçen oyun süresi, scGap: son korkutmadan beri
-function scareNow() { if (G.freeT > 0) return; scGap = 0; const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); let d = 1.15; while (d > .5 && solidAt(P.x + fx * d, P.z + fz * d)) d -= .15;
+function scareNow() { if (G.freeT > 0 || G.calm > 0) return; if (LEVEL.final) calm(30); scGap = 0; const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); let d = 1.15; while (d > .5 && solidAt(P.x + fx * d, P.z + fz * d)) d -= .15;
   const m = scare.mesh, x = P.x + fx * d, z = P.z + fz * d; m.position.set(x, -.85, z); m.rotation.y = Math.atan2(P.x - x, P.z - z); m.userData.arms.forEach(a => a.rotation.x = -1.3); m.visible = true; scare.t = 1.2; scare.p = [P.x, P.z, fx, fz, d]; P.pitch = 0;
   sfx.sting(); tone({ f: 90, to: 45, dur: 1.1, vol: .3, type: 'sawtooth' }); $('hurt').style.opacity = .7; flick = 2.5; say(t('noEscape'), 4); voice('noEscape', 1, .4, .8); }
 const LOVER = { kind: 'lover', mesh: makeMan(), x: 0, z: 0, on: false };
@@ -914,14 +916,14 @@ const ghost = { mesh: makeMonster(true), mode: null, t: 0, x: 0, z: 0, path: nul
 const shMesh = new THREE.Mesh(new THREE.PlaneGeometry(.81, 3.4), new THREE.MeshBasicMaterial({ color: 0x000000, map: sprTex('fatih'), alphaTest: .02, transparent: true, opacity: 0, depthWrite: false })); shMesh.rotation.order = 'YXZ'; shMesh.rotation.x = -Math.PI / 2; shMesh.visible = false; scene.add(shMesh);
 const bhL = new THREE.PointLight(0xffc98a, 0, 11, 1.4); scene.add(bhL);   // arkandan vuran soluk ışık: gölge bununla okunur
 function ghostOff() { bhL.intensity = 0; ghost.mode = null; ghost.mesh.visible = false; shMesh.visible = false; shMesh.material.opacity = 0; }
-function stagePass() { if (G.freeT > 0) return false; const [px, pz] = toCell(P.x, P.z), { dd } = bfsMap(px, pz), fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), front = [];
+function stagePass() { if (G.freeT > 0 || G.calm > 0) return false; const [px, pz] = toCell(P.x, P.z), { dd } = bfsMap(px, pz), fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), front = [];
   for (let i = 0; i < dd.length; i++) { if (dd[i] < 2 || dd[i] > 4) continue; const c = cellC(i % W, (i / W) | 0), dx = c.x - P.x, dz = c.z - P.z; if ((dx * fx + dz * fz) / Math.hypot(dx, dz) > .55 && los(c, P)) front.push(i); }
   if (!front.length) return false; const v = front[(Math.random() * front.length) | 0], vc = cellC(v % W, (v / W) | 0), { dd: dv } = bfsMap(v % W, (v / W) | 0), hid = [];
   for (let j = 0; j < dv.length; j++) if (dv[j] >= 1 && dv[j] <= 5 && dd[j] >= 2) { const c = cellC(j % W, (j / W) | 0); if (!los(c, P)) hid.push(c); }
   if (hid.length < 2) return false; const a = hid[(Math.random() * hid.length) | 0]; let b = a, far = 0; for (const c of hid) { const d = dist(a, c); if (d > far) { far = d; b = c; } }
   Object.assign(ghost, { mode: 'pass', x: a.x, z: a.z, goals: [vc, b], t: 16, path: null, repath: 0, stepT: 0 }); ghost.mesh.position.set(a.x, 0, a.z); ghost.mesh.visible = true;
   if (!G.passSaid) { G.passSaid = true; say(t('passSay'), 4); } return true; }
-function behindYou() { if (G.freeT > 0) return false; const bx = Math.sin(P.yaw), bz = Math.cos(P.yaw); let d = 3.2; while (d > 1.5 && (solidAt(P.x + bx * d, P.z + bz * d) || !los(P, { x: P.x + bx * d, z: P.z + bz * d }))) d -= .3; if (d <= 1.5) return false;
+function behindYou() { if (G.freeT > 0 || G.calm > 0) return false; const bx = Math.sin(P.yaw), bz = Math.cos(P.yaw); let d = 3.2; while (d > 1.5 && (solidAt(P.x + bx * d, P.z + bz * d) || !los(P, { x: P.x + bx * d, z: P.z + bz * d }))) d -= .3; if (d <= 1.5) return false;
   Object.assign(ghost, { mode: 'behind', x: P.x + bx * d, z: P.z + bz * d, t: 11, seen: 0, stepT: .6 }); ghost.mesh.position.set(ghost.x, 0, ghost.z); ghost.mesh.rotation.y = Math.atan2(P.x - ghost.x, P.z - ghost.z); ghost.mesh.userData.arms.forEach(a => a.rotation.x = -.24); ghost.mesh.visible = true;
   shMesh.position.set(P.x - bx * 2.1, .03, P.z - bz * 2.1); shMesh.rotation.y = P.yaw; shMesh.material.opacity = .9; shMesh.scale.set(1.5, 1, 1); shMesh.visible = true; bhL.position.set(ghost.x + bx * .9, 2.1, ghost.z + bz * .9);
   const p = rnd(-.3, .3); for (let i = 0; i < 4; i++) burst({ f: rnd(1800, 3200), type: 'bandpass', q: 6, dur: rnd(.15, .4), att: .08, vol: .12, pan: p, at: i * rnd(.12, .26) }); voice('wh2', 1, .2, .65, t('whispers')[2]); tone({ f: 58, to: 42, dur: 2, vol: .28, type: 'sawtooth', att: .2 }); flick = 1.2; return true; }
@@ -951,6 +953,7 @@ function updateExtras(dt) {
   // Zombi Enes
   if (G.zT > 0 && S.following && !M.active && !modal) { G.zT -= dt; if (G.zT <= 0 && !spawnZombie()) G.zT = 2; }
   if (G.goT > 0 && !modal) { G.goT -= dt; if (G.goT <= 0 && S.following) { say(t('antHint'), 8); } }
+  { const el = $('calmHud'); if (G.calm > 0) { G.calm -= dt; if (G.calm <= 0) { G.calm = 0; say(t('calmEnd'), 3); M.cooldown = rnd(4, 9); G.huntT = rnd(12, 20); } } const sh = G.calm > 0 && state === 'play'; if (el.hidden === sh) el.hidden = !sh; if (sh) { const tx = t('calmHud', Math.ceil(G.calm)); if (el.textContent !== tx) el.textContent = tx; } }
   if (G.freeT > 0) { G.freeT -= dt; if (G.freeT <= 0) { say(t('freeEnd'), 4); M.cooldown = Math.min(M.cooldown, 6); } }
   if (Z.cured && Z.run > 0) { Z.run -= dt; const arr = moveAgent(Z, Z.goal, 6.5, dt); Z.mesh.position.set(Z.x, Math.abs(Math.sin(time * 12)) * .05, Z.z); if (Z.face !== undefined) Z.mesh.rotation.y = Z.face;
     if (arr || Z.run <= 0) { Z.run = 0; Z.withU = true; G.enesT = 7.5; sfx.hit(); tone({ f: 70, to: 40, dur: 1.8, vol: .3, type: 'sawtooth' }); if (M.active) vanish(60, true); M.cooldown = 62; noise = 0; ghostOff(); G.freeT = 60; say(t('free60'), 7); } }
@@ -982,7 +985,7 @@ function updateExtras(dt) {
     ghost.stepT -= dt; if (ghost.stepT <= 0) { ghost.stepT = 1.5; burst({ f: 520, type: 'bandpass', q: 1.2, dur: .9, att: .35, vol: clamp(.5 - d * .1, .12, .4) }); }   // ensende hırıltılı nefes
     shMesh.material.opacity = Math.min(.9, ghost.t * .3); bhL.intensity = Math.min(2.6, (11 - ghost.t) * 3, ghost.t * .6) * (.8 + Math.sin(time * 23) * .2); if (ghost.seen > .9 || ghost.t <= 0 || M.active || d > 9) ghostOff(); return; }
   if (M.active || Z.on || G.zT > 0 || inCellar() || P.hidden || modal) return;
-  G.huntT -= dt; if (G.huntT <= 0 && M.cooldown <= 0) { G.huntT = LEVEL.final ? rnd(9, 15) : rnd(45, 70) - 6 * LV; spawnMonster({ x: P.x, z: P.z }); return; }   // sessiz olsan da ara ara seni aramaya çıkar
+  G.huntT -= dt; if (G.huntT <= 0 && M.cooldown <= 0) { G.huntT = LEVEL.final ? rnd(25, 40) : rnd(45, 70) - 6 * LV; spawnMonster({ x: P.x, z: P.z }); return; }   // sessiz olsan da ara ara seni aramaya çıkar
   G.passT -= dt; G.behindT -= dt;
   if (G.passT <= 0) G.passT = stagePass() ? rnd(40, 65) : 5; else if (G.behindT <= 0) G.behindT = behindYou() ? rnd(70, 110) : 7; }
 // İrem Eda'nın ablasının hayaleti: bodrumdaki masayı korur. Üç isabetle dağılır; İrem Eda namlunun önüne geçmeye çalışır.
@@ -1151,19 +1154,22 @@ function die() { // GDD 5.10: ilk ölüm kontrol noktasına döner; canavar güc
 
 /* ---------- Canavar / Monster ---------- */
 const thr = () => Math.max(50, 100 - 12 * M.aggro);
-function spawnMonster(target, chase) { if (G.freeT > 0) return;
+function spawnMonster(target, chase) { if (G.freeT > 0 || G.calm > 0) return;
   const o = P.hidden ? P.prev : P, [px, pz] = toCell(o.x, o.z), { dd } = bfsMap(px, pz); let cand = [], far = 0, farC = 0;
   for (let i = 0; i < dd.length; i++) { if (dd[i] > far) { far = dd[i]; farC = i; } if (dd[i] >= 6) { const c = cellC(i % W, (i / W) | 0); if (!los(c, P)) cand.push(i); } }
   const pick = cand.length ? cand[(Math.random() * cand.length) | 0] : farC, c = cellC(pick % W, (pick / W) | 0);
   Object.assign(M, { active: true, x: c.x, z: c.z, state: 'investigate', target: target || { x: P.x, z: P.z }, path: null, repath: 0, sinceSeen: 99, stun: 0, blind: 0 });
   M.mesh.visible = true; M.aggro++; G.seen++; sfx.whisper(); say(t(chase ? 'woke' : 'heard'), 3);
 }
-function vanish(c, quiet) { M.active = false; M.state = 'absent'; M.mesh.visible = false; M.cooldown = c; noise = 0; if (state === 'play' && !quiet) say(t('gone'), 3); }
+// Son ev: Fatih her gidişinde / korkutmasında geri sayım başlar, bitene kadar hiçbir şekilde gelmez
+function calm(n) { G.calm = Math.max(G.calm || 0, n); }
+function vanish(c, quiet) { if (LEVEL.final) calm(40); M.active = false; M.state = 'absent'; M.mesh.visible = false; M.cooldown = c; noise = 0; if (state === 'play' && !quiet) say(t('gone'), 3); }
 function canSee() { if (P.hidden || M.blind > 0) return false; const r = (P.light ? 12 : P.crouch ? 4 : 7) + G.str * 2; return dist(M, P) < r && los(M, P); }
-function grab() { G.caught++; M.atkCd = 1.5; // GDD 5.2: ilk yakalama bir derstir
+function grab() { G.caught++; M.atkCd = 1.5;
+  if (LEVEL.final) { hurt(34); if (state === 'play' && P.hp > 0) { vanish(20, true); calm(45); say(t('letGo'), 4); } return; } // GDD 5.2: ilk yakalama bir derstir
   if (G.caught === 1 && G.str < 2) { const d0 = G.deaths; hurt(25); if (state === 'play' && G.deaths === d0) { vanish(cool(), true); say(t('lesson'), 5); } } else hurt(G.str >= 3 ? 50 : 40); }
 function updateMonster(dt) {
-  if (!M.active) { if (LEVEL.final) M.cooldown = Math.min(M.cooldown, 6); M.cooldown -= dt; if (M.cooldown <= 0 && noise >= thr() && !inCellar() && !Z.on && !ghost.mode) spawnMonster(lastNoise); return; }
+  if (!M.active) { M.cooldown -= dt; if (M.cooldown <= 0 && noise >= thr() && !inCellar() && !Z.on && !ghost.mode) spawnMonster(lastNoise); return; }
   M.atkCd -= dt; M.blind -= dt;
   if (M.state === 'stun') { M.stun -= dt; M.mesh.rotation.z = Math.sin(time * 30) * .08; if (M.stun <= 0) { M.mesh.rotation.z = 0; vanish(cool()); } return; }
   const sees = canSee(), d = dist(M, P);
@@ -1242,7 +1248,7 @@ function label(o) {
   if (o.kind === 'item') return (o.type === 'ring' && !G.seekRing) || (o.type === 'bear' && !G.askedBear) ? null : (o.type === 'fuse' && LEVEL.ghost && !(G.fuseFree || (G.fuseOpen && (GH.dead || G.ghDrop)))) ? null : o.type === 'note' ? t('a_read') : o.type === 'antidote' && o.asked ? t('a_antidote2') : t('a_' + o.type);
   if (o.kind === 'wardrobe') return G.hides > 0 ? t('a_hide') + ' (' + G.hides + ')' : t('a_noHide');
   if (o.kind === 'clue') return t('a_clue');
-  if (o.kind === 'stairs') return t(o.both ? 'a_stairs' : o.up ? 'a_up' : 'a_downS');
+  if (o.kind === 'stairs') return t(o.both ? 'a_stairs' : o.up ? 'a_up' : 'a_downS') + (LEVEL.final ? ' (' + G.stairs + ')' : '');
   if (o.kind === 'hatch') return t('a_hatch'); if (o.kind === 'ladder') return t('a_ladder');
   if (o.kind === 'fusebox') return G.power ? null : G.fuseIn ? t('a_lever') : G.hasFuse ? t('a_insert') : t('a_box');
   if (o.kind === 'lover') return LOVER.on && !G.smoke ? t('a_talk') : null;
@@ -1259,7 +1265,8 @@ function fadeBlink() { const f = $('fade'); f.style.opacity = 1; setTimeout(() =
 function floorChange() { lastCell = null; ghostOff(); if (M.active) vanish(cool(), true); if (S.following) G.warpT = 2.2; fadeBlink(); }
 const floorNo = () => ((P.z / CS / LEVEL.floorH) | 0) + 1;
 function climb(o) { const tz = o.cz + (o.up ? 1 : -1) * LEVEL.floorH; let dst = null; for (const [dx, dz] of DIRS) if (!blocked(o.cx + dx, tz + dz)) { dst = cellC(o.cx + dx, tz + dz); P.yaw = Math.atan2(-dx, -dz); break; } if (!dst) return;
-  P.x = dst.x; P.z = dst.z; for (let i = 0; i < 4; i++) burst({ f: 260, dur: .1, vol: .22, at: i * .17 }); addNoise(18); floorChange(); say(t(o.up ? 'wentUp' : 'wentDown') + ' ' + t('o_floor', floorNo(), H / LEVEL.floorH) + '.', 4); }
+  let stMsg = ''; if (LEVEL.final) { if (G.stairs > 0) { G.stairs--; stMsg = ' ' + (G.stairs ? t('stLeft', G.stairs) : t('stLast')); } else { hurt(15); if (state !== 'play' || P.hp <= 0) return; stMsg = ' ' + t('stHurt'); } }
+  P.x = dst.x; P.z = dst.z; for (let i = 0; i < 4; i++) burst({ f: 260, dur: .1, vol: .22, at: i * .17 }); addNoise(18); floorChange(); say(t(o.up ? 'wentUp' : 'wentDown') + ' ' + t('o_floor', floorNo(), H / LEVEL.floorH) + '.' + stMsg, 5); }
 // Çürük tahta: üstüne basarsan bir alt kata düşersin. Gürültü Fatih'i tepene çeker.
 function fall(h) { P.z -= LEVEL.floorH * CS; floorChange(); sfx.slam(); burst({ f: 300, dur: .6, vol: .7 }); hurt(12); if (state !== 'play') return; say(t('fell') + ' ' + t('o_floor', floorNo(), H / LEVEL.floorH) + '.', 4); G.fallT = 1.2; }
 function use() {
