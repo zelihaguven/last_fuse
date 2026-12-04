@@ -17,7 +17,7 @@ Four houses on one power line. Someone is locked inside each, and Fatih walks al
 - In-game menu (Esc): resume, restart chapter, main page, volume and mute
 - Dying restarts the current chapter, not the whole game
 - An antidote hidden in the first cellar: shoot Enes or heal him
-- A finale: Fatih's offer (sacrifice someone or play his game), a hard fifth house with a code you must memorise, and scenes that show what your choices left behind
+- A finale that depends on your choices, with scenes that show what they left behind
 - Watch mode and gallery: see the key moments without playing
 - Turkish and English
 - Keyboard and mouse, or touch controls
