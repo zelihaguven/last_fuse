@@ -603,7 +603,7 @@ function itemMesh(type) {
 
 /* ---------- Dünya / World ---------- */
 const world = new THREE.Group(); scene.add(world);
-let holes = [], doors = [], items = [], interact = [], lamps = [], fuseBox, survivorStart, startCell, trigCell, hatch, ladder, exitDoor, exitLed, exitGlow, code = '0000', shadowDone = false;
+let tvs = [], holes = [], doors = [], items = [], interact = [], lamps = [], fuseBox, survivorStart, startCell, trigCell, hatch, ladder, exitDoor, exitLed, exitGlow, code = '0000', shadowDone = false;
 const inCellar = () => !!LEVEL.cellarZ && P.z > LEVEL.cellarZ * CS;   // gizli kiler: haritanın altına eklenen, yalnızca kapaktan ulaşılan ayrı alan
 function addLamp(cx, cz) { const c = cellC(cx, cz); const l = new THREE.PointLight(0xffb070, .28, 11, 1.6); l.position.set(c.x, WH - .3, c.z);
   const b = sph(.09, B_(0x6b5030), c.x, WH - .3, c.z); world.add(l, b); lamps.push({ l, b }); }
@@ -620,6 +620,32 @@ const doorAt = (cx, cz) => doors.find(d => d.cx === cx && d.cz === cz);
 const ITEM = { a: 'antidote', e: 'keep', r: 'ring', t: 'bear', y: 'food', k: 'key', f: 'fuse', g: 'gun', m: 'medkit', b: 'battery', '1': 'note', '2': 'note', '3': 'note' };
 function makeItem(ch, cx, cz) { const type = ITEM[ch], c = cellC(cx, cz), mesh = itemMesh(type); mesh.position.set(c.x, .95, c.z); world.add(mesh);
   const it = { kind: 'item', type, n: +ch || 0, x: c.x, z: c.z, mesh, taken: false }; if (type === 'ring' || type === 'bear' || (type === 'fuse' && LEVEL.ghost)) mesh.visible = false; items.push(it); interact.push(it); }
+// Ev eşyaları: odaların duvar diplerine koltuk, yatak, televizyon, masa, kitaplık, komodin yerleşir; halı ve tablolar süs olarak eklenir.
+// Eşya konan hücre kapanır; kapı önleri, eşyaların ve etkileşimlerin çevresi ile geçişi kesecek hücreler boş bırakılır.
+function furnish() { const F = LEVEL.floorH || 0, zMax = LEVEL.cellarZ || H, ban = new Set(), key = (x, z) => x + ',' + z, isO = (x, z) => x >= 0 && z >= 0 && x < W && z < zMax && grid[z][x] === '.';
+  const banAround = (x, z) => { ban.add(key(x, z)); for (const [dx, dz] of DIRS) ban.add(key(x + dx, z + dz)); };
+  interact.forEach(o => { const [cx, cz] = o.cx !== undefined ? [o.cx, o.cz] : toCell(o.x, o.z); if (o.kind === 'item') ban.add(key(cx, cz)); else banAround(cx, cz); }); banAround(...startCell); banAround(...survivorStart); if (trigCell) ban.add(key(...trigCell));
+  holes.forEach(h => { banAround(h.cx, h.cz); banAround(h.cx, h.cz - F); });
+  const fab = [0x4a3038, 0x2f3d4a, 0x3d4a35, 0x5a4630], wood = M_({ color: 0x3a2a1e }), woodL = M_({ color: 0x5a4432 }), white = M_({ color: 0xb8b0a0 }), dark = M_({ color: 0x141416 }), metal = M_({ color: 0x55585e, metalness: .5, roughness: .5 });
+  const mk = { sofa: g => { const f = M_({ color: fab[(Math.random() * 4) | 0] }), cu = M_({ color: 0x9a8a6a }); g.add(box(2, .42, .85, f, 0, .3, 0), box(2, .6, .2, f, 0, .78, -.33), box(.2, .6, .85, f, -1, .45, 0), box(.2, .6, .85, f, 1, .45, 0)); for (const x of [-.55, .5]) { const c = box(.46, .4, .14, cu, x, .72, -.16); c.rotation.x = -.25; c.rotation.z = rnd(-.15, .15); g.add(c); } },
+    bed: g => { const bl = M_({ color: fab[(Math.random() * 4) | 0] }); g.add(box(1.35, .3, 2.1, wood, 0, .2, 0), box(1.25, .2, 2, white, 0, .45, 0), box(1.35, 1, .09, wood, 0, .5, -1.05), box(1.27, .07, 1.25, bl, 0, .57, .36)); const pw = box(.62, .13, .4, white, .05, .61, -.72); pw.rotation.y = .12; g.add(pw); },
+    tv: g => { const sc = new THREE.MeshBasicMaterial({ color: 0x223040 }); sc.userData.ph = rnd(0, 6); tvs.push(sc); g.add(box(1.4, .5, .45, wood, 0, .25, -.1), box(1.15, .68, .06, dark, 0, .95, -.1), box(1.05, .58, .02, sc, 0, .95, -.06), box(.3, .1, .2, dark, 0, .55, -.1)); },
+    table: g => { g.add(box(1.3, .06, .9, woodL, 0, .74, 0)); for (const [x, z] of [[-.58, -.38], [.58, -.38], [-.58, .38], [.58, .38]]) g.add(box(.06, .72, .06, woodL, x, .36, z)); for (const sx of [-.4, .45]) { g.add(box(.42, .05, .42, wood, sx, .45, .72), box(.42, .5, .05, wood, sx, .72, .93)); for (const [x, z] of [[-.18, -.18], [.18, -.18], [-.18, .18], [.18, .18]]) g.add(box(.04, .45, .04, wood, sx + x, .22, .72 + z)); } g.add(cyl(.11, .08, .03, white, .2, .79, .05), cyl(.04, .04, .1, metal, -.3, .82, -.1)); },
+    shelf: g => { g.add(box(1.5, 2, .36, wood, 0, 1, -.2)); for (let i = 0; i < 4; i++) { g.add(box(1.4, .04, .34, woodL, 0, .3 + i * .48, -.18)); let x = -.62; while (x < .5) { const w = rnd(.05, .11), h = rnd(.24, .36); g.add(box(w, h, .22, M_({ color: [0x5a2a2a, 0x2a3a5a, 0x4a4a2a, 0x3a2a4a, 0x6a5a3a][(Math.random() * 5) | 0] }), x + w / 2, .32 + i * .48 + h / 2, -.14)); x += w + .012; if (Math.random() < .12) x += .2; } } },
+    dresser: g => { g.add(box(1.2, .9, .5, wood, 0, .45, -.12)); for (let i = 0; i < 3; i++) g.add(box(1.1, .24, .02, woodL, 0, .18 + i * .28, .14), sph(.025, metal, 0, .18 + i * .28, .16)); g.add(box(.26, .34, .03, dark, -.3, 1.08, -.15), box(.2, .28, .01, white, -.3, 1.08, -.13), cyl(.08, .11, .22, M_({ color: 0x6a5a48 }), .32, 1.01, -.12), cyl(.2, .14, .2, M_({ color: 0x9a8a6a }), .32, 1.22, -.12)); } };
+  const rooms = {}; for (let z = 0; z < zMax; z++) for (let x = 0; x < W; x++) { const r = roomOf[z * W + x]; if (r >= 0 && isO(x, z)) (rooms[r] = rooms[r] || []).push([x, z]); }
+  const kinds = Object.keys(mk); let ki = (Math.random() * 6) | 0;
+  for (const r in rooms) { const cells = rooms[r]; if (cells.length < 4) continue; cells.sort(() => Math.random() - .5); let left = Math.min(2, (cells.length / 4) | 0), pic = false, rug = false;
+    for (const [x, z] of cells) { if (!isO(x, z)) continue; const walls = DIRS.filter(([dx, dz]) => isWall(x + dx, z + dz)), nearDoor = DIRS.some(([dx, dz]) => !isWall(x + dx, z + dz) && 'DKRHX'.indexOf(grid[z + dz][x + dx]) >= 0), c = cellC(x, z);
+      if (!rug && !walls.length && !ban.has(key(x, z))) { rug = true; const m = box(2.3, .015, 1.6, M_({ color: fab[(Math.random() * 4) | 0], roughness: 1 }), c.x, .012, c.z); m.rotation.y = Math.random() < .5 ? 0 : Math.PI / 2; const m2 = box(2, .017, 1.3, M_({ color: 0x7a6a50, roughness: 1 }), c.x, .013, c.z); m2.rotation.y = m.rotation.y; world.add(m, m2); continue; }
+      if (!walls.length) continue; const [wx, wz] = walls[(Math.random() * walls.length) | 0], ry = Math.atan2(-wx, -wz);
+      if (!pic) { pic = true; const g = new THREE.Group(); g.add(box(.7, .9, .05, wood, 0, 0, 0), box(.58, .78, .02, M_({ color: [0x6a5a48, 0x4a5258, 0x584a4a][(Math.random() * 3) | 0] }), 0, 0, .025), sph(.14, M_({ color: 0x2a2420 }), 0, .1, .0), box(.3, .3, .03, M_({ color: 0x2a2420 }), 0, -.2, .02)); g.position.set(c.x + wx * (CS / 2 - .04), 1.75, c.z + wz * (CS / 2 - .04)); g.rotation.y = ry; g.rotation.z = rnd(-.07, .07); world.add(g); }
+      if (left <= 0 || nearDoor || ban.has(key(x, z)) || walls.length < 2 && cells.length < 9) continue;
+      // geçişi kesmesin: çevredeki açık komşular, bu hücre kapanınca da birbirine bağlı kalmalı
+      const nb = []; for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) if ((dx || dz) && isO(x + dx, z + dz)) nb.push([x + dx, z + dz]); const seen = new Set(), q = nb.length ? [nb[0]] : []; if (q.length) seen.add(key(...q[0]));
+      while (q.length) { const [a, b] = q.pop(); for (const [dx, dz] of DIRS) { const k2 = key(a + dx, b + dz); if (!seen.has(k2) && nb.some(n => n[0] === a + dx && n[1] === b + dz)) { seen.add(k2); q.push([a + dx, b + dz]); } } }
+      if (DIRS.some(([dx, dz]) => isO(x + dx, z + dz) && !seen.has(key(x + dx, z + dz)))) continue;
+      const g = new THREE.Group(); mk[kinds[ki++ % kinds.length]](g); g.position.set(c.x + wx * .32, 0, c.z + wz * .32); g.rotation.y = ry; world.add(g); grid[z][x] = 'F'; left--; banAround(x, z); } } }
 // Her oyunda eşyaların yeri değişir: açık bölgedeki taşınabilir eşyalar köşe ve çıkmazlara yeniden dağıtılır; sigorta kutusundan, anahtar kapısından uzak tutulur.
 function shuffleMap(rows, L) { const g = rows.map(r => r.split('')), Hh = g.length, Ww = g[0].length, F = L.floorH || 0, fix = L.fix || '123', open = new Uint8Array(Ww * Hh), q = [], zMax = L.cellarZ || Hh;
   const inb = (x, z) => x >= 0 && z >= 0 && x < Ww && z < Hh, go = (x, z) => { if (inb(x, z) && !open[z * Ww + x] && '#KRHXWUNVL'.indexOf(g[z][x]) < 0) { open[z * Ww + x] = 1; q.push([x, z]); } };
@@ -635,7 +661,7 @@ function shuffleMap(rows, L) { const g = rows.map(r => r.split('')), Hh = g.leng
 function buildLevel(n, shuf) {
   LV = n; LEVEL = LEVELS[n]; MAP = shuf ? shuffleMap(LEVEL.map, LEVEL) : LEVEL.map; H = MAP.length; W = MAP[0].length; grid = MAP.map(r => r.split(''));
   while (world.children.length) world.remove(world.children[0]);
-  holes = []; doors = []; items = []; interact = []; lamps = []; fuseBox = hatch = ladder = trigCell = null; shadowDone = false;
+  tvs = []; holes = []; doors = []; items = []; interact = []; lamps = []; fuseBox = hatch = ladder = trigCell = null; shadowDone = false;
   code = String(Math.floor(rnd(0, 10000))).padStart(4, '0');
   floorTex.repeat.set(W, H);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(W * CS, H * CS), floorMat); floor.rotation.x = -Math.PI / 2; floor.position.set(W * CS / 2, 0, H * CS / 2);
@@ -696,6 +722,7 @@ function buildLevel(n, shuf) {
   for (let z = 0; z < zMax; z++) for (let x = 0; x < W; x++) if (grid[z][x] === '.' && roomOf[z * W + x] < 0) { const q = [[x, z]]; roomOf[z * W + x] = rid;
     while (q.length) { const [a, b] = q.pop(); for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = a + dx, nz = b + dz; if (nz < zMax && grid[nz] && grid[nz][nx] === '.' && roomOf[nz * W + nx] < 0) { roomOf[nz * W + nx] = rid; q.push([nx, nz]); } } } rid++; }
   const hall = roomOf[LEVEL.corr[0] * W + LEVEL.corr[1]]; for (let i = 0; i < roomOf.length; i++) if (roomOf[i] === hall) roomOf[i] = -2;
+  if (shuf) furnish();
   lastRegion = roomOf[startCell[1] * W + startCell[0]];
 }
 // Ilgın'ın sorusu: sevgilisini aramak (sis bombasıyla çıkış) ya da aramamak (canın yarısı gider)
@@ -763,6 +790,7 @@ function behindYou() { if (G.freeT > 0) return false; const bx = Math.sin(P.yaw)
 function ghostStep() { const dx = ghost.x - P.x, dz = ghost.z - P.z, d = Math.hypot(dx, dz) || 1, vol = clamp(.5 - d * .028, .06, .45), pan = clamp((dx * Math.cos(P.yaw) - dz * Math.sin(P.yaw)) / d, -1, 1);
   burst({ f: 190, dur: .13, vol, pan }); tone({ f: 62, to: 40, dur: .12, vol: vol * .8, pan }); burst({ f: 1400, type: 'bandpass', q: 5, dur: .04, vol: vol * .35, pan, at: .22 }); }
 function updateExtras(dt) {
+  for (const m of tvs) { const v = .25 + .2 * Math.sin(time * 23 + m.userData.ph) * Math.sin(time * 7.3) + (Math.random() < .04 ? .35 : 0); m.color.setRGB(.35 * v, .5 * v, .75 * v); }
   // ara ara ışıklar kırmızıya döner
   if (G.red > 0) { G.red -= dt; if (G.red <= 0) lamps.forEach(o => o.l.color.setHex(0xffb070)); } else { G.redT -= dt; if (G.redT <= 0) { G.redT = rnd(50, 90); G.red = rnd(5, 8); lamps.forEach(o => o.l.color.setHex(0xff1408)); burst({ f: 90, dur: G.red, vol: .5, att: 1.2 }); tone({ f: 41, to: 36, dur: G.red, vol: .4, att: 1 }); tone({ f: 43.5, to: 38, dur: G.red, vol: .3, att: 1.5 }); for (let i = 0; i < G.red - 1; i += 1.15) tone({ f: 62, to: 30, dur: .5, vol: .45, at: i + .6 }); } }
   if (G.fallT > 0) { G.fallT -= dt; if (G.fallT <= 0) { scareNow(); G.fallS = 1.5; } }
@@ -927,9 +955,9 @@ const ambient = [
 ];
 
 /* ---------- Yardımcılar / Helpers ---------- */
-function blocked(cx, cz) { if (isWall(cx, cz)) return true; const ch = grid[cz][cx]; if (ch === 'W' || ch === 'U' || ch === 'N' || ch === 'c') return true;
+function blocked(cx, cz) { if (isWall(cx, cz)) return true; const ch = grid[cz][cx]; if (ch === 'W' || ch === 'U' || ch === 'N' || ch === 'c' || ch === 'F') return true;
   if (ch === 'D' || ch === 'K' || ch === 'R' || ch === 'X' || ch === 'H') return !doorAt(cx, cz).open; return false; }
-function mBlocked(cx, cz) { if (isWall(cx, cz)) return true; const ch = grid[cz][cx]; if (ch === 'W' || ch === 'X') return true;
+function mBlocked(cx, cz) { if (isWall(cx, cz)) return true; const ch = grid[cz][cx]; if (ch === 'W' || ch === 'X' || ch === 'F') return true;
   if (ch === 'K' || ch === 'R') return !doorAt(cx, cz).unlocked; if (ch === 'H') return !doorAt(cx, cz).open; return false; }
 function los(a, b) { const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz), n = Math.ceil(l / .3);
   for (let i = 1; i < n; i++) { const [cx, cz] = toCell(a.x + dx * i / n, a.z + dz * i / n); if (blocked(cx, cz)) return false; } return true; }
@@ -1388,7 +1416,7 @@ function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now;
   winLit.forEach(w => { const v = .55 + .45 * Math.sin(now / 130 + w.ph) * Math.sin(now / 370 + w.ph * 2); w.m.color.setRGB(.85 * v, .64 * v, .25 * v); });
   renderer.render(scene, camera); requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
-window.__g = { G, P, M, S, C, LEVELS, bfs, toCell, cellC, use, hurt, galStep, galHouse, retry, snap, openMenu, zChoice, GH, ghostShot, dealScene, sacScene, startFinal, endSeq, cutNext, get CUT() { return CUT; }, get interact() { return interact; }, scare, LOVER, choose, moveAgent, climb, fall, shuffleMap, get holes() { return holes; }, get MAP() { return MAP; }, get time() { return time; }, Z, ghost, stagePass, behindYou, zombieHit, shMesh, get roomOf() { return roomOf; }, get roomVisits() { return roomVisits; }, buildLevel, houseDone, spawnMonster, end, get doors() { return doors; }, get items() { return items; }, get code() { return code; }, get state() { return state; }, get lang() { return lang; }, get lv() { return LV; } };
+window.__g = { G, P, M, S, C, LEVELS, bfs, toCell, cellC, use, hurt, galStep, galHouse, retry, snap, openMenu, zChoice, GH, ghostShot, dealScene, sacScene, startFinal, endSeq, cutNext, get CUT() { return CUT; }, get interact() { return interact; }, scare, LOVER, choose, moveAgent, climb, fall, shuffleMap, get holes() { return holes; }, get MAP() { return MAP; }, get grid() { return grid; }, furnish, get time() { return time; }, Z, ghost, stagePass, behindYou, zombieHit, shMesh, get roomOf() { return roomOf; }, get roomVisits() { return roomVisits; }, buildLevel, houseDone, spawnMonster, end, get doors() { return doors; }, get items() { return items; }, get code() { return code; }, get state() { return state; }, get lang() { return lang; }, get lv() { return LV; } };
 })();
 </script>
 </body>
