@@ -6,7 +6,7 @@ Models used (free-tier daily quotas forced a mix):
 
 - `gemini-3.1-flash-tts-preview`: iclal, enes
 - `gemini-2.5-flash-preview-tts`: narrator, zehra, fatih (incl. `tr/deal*`, `tr/fatihPain`)
-- `gemini-3.8-flash-tts`: ilgin, `iremNo`, `iremAbla`, plus `zehraAsk`, `en/fatihPain` and `en/deal*`
+- `gemini-3.8-flash-tts`: ilgin, `iremNo`, `iremAbla`, `say_irem`, `iclalYes`, `say_zehra`, `deal1`, `deadF`, plus `zehraAsk`, `en/fatihPain` and `en/deal*`
 - `gemini-3.8-flash-lite-tts`: irem, plus `en/wh1`-`en/wh4`
 
 | Character | Gemini voice | Style direction |
