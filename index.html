@@ -538,6 +538,11 @@ const doorTex = tex(128, 256, (g, w, h) => {
   g.strokeRect(14, 16, w - 28, h / 2 - 28); g.strokeRect(14, h / 2 + 6, w - 28, h / 2 - 24); grime(g, w, h, 20, .2);
   g.fillStyle = '#9a8552'; g.beginPath(); g.arc(w - 18, h / 2, 6, 0, 7); g.fill();
 });
+// Görseller (img/): yüklenince elle çizilen dokuların yerini alır; yüklenmezse eski çizimler kalır.
+const TL = new THREE.TextureLoader();
+function imgTex(url, cb) { return TL.load(url, tx => { tx.ok = true; if (cb) cb(tx); }, undefined, () => {}); }
+function imgInto(tx, url, cb) { TL.load(url, n => { tx.image = n.image; tx.needsUpdate = true; if (cb) cb(); }, undefined, () => {}); }
+const rpt = tx => { tx.wrapS = tx.wrapT = THREE.RepeatWrapping; return tx; };
 const M_ = (o) => new THREE.MeshStandardMaterial(Object.assign({ roughness: .95, metalness: 0 }, o));
 const B_ = (c, fog) => new THREE.MeshBasicMaterial({ color: c, fog: fog !== false });
 const glow = (c, i) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: i === undefined ? .4 : i, roughness: .5 });
@@ -545,7 +550,11 @@ const put = (m, x, y, z) => { m.position.set(x, y, z); return m; };
 const cyl = (rt, rb, h, mat, x, y, z) => put(new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 8), mat), x, y, z);
 const sph = (r, mat, x, y, z) => put(new THREE.Mesh(new THREE.SphereGeometry(r, 12, 9), mat), x, y, z);
 const box = (w, h, d, mat, x, y, z) => put(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat), x, y, z);
-const wallMat = M_({ map: wallTex }), floorMat = M_({ map: floorTex }), ceilMat = M_({ color: 0x24221f });
+const wallMat = M_({ map: wallTex }), wall2Mat = M_({ map: wallTex }), floorMat = M_({ map: floorTex }), ceilMat = M_({ color: 0x24221f });
+imgInto(wallTex, 'img/wall.jpg', () => wallMat.color.setHex(0xa39d92)); imgInto(floorTex, 'img/floor.jpg'); imgInto(doorTex, 'img/door.jpg');
+const ceilTex = rpt(imgTex('img/ceil.jpg', tx => { ceilMat.map = tx; ceilMat.color.setHex(0x5e5a54); ceilMat.needsUpdate = true; }));
+rpt(imgTex('img/wall2.jpg', tx => { wall2Mat.map = tx; wall2Mat.color.setHex(0xd8d8d8); wall2Mat.needsUpdate = true; }));
+const PIC = [1, 2, 3, 4].map(i => imgTex('img/pic' + i + '.jpg')), RUG = imgTex('img/rug.jpg');
 
 const amb = new THREE.AmbientLight(0x30343f, 0.55); scene.add(amb);
 const flash = new THREE.SpotLight(0xfff0d2, 1.7, 24, 0.52, 0.55, 1.1);
@@ -555,6 +564,18 @@ const muzzle = new THREE.PointLight(0xffc27a, 0, 12); camera.add(muzzle);
 const gunMesh = box(.07, .1, .34, M_({ color: 0x15161a, roughness: .5 }), .22, -.2, -.45); gunMesh.visible = false; camera.add(gunMesh);
 
 /* ---------- Modeller / Models ---------- */
+// Karakter görselleri: her karakter kameraya dönük duran saydam bir resimdir (img/ch/). Resim yüklenmezse eski kutu modeller görünür.
+const SPR = {}, sprs = [], _sv = new THREE.Vector3();
+function sprTex(k) { return SPR[k] || (SPR[k] = imgTex('img/ch/' + k + '.webp', () => sprs.forEach(g => { if (g.userData.sk === k) setSpr(g, k); }))); }
+function addSpr(g, k, h, dark) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, alphaTest: .5, side: THREE.DoubleSide, color: dark ? 0x000000 : 0xffffff, emissive: 0xffffff, emissiveIntensity: dark ? 0 : .07 }));
+  m.visible = false; g.add(m); g.userData.spr = m; g.userData.sh = h; sprs.push(g); setSpr(g, k); return g; }
+function setSpr(g, k) { const m = g.userData.spr; if (!m) return; g.userData.sk = k; const tx = sprTex(k); if (!tx.ok) return; const mt = m.material, h = g.userData.sh; mt.map = tx; if ('emissiveMap' in mt) mt.emissiveMap = tx; mt.needsUpdate = true;
+  m.scale.set(h * tx.image.width / tx.image.height, h, 1); m.position.y = h / 2; m.visible = true; g.children.forEach(c => { if (c !== m) c.visible = false; }); }
+function sprFace(now) { for (const g of sprs) { const m = g.userData.spr, u = g.userData; if (!m.visible || !g.visible) continue;
+    if (Math.abs(g.rotation.x) > 1) { m.rotation.set(0, -g.rotation.y, 0); continue; }   // yerde yatan beden: resim yere serilir
+    g.getWorldPosition(_sv); const py = g.parent && g.parent !== scene ? g.parent.rotation.y : 0; m.rotation.y = Math.atan2(camera.position.x - _sv.x, camera.position.z - _sv.z) - g.rotation.y - py;
+    const mv = Math.abs(_sv.x - (u.lx || 0)) + Math.abs(_sv.z - (u.lz || 0)) > .002; u.lx = _sv.x; u.lz = _sv.z; u.wk = (u.wk || 0) * .85 + (mv ? .15 : 0);   // yürürken hafif sallanma
+    m.rotation.z = Math.sin(now / 110) * .035 * u.wk; m.position.y = u.sh / 2 + Math.abs(Math.sin(now / 110)) * .035 * u.wk; } }
 function makeMan() {   // Ilgın'ın sevgilisi: elinde sis bombasıyla köşeye sinmiş
   const g = new THREE.Group(), skin = M_({ color: 0xb59c86 }), coat = M_({ color: 0x3d3a34 }), leg = M_({ color: 0x23211f }), hair = M_({ color: 0x17120f });
   g.add(cyl(.055, .05, .8, leg, -.09, .4, 0), cyl(.055, .05, .8, leg, .09, .4, 0), box(.36, .62, .2, coat, 0, 1.1, 0), sph(.13, skin, 0, 1.56, 0), sph(.135, hair, 0, 1.61, -.03));
@@ -575,14 +596,14 @@ function makeMonster(eyes) {
     a.add(sph(.09, skin, 0, 0, 0), cyl(.045, .04, .8, skin, 0, -.4, 0), cyl(.04, .03, .8, skin, 0, -1.15, .06));
     for (let k = -1; k <= 1; k++) { const c = new THREE.Mesh(new THREE.ConeGeometry(.018, .26, 5), bone); c.position.set(k * .04, -1.66, .08); c.rotation.x = Math.PI; a.add(c); }
     up.add(a); arms.push(a); }
-  g.userData.arms = arms; g.visible = false; scene.add(g); return g;
+  g.userData.arms = arms; g.visible = false; scene.add(g); addSpr(g, 'fatih', 2.8, !eyes); return g;
 }
 function makeElif() {
   const g = new THREE.Group(), skin = M_({ color: 0xb59c86 }), dress = M_({ color: 0x4f5a68 }), hair = M_({ color: 0x17120f });
   g.add(cyl(.04, .04, .5, skin, -.07, .25, 0), cyl(.04, .04, .5, skin, .07, .25, 0), cyl(.12, .3, .85, dress, 0, .85, 0), cyl(.13, .12, .38, dress, 0, 1.42, 0));
   for (const s of [-1, 1]) { const a = cyl(.035, .03, .6, skin, s * .17, 1.28, 0); a.rotation.z = s * .1; g.add(a); g.add(sph(.014, B_(0x0c0a09), s * .045, 1.77, .122)); }
   g.add(sph(.13, skin, 0, 1.76, 0), sph(.14, hair, 0, 1.8, -.05), box(.24, .5, .07, hair, 0, 1.52, -.13));
-  g.userData.dress = dress; g.scale.setScalar(.92); g.visible = false; scene.add(g); return g;
+  g.userData.dress = dress; g.scale.setScalar(.92); g.visible = false; scene.add(g); addSpr(g, 'ilgin', 1.95); return g;
 }
 // Karakter görünümleri: Ilgın kıvırcık saçlı, İclal leopar desenli elbiseli, Zehra gözlüklü ve topuzlu bir öğretmen.
 let leoTex = null;
@@ -593,7 +614,8 @@ function styleS(id, mesh) { mesh = mesh || S.mesh; const sv = SURV[id], d = mesh
   d.map = id === 'iclal' ? leopard() : null; d.color.setHex(id === 'iclal' ? 0xffffff : sv.dress); d.needsUpdate = true; mesh.scale.setScalar(sv.scale || .92);
   if (id === 'ilgin') { const h = M_({ color: 0x2b1a10 }); for (let i = 0; i < 54; i++) { const a = Math.random() * Math.PI * 2, up = Math.random(), back = Math.cos(a) < .35; if (!back && up < .55) continue; const y = 1.92 - up * .62, r = .15 + (1 - Math.abs(up - .5)) * .05; ex.add(sph(.045 + Math.random() * .025, h, Math.sin(a) * r, y, -Math.cos(a) * r * (up < .45 ? 1 : .8) - .02)); } }
   if (id === 'zehra') { const fr = M_({ color: 0x1a1512 }), cd = M_({ color: 0x8a3a32 }); for (const sx of [-.047, .047]) { const r = new THREE.Mesh(new THREE.TorusGeometry(.032, .006, 5, 14), fr); r.position.set(sx, 1.775, .128); ex.add(r); } ex.add(box(.03, .006, .006, fr, 0, 1.778, .13), sph(.075, M_({ color: 0x17120f }), 0, 1.93, -.1), box(.3, .34, .22, cd, 0, 1.4, 0), box(.13, .18, .03, M_({ color: 0x2a4a6a }), .2, 1.05, .08)); }
-  if (id === 'iclal') { ex.add(box(.27, .03, .2, M_({ color: 0x17100a }), 0, 1.12, 0), sph(.02, glow(0xd9b24a, .5), .1, 1.6, .1), sph(.02, glow(0xd9b24a, .5), -.1, 1.6, .1)); } }
+  if (id === 'iclal') { ex.add(box(.27, .03, .2, M_({ color: 0x17100a }), 0, 1.12, 0), sph(.02, glow(0xd9b24a, .5), .1, 1.6, .1), sph(.02, glow(0xd9b24a, .5), -.1, 1.6, .1)); }
+  if (mesh.userData.spr && mesh !== GH.mesh) { mesh.userData.spr.material.color.setHex(0xffffff); if (id !== 'none') setSpr(mesh, id); } }
 function itemMesh(type) {
   const g = new THREE.Group();
   if (type === 'key') { const m = glow(0xd9b24a); const r = new THREE.Mesh(new THREE.TorusGeometry(.06, .018, 6, 14), m); r.position.y = .1; g.add(r, box(.025, .2, .025, m, 0, -.06, 0), box(.06, .025, .025, m, .03, -.14, 0), box(.045, .025, .025, m, .025, -.08, 0)); }
@@ -647,9 +669,10 @@ function furnish() { const F = LEVEL.floorH || 0, zMax = LEVEL.cellarZ || H, ban
   const kinds = Object.keys(mk); let ki = (Math.random() * 6) | 0;
   for (const r in rooms) { const cells = rooms[r]; if (cells.length < 4) continue; cells.sort(() => Math.random() - .5); let left = Math.min(2, (cells.length / 4) | 0), pic = false, rug = false;
     for (const [x, z] of cells) { if (!isO(x, z)) continue; const walls = DIRS.filter(([dx, dz]) => isWall(x + dx, z + dz)), nearDoor = DIRS.some(([dx, dz]) => !isWall(x + dx, z + dz) && 'DKRHX'.indexOf(grid[z + dz][x + dx]) >= 0), c = cellC(x, z);
+      if (!rug && !walls.length && !ban.has(key(x, z)) && RUG.ok) { rug = true; const m = box(2.4, .015, 1.6, M_({ map: RUG, roughness: 1 }), c.x, .012, c.z); m.rotation.y = Math.random() < .5 ? 0 : Math.PI / 2; world.add(m); continue; }
       if (!rug && !walls.length && !ban.has(key(x, z))) { rug = true; const m = box(2.3, .015, 1.6, M_({ color: fab[(Math.random() * 4) | 0], roughness: 1 }), c.x, .012, c.z); m.rotation.y = Math.random() < .5 ? 0 : Math.PI / 2; const m2 = box(2, .017, 1.3, M_({ color: 0x7a6a50, roughness: 1 }), c.x, .013, c.z); m2.rotation.y = m.rotation.y; world.add(m, m2); continue; }
       if (!walls.length) continue; const [wx, wz] = walls[(Math.random() * walls.length) | 0], ry = Math.atan2(-wx, -wz);
-      if (!pic) { pic = true; const g = new THREE.Group(); g.add(box(.7, .9, .05, wood, 0, 0, 0), box(.58, .78, .02, M_({ color: [0x6a5a48, 0x4a5258, 0x584a4a][(Math.random() * 3) | 0] }), 0, 0, .025), sph(.14, M_({ color: 0x2a2420 }), 0, .1, .0), box(.3, .3, .03, M_({ color: 0x2a2420 }), 0, -.2, .02)); g.position.set(c.x + wx * (CS / 2 - .04), 1.75, c.z + wz * (CS / 2 - .04)); g.rotation.y = ry; g.rotation.z = rnd(-.07, .07); world.add(g); }
+      if (!pic) { pic = true; const g = new THREE.Group(), pk = PIC[(Math.random() * 4) | 0]; if (pk.ok) g.add(box(.9, .9, .05, M_({ map: pk }), 0, 0, 0)); else g.add(box(.7, .9, .05, wood, 0, 0, 0), box(.58, .78, .02, M_({ color: [0x6a5a48, 0x4a5258, 0x584a4a][(Math.random() * 3) | 0] }), 0, 0, .025), sph(.14, M_({ color: 0x2a2420 }), 0, .1, .0), box(.3, .3, .03, M_({ color: 0x2a2420 }), 0, -.2, .02)); g.position.set(c.x + wx * (CS / 2 - .04), 1.75, c.z + wz * (CS / 2 - .04)); g.rotation.y = ry; g.rotation.z = rnd(-.07, .07); world.add(g); }
       if (left <= 0 || nearDoor || ban.has(key(x, z)) || walls.length < 2 && cells.length < 9) continue;
       // geçişi kesmesin: çevredeki açık komşular, bu hücre kapanınca da birbirine bağlı kalmalı
       const nb = []; for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) if ((dx || dz) && isO(x + dx, z + dz)) nb.push([x + dx, z + dz]); const seen = new Set(), q = nb.length ? [nb[0]] : []; if (q.length) seen.add(key(...q[0]));
@@ -673,7 +696,7 @@ function buildLevel(n, shuf) {
   while (world.children.length) world.remove(world.children[0]);
   tvs = []; holes = []; doors = []; items = []; interact = []; lamps = []; fuseBox = hatch = ladder = trigCell = null; shadowDone = false;
   code = String(Math.floor(rnd(0, 10000))).padStart(4, '0');
-  floorTex.repeat.set(W, H);
+  floorTex.repeat.set(W, H); ceilTex.repeat.set(W, H);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(W * CS, H * CS), floorMat); floor.rotation.x = -Math.PI / 2; floor.position.set(W * CS / 2, 0, H * CS / 2);
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W * CS, H * CS), ceilMat); ceil.rotation.x = Math.PI / 2; ceil.position.set(W * CS / 2, WH, H * CS / 2); world.add(floor, ceil);
   let wallCount = 0;
@@ -706,9 +729,9 @@ function buildLevel(n, shuf) {
     else if (ch === 'T') { trigCell = [x, z]; grid[z][x] = '.'; }
     else if (ITEM[ch]) { makeItem(ch, x, z); grid[z][x] = '.'; }
   }
-  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(CS, WH, CS), wallMat, wallCount), o = new THREE.Object3D(); let i = 0;
-  for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) if (grid[z][x] === '#') { const c = cellC(x, z); o.position.set(c.x, WH / 2, c.z); o.updateMatrix(); im.setMatrixAt(i++, o.matrix); }
-  world.add(im);
+  const wg = new THREE.BoxGeometry(CS, WH, CS), im = new THREE.InstancedMesh(wg, wallMat, wallCount), im2 = new THREE.InstancedMesh(wg, wall2Mat, wallCount), o = new THREE.Object3D(), cz0 = LEVEL.cellarZ || 1e9; let i = 0, j = 0;
+  for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) if (grid[z][x] === '#') { const c = cellC(x, z); o.position.set(c.x, WH / 2, c.z); o.updateMatrix(); if (z >= cz0) im2.setMatrixAt(j++, o.matrix); else im.setMatrixAt(i++, o.matrix); }
+  im.count = i; im2.count = j; world.add(im, im2);
   LEVEL.lamps.forEach(l => addLamp(l[0], l[1]));
   if (LEVEL.ghost) { const c = cellC(...LEVEL.ghost.table), wd = M_({ color: 0x3a2c20 }); world.add(box(1.5, .07, 1.1, wd, c.x, .62, c.z)); for (const [ax, az] of [[-.65, -.45], [.65, -.45], [-.65, .45], [.65, .45]]) world.add(box(.07, .6, .07, wd, c.x + ax, .3, c.z + az)); }
   GH.on = GH.dead = false; GH.mesh.visible = false;
@@ -743,13 +766,13 @@ function choose(first) { if (modal !== 'choice' || (first === false && $('chB').
 function ilginJoin() { S.following = true; G.medkits++; C.decoys++; if (!G.hasGun) { G.hasGun = true; gunMesh.visible = true; } G.ammo = Math.max(G.ammo, 3); sfx.pick(); G.goT = 7.5; G.zT = 17; say(S.name + ': "' + t('ilginAsk') + '"', 7); voice('ilginAsk', .9, 1.5, .95); }
 function spawnZombie() { const [px, pz] = toCell(P.x, P.z), { dd } = bfsMap(px, pz), fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); let best = -1, bs = -9;
   for (let i = 0; i < dd.length; i++) { if (dd[i] < 3 || dd[i] > 5) continue; const c = cellC(i % W, (i / W) | 0), dx = c.x - P.x, dz = c.z - P.z, sc = (dx * fx + dz * fz) / Math.hypot(dx, dz) + (los(c, P) ? 1.5 : 0) + Math.random() * .3; if (sc > bs) { bs = sc; best = i; } }
-  if (best < 0) return false; const c = cellC(best % W, (best / W) | 0); Object.assign(Z, { on: true, dead: false, hp: 2, x: c.x, z: c.z, path: null, repath: 0, atk: 1, takeT: 0, goal: null }); Z.mesh.visible = true; Z.mesh.rotation.set(.08, 0, 0); Z.mesh.position.set(c.x, 0, c.z); G.zMode = null;
+  if (best < 0) return false; const c = cellC(best % W, (best / W) | 0); Object.assign(Z, { on: true, dead: false, hp: 2, x: c.x, z: c.z, path: null, repath: 0, atk: 1, takeT: 0, goal: null }); Z.mesh.visible = true; setSpr(Z.mesh, 'enesz'); Z.mesh.rotation.set(.08, 0, 0); Z.mesh.position.set(c.x, 0, c.z); G.zMode = null;
   M.cooldown = Math.max(M.cooldown, 45); noise = 0; tone({ f: 233, to: 196, dur: 1.6, vol: .12, type: 'sawtooth' }); ask('ilginZombie', 'chKill', 'chHeal', zChoice); return true; }
 // Öldür: nişan alıp vurursun. Öldürme: Enes ya sana saldırır ya Ilgın'ı kaçırır; hangisi olacağı her seferinde yazı turayla belirlenir.
 function zChoice(kill) { if (kill) { G.zMode = 'kill'; say(t('zKill'), 4); return; }
   if (!G.antidote) { G.zMode = 'turn'; sfx.sting(); say(t('noAnt'), 5); return; }
   // Panzehir: Enes kendine gelir, senin yerine Fatih'in üstüne koşar; Fatih bir dakika ortalıkta görünmez.
-  G.antidote = false; Z.on = false; Z.cured = true; Z.run = 4.5; C.enesSaved = true; G.zMode = null; Z.mesh.rotation.set(0, 0, 0); sfx.pick(); say(t('zCured'), 6);
+  G.antidote = false; Z.on = false; Z.cured = true; Z.run = 4.5; C.enesSaved = true; G.zMode = null; Z.mesh.rotation.set(0, 0, 0); setSpr(Z.mesh, 'enes'); sfx.pick(); say(t('zCured'), 6);
   const { dd } = bfsMap(...toCell(P.x, P.z)); let far = 0, fc = 0; for (let i = 0; i < dd.length; i++) if (dd[i] > far) { far = dd[i]; fc = i; } Z.goal = M.active ? { x: M.x, z: M.z } : cellC(fc % W, (fc / W) | 0); Z.path = null; }
 function zombieHit() { Z.hp--; sfx.hit(); if (Z.hp > 0) { const d = dist(Z, P) || 1, nx = Z.x + (Z.x - P.x) / d * .8, nz = Z.z + (Z.z - P.z) / d * .8; if (!solidAt(nx, nz)) { Z.x = nx; Z.z = nz; } say(t('zHit'), 2); return; }
   Z.on = false; Z.dead = true; C.enesDead = true; Z.mesh.rotation.set(-Math.PI / 2, Z.mesh.rotation.y, 0); Z.mesh.position.set(Z.x, .16, Z.z); noise = 0; M.cooldown = Math.max(M.cooldown, 25);
@@ -780,7 +803,7 @@ function scareNow() { if (G.freeT > 0) return; const fx = -Math.sin(P.yaw), fz =
 const LOVER = { kind: 'lover', mesh: makeMan(), x: 0, z: 0, on: false };
 // Zombi Enes: yavaş yürür, iki isabetle düşer
 const Z = { mesh: LOVER.mesh, on: false, dead: false, hp: 0, x: 0, z: 0, path: null, repath: 0, atk: 0 };
-{ const ch = Z.mesh.children; for (let i = ch.length - 3; i < ch.length; i++) ch[i].visible = false; ch[3].material.color.setHex(0x7d8f78); }
+{ const ch = Z.mesh.children; for (let i = ch.length - 3; i < ch.length; i++) ch[i].visible = false; ch[3].material.color.setHex(0x7d8f78); addSpr(Z.mesh, 'enesz', 1.86); sprTex('enes'); }
 // Fatih'in sessiz görünmeleri: önünden geçiş (adım sesleriyle) ve "arkana bak" (gerçekten arkanda, gölgesi önüne düşer). Sıçratma yok.
 const ghost = { mesh: makeMonster(true), mode: null, t: 0, x: 0, z: 0, path: null, repath: 0, goals: [], seen: 0, stepT: 0 };
 const shMesh = new THREE.Mesh(new THREE.PlaneGeometry(.75, 3.4), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false })); shMesh.rotation.order = 'YXZ'; shMesh.rotation.x = -Math.PI / 2; shMesh.visible = false; scene.add(shMesh);
@@ -828,7 +851,7 @@ function updateExtras(dt) {
     if (arr || Z.run <= 0) { Z.run = 0; Z.mesh.visible = false; sfx.hit(); tone({ f: 70, to: 40, dur: 1.8, vol: .3, type: 'sawtooth' }); if (M.active) vanish(60, true); M.cooldown = 62; noise = 0; ghostOff(); G.freeT = 60; say(t('free60'), 7); } }
   if (S.zomb) { moveAgent(S, P, 2.7, dt); S.atk = (S.atk || 0) - dt; S.mesh.rotation.z = Math.sin(time * 5) * .09; if (dist(S, P) < 1.3 && S.atk <= 0 && !P.hidden) { S.atk = 1.5; hurt(15); } }
   if (Z.on && G.zMode === 'turn') { moveAgent(Z, S, 3.8, dt); Z.mesh.position.set(Z.x, 0, Z.z); if (Z.face !== undefined) Z.mesh.rotation.y = Z.face;
-    if (dist(Z, S) < 1.15) { S.following = false; S.left = true; S.zomb = true; S.atk = 2.5; S.path = null; C.ilginZombie = true; G.zMode = 'attack'; Z.atk = 2; sfx.scream(); sfx.sting(); flick = 2; say(t('zTurned'), 6); } }
+    if (dist(Z, S) < 1.15) { S.following = false; S.left = true; S.zomb = true; S.mesh.userData.spr.material.color.setHex(0x8fb08a); S.atk = 2.5; S.path = null; C.ilginZombie = true; G.zMode = 'attack'; Z.atk = 2; sfx.scream(); sfx.sting(); flick = 2; say(t('zTurned'), 6); } }
   else if (Z.on && G.zMode === 'take') { let tg;
     if (!S.taken) { tg = S; moveAgent(Z, S, 3.4, dt); if (dist(Z, S) < 1.1) { S.taken = true; S.following = false; sfx.scream(); say(t('zGrab'), 4); const { dd } = bfsMap(...toCell(P.x, P.z)); let far = 0, fc = 0; for (let i = 0; i < dd.length; i++) if (dd[i] > far) { far = dd[i]; fc = i; } Z.goal = cellC(fc % W, (fc / W) | 0); Z.path = null; } }
     else { tg = Z.goal; Z.takeT += dt; const arr = moveAgent(Z, Z.goal, 3.1, dt); S.x = Z.x + .35; S.z = Z.z; if (arr || dist(Z, Z.goal) < .6 || Z.takeT > 9) { Z.on = false; Z.mesh.visible = false; S.mesh.visible = false; S.left = true; C.ilginTaken = true; sfx.scream(); say(t('zGone'), 6); } }
@@ -856,7 +879,8 @@ function updateExtras(dt) {
   G.passT -= dt; G.behindT -= dt;
   if (G.passT <= 0) G.passT = stagePass() ? rnd(40, 65) : 5; else if (G.behindT <= 0) G.behindT = behindYou() ? rnd(70, 110) : 7; }
 // İrem Eda'nın ablasının hayaleti: bodrumdaki masayı korur. Üç isabetle dağılır; İrem Eda namlunun önüne geçmeye çalışır.
-const GH = { mesh: makeElif(), on: false, dead: false, hp: 0, x: 0, z: 0, atk: 0 }; { const gm = new THREE.MeshBasicMaterial({ color: 0xbcd6ea, transparent: true, opacity: .62, depthWrite: false }); GH.mesh.traverse(o => { if (o.material) o.material = gm; }); GH.mesh.scale.setScalar(.86); }
+const GH = { mesh: makeElif(), on: false, dead: false, hp: 0, x: 0, z: 0, atk: 0 }; { const gm = new THREE.MeshBasicMaterial({ color: 0xbcd6ea, transparent: true, opacity: .62, depthWrite: false }); GH.mesh.traverse(o => { if (o.material) o.material = gm; }); GH.mesh.scale.setScalar(.86);
+  GH.mesh.userData.spr.material = new THREE.MeshBasicMaterial({ transparent: true, opacity: .85, color: 0xd6e6f4, alphaTest: .25, side: THREE.DoubleSide, depthWrite: false }); setSpr(GH.mesh, 'sister'); }
 function ghostShot() { GH.hp--; tone({ f: 1200, to: 300, dur: .5, vol: .25, type: 'triangle' }); burst({ f: 1800, type: 'bandpass', q: 2, dur: .5, vol: .3 }); flick = 1;
   if (GH.hp > 0) { const c = cellC(...(GH.hp % 2 ? LEVEL.ghost.alt : LEVEL.ghost.at)); GH.x = c.x; GH.z = c.z; say(t('ghHit', GH.hp), 3); return; }
   GH.on = false; GH.dead = true; GH.mesh.visible = false; C.sisterShot = true; sfx.scream(); say('İrem Eda: "' + t('iremAbla') + '" ' + t('ghGone'), 8); voice('iremAbla', .9, 1.7, .9); }
@@ -886,7 +910,7 @@ const ST = { x: -80, z: 0 };
 const stKey = new THREE.SpotLight(0xffe2c0, 0, 20, .7, .6, 1); stKey.position.set(ST.x + 3, 5.5, ST.z + 4); stKey.target.position.set(ST.x, 1.2, ST.z); scene.add(stKey, stKey.target);
 const stRim = new THREE.PointLight(0xb3201a, 0, 12); stRim.position.set(ST.x - 2.5, 2.6, ST.z - 3); scene.add(stRim);
 const gM = makeMonster(true), gE = new THREE.Group(), gI = new THREE.Group();
-Object.values(SURV).forEach((sv, i) => { const m = makeElif(); m.userData.dress.color.setHex(sv.dress); m.scale.setScalar(sv.scale || .92); m.position.x = (i - 1.5) * .8; m.visible = true; gE.add(m); }); gE.visible = false; scene.add(gE);
+Object.values(SURV).forEach((sv, i) => { const m = makeElif(); m.userData.dress.color.setHex(sv.dress); m.scale.setScalar(sv.scale || .92); m.position.x = (i - 1.5) * .8; setSpr(m, i ? Object.keys(SURV)[i] : 'enes'); m.visible = true; gE.add(m); }); gE.visible = false; scene.add(gE);
 gM.position.set(ST.x, 0, ST.z); gE.position.set(ST.x, 0, ST.z); gI.position.set(ST.x, 0, ST.z); scene.add(gI);
 gI.add(box(3.6, .9, .5, M_({ color: 0x1c1714 }), 0, .45, 0));
 ['key', 'fuse', 'gun', 'medkit', 'battery', 'note'].forEach((ty, i) => { const m = itemMesh(ty); m.scale.setScalar(1.7); m.position.set(-1.4 + i * .56, 1.3, 0); gI.add(m); });
@@ -1405,7 +1429,7 @@ function endSeq(kind) { const pr = cutProps(), shots = [];
     { dur: 7, cap: t('visEge1'), init: () => { cPut(M.mesh, 3.6, 0); cPut(pr.bearA, 3.05, 0, -Math.PI / 2, 1.2); }, tick: tt => { M.mesh.userData.arms.forEach(a => a.rotation.x = -1.35); pr.bearA.position.y = 1.2 + Math.sin(tt * 3) * .02; pr.bearA.rotation.z = Math.sin(tt * (2 + tt)) * .05 * tt; cutCam(Math.min(.8, tt * .1)); } },
     { dur: 8, cap: t('visEge2'), init: () => { cPut(M.mesh, 3.6, 0); cPut(pr.bearA, 3.05, 0, -Math.PI / 2, 1.2); cPut(pr.bearB, 3.05, 0, -Math.PI / 2, 1.2); cutCam(.8); burst({ f: 900, type: 'bandpass', q: .8, dur: .7, vol: .6 }); burst({ f: 2400, type: 'highpass', dur: .5, vol: .35, at: .15 }); sfx.sting(); }, tick: tt => { const k = Math.min(1, tt / 1.2), dr = Math.max(0, tt - 1.6); M.mesh.userData.arms.forEach((a, i) => a.rotation.x = -1.35 + k * .5); M.mesh.userData.arms[0].rotation.z = -k * .5; M.mesh.userData.arms[1].rotation.z = k * .5;
         pr.bearA.position.z = cutZ() - k * .55; pr.bearB.position.z = cutZ() + k * .55; pr.bearA.rotation.x = -k * 1.1; pr.bearB.rotation.x = k * 1.3; pr.bearA.scale.set(1.7, 1.7, .9); pr.bearB.scale.set(1.7, 1.7, .9); const y = Math.max(.12, 1.2 - dr * dr * 2.2); pr.bearA.position.y = y; pr.bearB.position.y = Math.max(.12, 1.2 - Math.max(0, dr - .3) * Math.max(0, dr - .3) * 2.2); cutL.intensity = 1.5 + Math.sin(tt * 13) * .4; } });
-  if (C.ilginLeft || C.ilginTaken || C.ilginZombie) { const lay = () => { cPut(LOVER.mesh, 4.2, -.3, 0, .16); LOVER.mesh.rotation.x = -Math.PI / 2; cPut(dressAs('ilgin'), 3.5, .35, Math.PI / 2 + .4); S.mesh.scale.y = .92 * .62; };
+  if (C.ilginLeft || C.ilginTaken || C.ilginZombie) { const lay = () => { setSpr(LOVER.mesh, 'enesz'); cPut(LOVER.mesh, 4.2, -.3, 0, .16); LOVER.mesh.rotation.x = -Math.PI / 2; cPut(dressAs('ilgin'), 3.5, .35, Math.PI / 2 + .4); S.mesh.scale.y = .92 * .62; };
     shots.push({ dur: 7, cap: t(C.ilginZombie ? 'visIl1c' : C.ilginTaken ? 'visIl1b' : 'visIl1'), init: () => { lay(); cPut(M.mesh, 10, 0); }, tick: tt => { M.mesh.position.x = cutX(10 - Math.min(4.6, tt * .75)); M.mesh.position.y = Math.sin(tt * 6) * .02; sway(M.mesh, tt, .3); } },
       { dur: 9, cap: t('visIl2'), init: () => { lay(); cPut(M.mesh, 5.4, 0); tone({ f: 110, to: 55, dur: 6, vol: .22, type: 'sawtooth', att: 1 }); }, tick: tt => { sway(M.mesh, tt, 1.1); const a = clamp((tt - 1.5) / 2.5, 0, 1), b = clamp((tt - 4) / 2.5, 0, 1); LOVER.mesh.rotation.x = -Math.PI / 2 * (1 - a) + .08 * a; LOVER.mesh.position.y = .16 * (1 - a); LOVER.mesh.rotation.y = -Math.PI / 2 * a; LOVER.mesh.rotation.z = a >= 1 ? Math.sin(tt * 3) * .07 : 0;
           S.mesh.scale.y = .92 * (.62 + .38 * b); S.mesh.rotation.y = Math.PI / 2 + .4 - b * (Math.PI + .4); S.mesh.rotation.z = b >= 1 ? Math.sin(tt * 3 + 1) * .07 : 0; cutL.intensity = 1.2 + Math.sin(tt * 4) * .6; if (a >= 1 && !CUT.f.a) { CUT.f.a = 1; sfx.sting(); } if (b >= 1 && !CUT.f.b) { CUT.f.b = 1; sfx.whisper(); } } }); }
@@ -1424,7 +1448,7 @@ function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now;
   else if (state !== 'gallery' && state !== 'play' && view === 'ext') extCam(now);
   else if (state === 'gallery') galCam(now, dt);
   winLit.forEach(w => { const v = .55 + .45 * Math.sin(now / 130 + w.ph) * Math.sin(now / 370 + w.ph * 2); w.m.color.setRGB(.85 * v, .64 * v, .25 * v); });
-  renderer.render(scene, camera); requestAnimationFrame(frame); }
+  sprFace(now); renderer.render(scene, camera); requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
 window.__g = { G, P, M, S, C, LEVELS, bfs, toCell, cellC, use, hurt, galStep, galHouse, retry, snap, openMenu, zChoice, styleS, GH, ghostShot, dealScene, sacScene, startFinal, endSeq, cutNext, get CUT() { return CUT; }, get interact() { return interact; }, scare, LOVER, choose, moveAgent, climb, fall, shuffleMap, get holes() { return holes; }, get MAP() { return MAP; }, get grid() { return grid; }, furnish, get time() { return time; }, Z, ghost, stagePass, behindYou, zombieHit, shMesh, get roomOf() { return roomOf; }, get roomVisits() { return roomVisits; }, buildLevel, houseDone, spawnMonster, end, get doors() { return doors; }, get items() { return items; }, get code() { return code; }, get state() { return state; }, get lang() { return lang; }, get lv() { return LV; } };
 })();
