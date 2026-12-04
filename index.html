@@ -248,7 +248,7 @@ body.touch .keys,body.touch .desk{display:none}
 
 <div id="rot" data-t="rotate"></div>
 <div id="intro" class="screen" hidden><div class="card"><p id="introText"></p><div class="row" style="align-items:center"><button class="ghost" id="introNext" data-t="introNext"></button><button class="ghost" id="introSkip" data-t="skip"></button></div></div></div>
-<div id="pause" class="screen" hidden><div class="card" style="align-items:stretch;min-width:min(340px,86vw)"><h2 data-t="paused" style="text-align:center"></h2><button id="mnPlay" data-t="mnPlay"></button><button class="ghost" id="mnRestart" data-t="mnRestart"></button><button class="ghost" id="mnHome" data-t="mnHome"></button><div class="lab" data-t="mnSound" style="margin-top:10px;text-align:center"></div><div class="row" style="justify-content:center;align-items:center"><button class="ghost" id="mnVolDn" aria-label="Volume down">&minus;</button><span id="mnVol" style="min-width:64px;text-align:center"></span><button class="ghost" id="mnVolUp" aria-label="Volume up">+</button><button class="ghost" id="mnMute"></button></div></div></div>
+<div id="pause" class="screen" hidden><div class="card" style="align-items:stretch;min-width:min(340px,86vw)"><h2 data-t="paused" style="text-align:center"></h2><button id="mnPlay" data-t="mnPlay"></button><button class="ghost" id="mnKeys" data-t="controls"></button><button class="ghost" id="mnRestart" data-t="mnRestart"></button><button class="ghost" id="mnHome" data-t="mnHome"></button><div class="lab" data-t="mnSound" style="margin-top:10px;text-align:center"></div><div class="row" style="justify-content:center;align-items:center"><button class="ghost" id="mnVolDn" aria-label="Volume down">&minus;</button><span id="mnVol" style="min-width:64px;text-align:center"></span><button class="ghost" id="mnVolUp" aria-label="Volume up">+</button><button class="ghost" id="mnMute"></button></div></div></div>
 
 <div id="gmap" class="screen" hidden>
   <div class="mcard"><div class="lab" id="gmapLab"></div><canvas id="gmapCv" width="646" height="532"></canvas><div class="mleg" data-t="mapLeg"></div><button id="gmapClose" data-t="close"></button></div>
@@ -359,7 +359,7 @@ tr: {
   checkpoint: 'Uyandığın odada gözlerini açıyorsun. İkinci bir şansın olmayacak.', gotFood: 'Konserve. Karnın doyuyor (+10 sağlık, +50 puan).', down: 'Kilere iniyorsun. Burası sessiz.', up: 'Yukarı çıkıyorsun.', a_food: 'Konserveyi al', a_hatch: 'Zemin kapağını kaldır', a_ladder: 'Merdivenden çık', batDead: 'Fenerin pili bitti.', batLow: 'Fener titriyor. Pil azalıyor.',
   a_read: 'Notu oku', a_key: 'Anahtarı al', a_fuse: 'Sigortayı al', a_gun: 'Tabancayı al', a_medkit: 'İlk yardım çantasını al', a_battery: 'Pili al', a_bear: 'Ayıcığı al', a_giveBear: 'Ege\'yi ver', gotBear: 'Eski bir oyuncak ayı. Kulağındaki etikette "Ege" yazıyor.', i_bear: 'Ege <span>(ayıcık)</span>',
   zehraAsk: 'Ege... ayıcığım. Kaçarken üst katta düşürdüm. Onu bulmadan bu evden çıkmam. Gel, birlikte arayalım. Basamaklara dikkat et, tahtalar çürük.', o_bearFind: 'Zehra\'yla birlikte Ege\'yi ara. Çatı katında düşürmüş.', o_bearGive: 'Ege\'yi Zehra\'ya götür.',
-  a_hide: 'Dolaba saklan', a_unhide: 'Dolaptan çık', a_lever: 'Şalteri kaldır', a_insert: 'Sigortayı tak', a_box: 'Sigorta kutusu (boş)', a_talk: 'Konuş',
+  a_hide: 'Dolaba saklan', a_unhide: 'Dolaptan çık', a_noHide: 'Dolap artık seni saklamıyor', hideFirst: (n, k) => `Bu evde dolaba yalnızca ${n} kez girebilirsin. Kalan: ${k}`, hideLeft: k => `Kalan dolap hakkı: ${k}`, hideLast: 'Bu evdeki son saklanışın. Dolaplar artık seni saklamayacak.', a_lever: 'Şalteri kaldır', a_insert: 'Sigortayı tak', a_box: 'Sigorta kutusu (boş)', a_talk: 'Konuş',
   a_code: 'Kodu gir', a_exit: 'Çıkış kapısı', a_unlock: 'Kilidi aç', a_locked: 'Kilitli', a_close: 'Kapıyı kapat', a_open: 'Kapıyı aç', a_push: 'Duvarı it',
   i_gun: 'Tabanca', i_med: 'İlk yardım', i_key: 'Anahtar', i_fuse: 'Sigorta', i_elifQ: 'Ilgın <span>· Q: oyala</span>', i_elif: '<span>Ilgın yanında</span>',
   i_with: n => `${n} yanında`, i_decoy: n => `Oyalama <span>× ${n} · Q</span>`, i_crouch: '<span>Çömelmiş</span>', i_dark: '<span>Fener kapalı</span>', m_chase: 'Peşinde', m_stun: 'Sersemledi', m_search: 'Arıyor',
@@ -455,7 +455,7 @@ en: {
   checkpoint: 'You open your eyes in the room where you woke. There will be no second chance.', gotFood: 'Canned food. You eat (+10 health, +50 points).', down: 'You climb down into the cellar. It is quiet here.', up: 'You climb back up.', a_food: 'Take canned food', a_hatch: 'Lift the floor hatch', a_ladder: 'Climb the ladder', batDead: 'The flashlight battery is dead.', batLow: 'The flashlight flickers. The battery is running low.',
   a_read: 'Read note', a_key: 'Take key', a_fuse: 'Take fuse', a_gun: 'Take pistol', a_medkit: 'Take first-aid kit', a_battery: 'Take battery', a_bear: 'Take the bear', a_giveBear: 'Give her Ege', gotBear: 'An old teddy bear. The tag on its ear says "Ege".', i_bear: 'Ege <span>(teddy bear)</span>',
   zehraAsk: 'Ege... my bear. I dropped him upstairs when I ran. I am not leaving this house without him. Come, we will look together. Mind the steps, the boards are rotten.', o_bearFind: 'Search for Ege with Zehra. She dropped him in the attic.', o_bearGive: 'Take Ege to Zehra.',
-  a_hide: 'Hide in wardrobe', a_unhide: 'Leave wardrobe', a_lever: 'Reset breaker', a_insert: 'Insert fuse', a_box: 'Fuse box (empty)', a_talk: 'Talk',
+  a_hide: 'Hide in wardrobe', a_unhide: 'Leave wardrobe', a_noHide: 'The wardrobe no longer hides you', hideFirst: (n, k) => `You can only hide in a wardrobe ${n} times in this house. Left: ${k}`, hideLeft: k => `Hiding left: ${k}`, hideLast: 'Your last hiding in this house. The wardrobes will not hide you again.', a_lever: 'Reset breaker', a_insert: 'Insert fuse', a_box: 'Fuse box (empty)', a_talk: 'Talk',
   a_code: 'Enter code', a_exit: 'Exit door', a_unlock: 'Unlock', a_locked: 'Locked', a_close: 'Close door', a_open: 'Open door', a_push: 'Push the wall',
   i_gun: 'Pistol', i_med: 'First aid', i_key: 'Key', i_fuse: 'Fuse', i_elifQ: 'Ilgın <span>· Q: distract</span>', i_elif: '<span>Ilgın is with you</span>',
   i_with: n => `${n} is with you`, i_decoy: n => `Distract <span>× ${n} · Q</span>`, i_crouch: '<span>Crouching</span>', i_dark: '<span>Flashlight off</span>', m_chase: 'Hunting', m_stun: 'Stunned', m_search: 'Searching',
@@ -515,7 +515,7 @@ const LEVELS = [
     // zemin kat
     '#################', '#S..#1....#...m.#', '#...D..T..D.....#', '#...#.....#..W..#', '##D###D#####D####', '#..............U#', '#.###D###.####.##', '#B#k..W.#.......#', '#########X#######',
     // birinci kat: Zehra kilitli odada; koridorda çürük tahtalar
-    '#################', '#2..#..o#P..#..m#', '#...D...#...K...#', '#W..#...#...#...#', '##D###D#######D##', '#....o.....o...N#', '#.####.###D###.##', '#....#.#...b#...#', '#################',
+    '#################', '#2..#..o#P..#..m#', '#...D...#...K...#', '#W..#...#...#...#', '##D###D#######D##', '#....o.........N#', '#.####.###D###.##', '#....#.#...b#...#', '#################',
     // çatı katı: sigorta ve Ege burada
     '#################', '#f..#.....#t.W..#', '#o..D.....D....o#', '#...#.o.m.#.....#', '##D#####D#####D##', '#..o......o....N#', '#.####.####.###.#', '#....#y#...y....#', '#################'] },
   { surv: 'irem', fix: '123f', ghost: { at: [9, 17], alt: [10, 16], table: [11, 18] }, cellarZ: 16, cellarLamp: [5, 17], sv: [12, 14], ex: [4, 11], hide: { w: [13, 1], yaw: -2.6, door: [15, 4], wp: [[15, 5], [15, 4], [15, 3], [14, 3], [14, 2], [14, 3], [15, 4], [15, 5]] }, timer: 75, hint: 2, corr: [5, 2, 14], lamps: [[4, 5], [11, 5], [8, 11]], map: [
@@ -526,8 +526,8 @@ const LEVELS = [
   // Final: Fatih'in oyunu. Üç kat, sürekli kovalamaca; kod hiçbir yere yazılmaz, dört eşyadan okunur ve akılda tutulur.
   { surv: 'none', final: true, floorH: 9, fix: '123', sv: [11, 12], ex: [10, 7], hide: { w: [13, 3], yaw: 1.9, door: [12, 4], wp: [[12, 5], [12, 4]] }, timer: 80, hint: 0, corr: [5, 2, 14], lamps: [[4, 5], [11, 14], [8, 23]], map: [
     '#################', '#S..#c....#...m.#', '#...D..T..D.....#', '#...#.....#..W..#', '##D###D#####D####', '#..............U#', '#.###D###.####.##', '#B#...W.#.......#', '#########X#######',
-    '#################', '#c..#..o#...#..m#', '#...D...#.c.D...#', '#W..#...#...#...#', '##D###D###D###D##', '#....o...o.o...N#', '#.####.###D###.##', '#....#.#.o..#..y#', '#################',
-    '#################', '#f..#..c..#P#W..#', '#o..D.....###...#', '#...#.o...#.....#', '##D#####D#####D##', '#..o...o..o....N#', '#.####.####.###.#', '#....#m#...b....#', '#################'] }
+    '#################', '#c..#..o#...#..m#', '#...D...#.c.D...#', '#W..#...#...#...#', '##D###D###D###D##', '#....o.....o...N#', '#.####.###D###.##', '#....#.#.o..#..y#', '#################',
+    '#################', '#f..#..c..#P#W..#', '#o..D.....###...#', '#...#.o...#.....#', '##D#####D#####D##', '#..o...o.......N#', '#.####.####.###.#', '#....#m#...b....#', '#################'] }
 ];
 const SURV = { none: { name: '', dress: 0x222222 }, ilgin: { name: 'Ilgın', dress: 0x4f5a68 }, iclal: { name: 'İclal', dress: 0x6a4a3a }, zehra: { name: 'Zehra', dress: 0x35566a }, irem: { name: 'İrem Eda', dress: 0x7a5a7a, scale: .7 } };
 let LV = 0, LEVEL = LEVELS[0], MAP = LEVEL.map, H = MAP.length, W = MAP[0].length, grid = MAP.map(r => r.split(''));
@@ -617,24 +617,60 @@ const gunMesh = box(.07, .1, .34, M_({ color: 0x15161a, roughness: .5 }), .22, -
 // Karakter görselleri: her karakter kameraya dönük duran saydam bir resimdir (img/ch/). Resim yüklenmezse eski kutu modeller görünür.
 const SPR = {}, sprs = [], _sv = new THREE.Vector3();
 function sprTex(k) { return SPR[k] || (SPR[k] = imgTex('img/ch/' + k + '.webp', () => sprs.forEach(g => { if (g.userData.sk === k) setSpr(g, k); }))); }
-function addSpr(g, k, h, dark) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 8, 12), new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, alphaTest: .5, side: THREE.DoubleSide, color: dark ? 0x000000 : 0xffffff, emissive: 0xffffff, emissiveIntensity: dark ? 0 : .07 }));
+function addSpr(g, k, h, dark, eyes) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 8, 12), new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, alphaTest: .5, side: THREE.DoubleSide, color: dark ? 0x000000 : 0xffffff, emissive: 0xffffff, emissiveIntensity: dark ? 0 : .07 }));
   m.visible = false; g.add(m); g.userData.spr = m; g.userData.sh = h; g.userData.sb = Float32Array.from(m.geometry.attributes.position.array);
-  if (!dark) { const sd = new THREE.Mesh(new THREE.CircleGeometry(.36, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .5, depthWrite: false })); sd.rotation.x = -Math.PI / 2; sd.position.y = .015; sd.scale.set(1, .6, 1); sd.visible = false; g.add(sd); g.userData.sd = sd; }
+  // gölge: aynı (kukla yürüyüşüyle bükülen) geometrinin kara kopyası, ayaklardan başlayıp ışıktan uzağa yere serilir
+  if (!dark) { const sm = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .4, alphaTest: .02, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), sd = new THREE.Object3D(), sq = new THREE.Mesh(m.geometry, sm);
+    sq.rotation.x = -Math.PI / 2; sd.add(sq); sd.position.y = .015; sd.visible = false; g.add(sd); Object.assign(g.userData, { sd, sq, xm: [sm] }); }
+  // yönlü karakter: arkada koyu ikinci levha (kalınlık/kenar) ve yalnızca sana bakarken yanan iki göz
+  if (eyes) { const rm = new THREE.Mesh(m.geometry, new THREE.MeshBasicMaterial({ color: 0x070607, alphaTest: .5, side: THREE.DoubleSide })); rm.position.z = -.05; m.add(rm); g.userData.rim = rm; (g.userData.xm = g.userData.xm || []).push(rm.material);
+    g.userData.eyes = eyes.p.map(q => { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: eyeTex(), color: eyes.c, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 })); e.position.set(q[0], q[1], .03); e.visible = false; m.add(e); return e; });
+    const hd = new THREE.Mesh(new THREE.CircleGeometry(.5, 14), new THREE.MeshBasicMaterial({ color: 0x050405, transparent: true, opacity: 0, depthWrite: false })); hd.position.set(eyes.h[0], eyes.h[1], .02); hd.scale.set(eyes.h[2], eyes.h[3], 1); hd.visible = false; m.add(hd); g.userData.hd = hd; }   // arkadan: başın arkası (yüz kapanır)
   sprs.push(g); setSpr(g, k); return g; }
-function setSpr(g, k) { const m = g.userData.spr; if (!m) return; g.userData.sk = k; const tx = sprTex(k); if (!tx.ok) return; const mt = m.material, h = g.userData.sh; mt.map = tx; if ('emissiveMap' in mt) mt.emissiveMap = tx; mt.needsUpdate = true;
-  m.scale.set(h * tx.image.width / tx.image.height, h, 1); m.position.y = h / 2; m.visible = true; g.children.forEach(c => { if (c !== m) c.visible = false; }); if (g.userData.sd) g.userData.sd.visible = true; }
+function setSpr(g, k) { const m = g.userData.spr; if (!m) return; g.userData.sk = k; const tx = sprTex(k); if (!tx.ok) return; const mt = m.material, h = g.userData.sh; mt.map = tx; if ('emissiveMap' in mt) mt.emissiveMap = tx; mt.needsUpdate = true; (g.userData.xm || []).forEach(x => { x.map = tx; x.needsUpdate = true; });
+  m.scale.set(h * tx.image.width / tx.image.height, h, 1); g.userData.sw = m.scale.x; m.position.y = h / 2; m.visible = true; g.children.forEach(c => { if (c !== m) c.visible = false; }); if (g.userData.sd) g.userData.sd.visible = true; }
 function sprFace(now) { for (const g of sprs) { const m = g.userData.spr, u = g.userData; if (!m.visible || !g.visible) continue;
-    if (Math.abs(g.rotation.x) > 1) { m.rotation.set(0, -g.rotation.y, 0); continue; }   // yerde yatan beden: resim yere serilir
+    if (Math.abs(g.rotation.x) > 1) { m.rotation.set(0, -g.rotation.y, 0); if (u.sd) u.sd.visible = false; if (u.eyes) sprDir(g, m, u, now, true); continue; }   // yerde yatan beden: resim yere serilir
     g.getWorldPosition(_sv); const py = g.parent && g.parent !== scene ? g.parent.rotation.y : 0; m.rotation.y = Math.atan2(camera.position.x - _sv.x, camera.position.z - _sv.z) - g.rotation.y - py;
     const mv = Math.abs(_sv.x - (u.lx || 0)) + Math.abs(_sv.z - (u.lz || 0)) > .002; u.lx = _sv.x; u.lz = _sv.z; u.wk = (u.wk || 0) * .85 + (mv ? .15 : 0);   // yürürken hafif sallanma
     // kukla yürüyüşü: bacaklar sırayla kalkıp öne gelir, kollar ters sallanır, gövde öne eğilir
     const ph = now / 150, w = u.wk; m.rotation.z = Math.sin(ph) * .03 * w; m.rotation.x = -.07 * w; m.position.y = u.sh / 2 + Math.abs(Math.sin(ph)) * .03 * w;
-    if (u.sd) { u.sd.visible = Math.abs(g.rotation.x) < 1 && g.position.y > -.3; u.sd.rotation.z = -m.rotation.y; }
-    if (w > .01 || u.df) { const a = m.geometry.attributes.position, b = u.sb, A = a.array; u.df = w > .01;
+    const sx = u.eyes ? sprDir(g, m, u, now) : 0; if (u.sd) sprSd(g, m, u, py);
+    if (w > .01 || u.df || sx) { const a = m.geometry.attributes.position, b = u.sb, A = a.array; u.df = w > .01 || !!sx;
       for (let i = 0; i < A.length; i += 3) { const bx = b[i], by = b[i + 1], sd = bx < 0 ? 0 : Math.PI; let dx = 0, dy = 0, dz = 0;
         if (by < -.02) { const k = Math.min(1, (-.02 - by) / .42), st = Math.sin(ph + sd); dy = Math.max(0, st) * .045 * k * k; dz = Math.cos(ph + sd) * .16 * k; dx = st * .012 * k; }
         else { const k = Math.min(1, Math.abs(bx) / .32), arm = k * k * (1 - Math.min(1, Math.abs(by - .05) / .3)); dz = -Math.cos(ph + sd) * .12 * arm; dy = Math.sin(ph + sd) * .012 * arm; dx = Math.sin(ph * .5) * .012 * (by + .02); }
-        A[i] = bx + dx * w; A[i + 1] = by + dy * w; A[i + 2] = dz * w; } a.needsUpdate = true; } } }
+        A[i] = bx + dx * w + sx * (by + .5); A[i + 1] = by + dy * w; A[i + 2] = dz * w; } a.needsUpdate = true; } } }
+let _eT = null; const eyeTex = () => _eT || (_eT = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), r = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+  r.addColorStop(0, '#fff'); r.addColorStop(.22, 'rgba(255,255,255,.8)'); r.addColorStop(.5, 'rgba(255,255,255,.18)'); r.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = r; x.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })());
+// Yön hissi (tek ön resimle): Fatih'in gidiş yönü ile kameraya bakış arasındaki açı r. Karşıdan: tam ışıklı ön, gözler yanar.
+// Yandan: daralır, yana göre aynalanır, gidişe doğru eğilir, arka levha bir kenardan görünür. Arkadan: koyu silüet, yüz okunmaz.
+// Algı: kovalamaya geçtiği an kafa sana kırılır (hızlı dönüş, öne atılma, göz parlaması, yürüyüş bir an donar); ararken bakınır.
+function sprDir(g, m, u, now, flat) { const mt = m.material, dt = Math.min(.1, Math.max(0, (now - (u.lt || now)) / 1000)); u.lt = now;
+  const on = !flat && !!u.sw && (u.sk === 'fatih' || u.sk === 'enesz'); let st = 'idle', al = .5;
+  if (g === M.mesh) { st = M.active ? M.state : 'off'; al = st === 'chase' ? 1 : st === 'stun' ? (Math.random() < .25 ? .5 : 0) : .45; }
+  else if (g === Z.mesh) { st = Z.on && G.zMode && G.zMode !== 'take' ? 'chase' : 'idle'; al = Z.on ? (st === 'chase' ? .9 : .5) : 0; }
+  else if (g === scare.mesh) al = 1; else if (g === ghost.mesh) al = .6;
+  if (st !== u.ps) { if (st === 'chase' && u.ps) u.spot = now; u.ps = st; }
+  const sp = u.spot ? (now - u.spot) / 1000 : 9, snap = sp < .1 ? sp / .1 : Math.max(0, 1 - (sp - .1) / .6), srch = st === 'investigate' || st === 'search';
+  u.yo = (u.yo || 0) + ((srch ? Math.sin(now / 650) * .9 + Math.sin(now / 1730) * .5 : 0) - (u.yo || 0)) * Math.min(1, dt * 3);   // ararken sağa sola bakınma
+  let tr = on ? m.rotation.y - u.yo : 0; tr = Math.atan2(Math.sin(tr), Math.cos(tr)); if (sp < 1.1) tr *= Math.max(0, (sp - .9) / .2);   // fark ettiği an: yüz sana kilitlenir
+  const df = Math.atan2(Math.sin(tr - (u.vr || 0)), Math.cos(tr - (u.vr || 0))); const v = (u.vr || 0) + df * Math.min(1, dt * (sp < .4 ? 28 : 6)); u.vr = Math.atan2(Math.sin(v), Math.cos(v));
+  const r = u.vr, f = Math.cos(r), s = Math.sin(r), bk = on ? Math.min(1, Math.max(0, (-.1 - f) / .5)) : 0, sd = on ? 1 - Math.abs(f) : 0;
+  if (Math.abs(s) > .3) u.mi = s > 0 ? -1 : 1; const mi = on ? u.mi || 1 : 1;
+  if (u.sw) { m.scale.x = u.sw * (1 - .45 * sd) * mi; m.scale.y = u.sh * (1 + .05 * snap); m.position.y += u.sh * .025 * snap; }
+  mt.color.setScalar(on ? 1 - .85 * bk - .22 * sd * (1 - bk) : 1); if ('emissiveIntensity' in mt) mt.emissiveIntensity = .07 * (1 - bk);
+  if (on) { m.rotation.x += .14 * snap; m.rotation.z += .09 * snap * mi + (srch ? Math.sin(now / 650 + 1) * .035 : 0); if (sp < .35) u.wk *= .5; }
+  if (u.hd) { u.hd.visible = bk > .02; u.hd.material.opacity = .93 * bk; }
+  if (u.rim) { u.rim.visible = on; u.rim.position.x = s * .06 / m.scale.x; }
+  const ge = on ? Math.min(1, Math.max(0, (f - .45) / .35)) * al * (.88 + .12 * Math.sin(now / 90)) : 0;
+  for (const e of u.eyes) { e.visible = ge > .02; if (!e.visible) continue; const z = .1 + .03 * al + .14 * snap; e.material.opacity = Math.min(1, ge * (1 + snap)); e.scale.set(z / Math.abs(m.scale.x), z / m.scale.y, 1); }
+  return on ? -s * (.12 + .16 * u.wk) / m.scale.x : 0; }
+// Silüet gölge: ayaklarda başlar, kameradan/fenerden uzağa uzanır; fener kapalıyken kısa ve soluk, uzakta kaybolur.
+function sprSd(g, m, u, py) { const ok = Math.abs(g.rotation.x) < 1 && g.position.y > -.3 && u.sq.material === u.xm[0]; u.sd.visible = ok; if (!ok) return;
+  const ax = _sv.x - camera.position.x, az = _sv.z - camera.position.z, d = Math.hypot(ax, az) || 1, lit = flash.intensity > .3, L = u.sh * (lit ? Math.min(.7, .38 + d * .035) : .3);
+  u.sd.rotation.y = Math.atan2(-ax, -az) + .5 - g.rotation.y - py;   // fener sağ elde: gölge biraz sola kayar, bedenin arkasında kaybolmaz u.sd.position.y = .015 - g.position.y; u.sq.scale.set(m.scale.x, L, .001); u.sq.position.z = -L / 2;
+  u.xm[0].opacity = (lit ? .42 : .24) * Math.min(1, Math.max(0, 1.6 - d / 11)); }
 function makeMan() {   // Ilgın'ın sevgilisi: elinde sis bombasıyla köşeye sinmiş
   const g = new THREE.Group(), skin = M_({ color: 0xb59c86 }), coat = M_({ color: 0x3d3a34 }), leg = M_({ color: 0x23211f }), hair = M_({ color: 0x17120f });
   g.add(cyl(.055, .05, .8, leg, -.09, .4, 0), cyl(.055, .05, .8, leg, .09, .4, 0), box(.36, .62, .2, coat, 0, 1.1, 0), sph(.13, skin, 0, 1.56, 0), sph(.135, hair, 0, 1.61, -.03));
@@ -655,7 +691,7 @@ function makeMonster(eyes) {
     a.add(sph(.09, skin, 0, 0, 0), cyl(.045, .04, .8, skin, 0, -.4, 0), cyl(.04, .03, .8, skin, 0, -1.15, .06));
     for (let k = -1; k <= 1; k++) { const c = new THREE.Mesh(new THREE.ConeGeometry(.018, .26, 5), bone); c.position.set(k * .04, -1.66, .08); c.rotation.x = Math.PI; a.add(c); }
     up.add(a); arms.push(a); }
-  g.userData.arms = arms; g.visible = false; scene.add(g); addSpr(g, 'fatih', 2.8, !eyes); return g;
+  g.userData.arms = arms; g.visible = false; scene.add(g); addSpr(g, 'fatih', 2.8, !eyes, eyes && { c: 0xff2a14, p: [[-.124, .418], [-.016, .418]], h: [-.076, .442, .25, .092] }); return g;
 }
 function makeElif() {
   const g = new THREE.Group(), skin = M_({ color: 0xb59c86 }), dress = M_({ color: 0x4f5a68 }), hair = M_({ color: 0x17120f });
@@ -694,7 +730,7 @@ function itemMesh(type) {
 
 /* ---------- Dünya / World ---------- */
 const world = new THREE.Group(); scene.add(world);
-let tvs = [], holes = [], doors = [], items = [], interact = [], lamps = [], fuseBox, survivorStart, startCell, trigCell, hatch, ladder, exitDoor, exitLed, exitGlow, code = '0000', shadowDone = false;
+let tvs = [], fBox = new Map(), holes = [], doors = [], items = [], interact = [], lamps = [], fuseBox, survivorStart, startCell, trigCell, hatch, ladder, exitDoor, exitLed, exitGlow, code = '0000', shadowDone = false;
 const inCellar = () => !!LEVEL.cellarZ && P.z > LEVEL.cellarZ * CS;   // gizli kiler: haritanın altına eklenen, yalnızca kapaktan ulaşılan ayrı alan
 function addLamp(cx, cz) { const c = cellC(cx, cz); const l = new THREE.PointLight(0xffb070, .28, 11, 1.6); l.position.set(c.x, WH - .3, c.z);
   const b = sph(.09, B_(0x6b5030), c.x, WH - .3, c.z); world.add(l, b); lamps.push({ l, b }); }
@@ -708,6 +744,7 @@ function makeDoor(cx, cz, lock) {
   doors.push(d); interact.push(d); return d;
 }
 const doorAt = (cx, cz) => doors.find(d => d.cx === cx && d.cz === cz);
+const MEDMAX = 3;
 const ITEM = { a: 'antidote', e: 'keep', r: 'ring', t: 'bear', y: 'food', k: 'key', f: 'fuse', g: 'gun', m: 'medkit', b: 'battery', '1': 'note', '2': 'note', '3': 'note' };
 function makeItem(ch, cx, cz) { const type = ITEM[ch], c = cellC(cx, cz), mesh = itemMesh(type); mesh.position.set(c.x, .95, c.z); world.add(mesh);
   const it = { kind: 'item', type, n: +ch || 0, x: c.x, z: c.z, mesh, taken: false }; if (type === 'ring' || type === 'bear' || (type === 'fuse' && LEVEL.ghost)) mesh.visible = false; items.push(it); interact.push(it); }
@@ -737,12 +774,12 @@ function furnish() { const F = LEVEL.floorH || 0, zMax = LEVEL.cellarZ || H, ban
       const nb = []; for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) if ((dx || dz) && isO(x + dx, z + dz)) nb.push([x + dx, z + dz]); const seen = new Set(), q = nb.length ? [nb[0]] : []; if (q.length) seen.add(key(...q[0]));
       while (q.length) { const [a, b] = q.pop(); for (const [dx, dz] of DIRS) { const k2 = key(a + dx, b + dz); if (!seen.has(k2) && nb.some(n => n[0] === a + dx && n[1] === b + dz)) { seen.add(k2); q.push([a + dx, b + dz]); } } }
       if (DIRS.some(([dx, dz]) => isO(x + dx, z + dz) && !seen.has(key(x + dx, z + dz)))) continue;
-      const g = new THREE.Group(); mk[kinds[ki++ % kinds.length]](g); g.position.set(c.x + wx * .32, 0, c.z + wz * .32); g.rotation.y = ry; world.add(g); grid[z][x] = 'F'; left--; banAround(x, z); } } }
+      const g = new THREE.Group(); mk[kinds[ki++ % kinds.length]](g); g.position.set(c.x + wx * .32, 0, c.z + wz * .32); g.rotation.y = ry; world.add(g); g.updateMatrixWorld(true); { const bb = new THREE.Box3().setFromObject(g); fBox.set(x + ',' + z, [bb.min.x, bb.min.z, bb.max.x, bb.max.z]); } grid[z][x] = 'F'; left--; banAround(x, z); } } }
 // Her oyunda eşyaların yeri değişir: açık bölgedeki taşınabilir eşyalar köşe ve çıkmazlara yeniden dağıtılır; sigorta kutusundan, anahtar kapısından uzak tutulur.
 function shuffleMap(rows, L) { const g = rows.map(r => r.split('')), Hh = g.length, Ww = g[0].length, F = L.floorH || 0, fix = L.fix || '123', reg = new Int16Array(Ww * Hh), zMax = L.cellarZ || Hh, can = 'kfgmby';
   const inb = (x, z) => x >= 0 && z >= 0 && x < Ww && z < Hh;
   // Bölge: kilitli kapılar, dolaplar ve kapaklarla ayrılan, kendi içinde serbestçe gezilen alan. Her eşya kendi bölgesinde kalır; böylece ev her dağılımda çözülebilir.
-  const fill = (sx, sz, id) => { const q = [], go = (x, z) => { if (inb(x, z) && !reg[z * Ww + x] && '#KRHXWUNVL'.indexOf(g[z][x]) < 0) { reg[z * Ww + x] = id; q.push([x, z]); } }; go(sx, sz);
+  const fill = (sx, sz, id) => { const q = [], go = (x, z) => { if (inb(x, z) && !reg[z * Ww + x] && '#KRHXWUNVLo'.indexOf(g[z][x]) < 0) { reg[z * Ww + x] = id; q.push([x, z]); } }; go(sx, sz);
     while (q.length) { const [x, z] = q.shift(); for (const [dx, dz] of DIRS) { const nx = x + dx, nz = z + dz; if (!inb(nx, nz)) continue; const ch = g[nz][nx]; if (F && (ch === 'U' || ch === 'N')) { const tz = nz + (ch === 'U' ? F : -F); for (const [ex, ez] of DIRS) go(nx + ex, tz + ez); if (ch === 'N' && g[nz + F] && g[nz + F][nx] === 'N') for (const [ex, ez] of DIRS) go(nx + ex, nz + F + ez); } else go(nx, nz); } } };
   let nr = 0, fb = null, kd = null; for (let z = 0; z < Hh; z++) for (let x = 0; x < Ww; x++) { const ch = g[z][x]; if (ch === 'B') fb = [x, z]; if (ch === 'K') kd = [x, z]; if (ch === 'S' && !reg[z * Ww + x]) { if (!nr) nr = 1; fill(x, z, 1); } }
   if (!nr) return rows;
@@ -758,8 +795,10 @@ function shuffleMap(rows, L) { const g = rows.map(r => r.split('')), Hh = g.leng
   return g.map(r => r.join('')); }
 function buildLevel(n, shuf) {
   LV = n; LEVEL = LEVELS[n]; MAP = shuf ? shuffleMap(LEVEL.map, LEVEL) : LEVEL.map; H = MAP.length; W = MAP[0].length; grid = MAP.map(r => r.split(''));
+  // ilk yardım çantası: evde en fazla 3 tane; fazlası rastgele seçilip kaldırılır
+  { const md = []; grid.forEach((r, z) => r.forEach((ch, x) => { if (ch === 'm') md.push([x, z]); })); if (md.length > MEDMAX) { md.sort(() => Math.random() - .5).slice(MEDMAX).forEach(([x, z]) => grid[z][x] = '.'); MAP = grid.map(r => r.join('')); } }
   while (world.children.length) world.remove(world.children[0]);
-  tvs = []; holes = []; doors = []; items = []; interact = []; lamps = []; fuseBox = hatch = ladder = trigCell = null; shadowDone = false;
+  tvs = []; fBox = new Map(); holes = []; doors = []; items = []; interact = []; lamps = []; fuseBox = hatch = ladder = trigCell = null; shadowDone = false;
   code = String(Math.floor(rnd(0, 10000))).padStart(4, '0');
   floorTex.repeat.set(W, H); ceilTex.repeat.set(W, H);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(W * CS, H * CS), floorMat); floor.rotation.x = -Math.PI / 2; floor.position.set(W * CS / 2, 0, H * CS / 2);
@@ -773,7 +812,7 @@ function buildLevel(n, shuf) {
     else if (ch === 'R') makeDoor(x, z, 'bar');
     else if (ch === 'X') makeDoor(x, z, 'exit');
     else if (ch === 'H') makeDoor(x, z, 'secret');
-    else if (ch === 'W') { world.add(box(CS * .86, 2.5, CS * .86, M_({ map: doorTex, color: 0x9a8a78 }), c.x, 1.25, c.z)); interact.push({ kind: 'wardrobe', cx: x, cz: z, x: c.x, z: c.z }); }
+    else if (ch === 'W') { interact.push(makeWardrobe(x, z, c)); }
     else if (ch === 'B') { const led = sph(.04, B_(0x551111), c.x + CS / 2 - .24, 1.8, c.z); world.add(box(.2, .9, .7, M_({ color: 0x4d5258, roughness: .6, metalness: .4 }), c.x + CS / 2 - .12, 1.5, c.z), led);
       fuseBox = { kind: 'fusebox', x: c.x + CS / 2 - .3, z: c.z, led }; interact.push(fuseBox); grid[z][x] = '.'; }
     else if (ch === 'V') { const wd = M_({ map: doorTex, color: 0x6a5a4a }); world.add(box(1.3, .05, 1.3, wd, c.x, .025, c.z), box(.3, .05, .06, M_({ color: 0x8a8f99, metalness: .5, roughness: .5 }), c.x + .4, .07, c.z)); hatch = { kind: 'hatch', x: c.x, z: c.z, cx: x, cz: z }; interact.push(hatch); grid[z][x] = '.'; }
@@ -782,7 +821,7 @@ function buildLevel(n, shuf) {
     else if (ch === 'c') { const n = interact.filter(k => k.kind === 'clue').length, wd = M_({ color: 0x2a1f18 }), g = new THREE.Group(); g.add(box(.55, .85, .55, wd, 0, .425, 0));
       if (n === 0) g.add(box(.5, .7, .05, glow(0x8a96a0, .5), 0, 1.25, 0), box(.58, .78, .03, wd, 0, 1.25, -.03)); else if (n === 1) g.add(cyl(.22, .22, .08, glow(0xd8c9a0, .5), 0, 1.12, 0), box(.02, .16, .02, B_(0x000000), 0, 1.17, .03));
       else if (n === 2) g.add(box(.2, .3, .14, glow(0xb89ab0, .45), 0, 1.0, 0), sph(.11, glow(0xd9c0b0, .45), 0, 1.26, 0)); else g.add(box(.34, .2, .26, glow(0x8a1c1c, .55), 0, .95, 0), box(.34, .03, .26, wd, 0, 1.1, -.1));
-      g.position.set(c.x, 0, c.z); world.add(g); interact.push({ kind: 'clue', n, cx: x, cz: z, x: c.x, z: c.z }); }
+      g.position.set(c.x, 0, c.z); world.add(g); fBox.set(x + ',' + z, [c.x - .33, c.z - .33, c.x + .33, c.z + .33]); interact.push({ kind: 'clue', n, cx: x, cz: z, x: c.x, z: c.z }); }
     else if (ch === 'U' || ch === 'N') { const both = ch === 'N' && LEVEL.floorH && MAP[z + LEVEL.floorH] && MAP[z + LEVEL.floorH][x] === 'N', up = ch === 'U' || both, real = ch === 'U', wd = M_({ color: up ? 0x4a3a2a : 0x2a211a }); for (let i = 0; i < 6; i++) { const hh = up ? (i + 1) * .3 : .06; world.add(box(CS * .15, hh, CS * .82, wd, c.x - CS * .38 + i * CS * .152, hh / 2, c.z)); }
       if (!up) world.add(box(CS * .9, .02, CS * .82, B_(0x000000), c.x, .08, c.z)); for (const o of [-1, 1]) world.add(box(CS * .9, .05, .05, wd, c.x, 1.0, c.z + o * CS * .43), box(.06, 1, .06, wd, c.x - CS * .42, .5, c.z + o * CS * .43));
       interact.push({ kind: 'stairs', up: real, both, cx: x, cz: z, x: c.x, z: c.z }); }
@@ -812,11 +851,11 @@ function buildLevel(n, shuf) {
   Object.assign(M, { active: false, state: 'absent', cooldown: 14, aggro: 0 }); M.mesh.visible = false; noise = 0;
   if (S.bear) { S.mesh.remove(S.bear); S.bear = null; }
   LOVER.on = false; LOVER.mesh.visible = false; Z.on = Z.dead = false; S.left = S.taken = S.zomb = false; S.mesh.rotation.z = 0; Z.cured = false; Z.run = 0; Z.withU = false; S.face = undefined; S.mesh.visible = true; ghostOff(); $('smoke').style.opacity = 0;
-  Object.assign(G, { ghMiss: 0, ghDrop: false, enesT: 0, seqT: 0, seqN: 0, fuseOpen: false, ghSay: 0, antidote: false, freeT: 0, zMode: null, goT: 0, iremT: 0, painT: 0, lookT: 0, fallT: 0, fallS: 0, warpT: 0, bearGiven: false, red: 0, redT: rnd(40, 75), huntT: rnd(45, 70) - 6 * n, zT: 0, zAskT: 0, iremN: 0, passSaid: false, passT: rnd(20, 32), behindT: rnd(50, 75), maps: 3, seekRing: false, hasRing: false, rage: false, rageUsed: false, rageT: 0, seekLover: false, smoke: false, hasBear: false, askedBear: false, notes: new Set(), hasKey: false, hasFuse: false, fuseIn: false, power: false, timer: 0, codeOk: false, knowsExit: false, knowsSurv: false, scares: 0, caught: 0, deaths: 0, blownH: 0 });
+  Object.assign(G, { ghMiss: 0, ghDrop: false, hides: 5, enesT: 0, seqT: 0, seqN: 0, fuseOpen: false, ghSay: 0, antidote: false, freeT: 0, zMode: null, goT: 0, iremT: 0, painT: 0, lookT: 0, fallT: 0, fallS: 0, warpT: 0, bearGiven: false, red: 0, redT: rnd(40, 75), huntT: rnd(45, 70) - 6 * n, zT: 0, zAskT: 0, iremN: 0, passSaid: false, passT: rnd(20, 32), behindT: rnd(50, 75), maps: 3, seekRing: false, hasRing: false, rage: false, rageUsed: false, rageT: 0, seekLover: false, smoke: false, hasBear: false, askedBear: false, notes: new Set(), hasKey: false, hasFuse: false, fuseIn: false, power: false, timer: 0, codeOk: false, knowsExit: false, knowsSurv: false, scares: 0, caught: 0, deaths: 0, blownH: 0 });
   if (n > 0) { P.bat = 100; P.light = true; if (C.rescued.has('zehra')) G.medkits++; }
   hud.o = hud.p = hud.i = null;
   // odalar: kapılarla ayrılan zemin bölgeleri; ana koridora açık olan bölge oda sayılmaz
-  roomOf = new Int16Array(W * H).fill(-1); roomVisits = {}; scare.t = 0; scare.mesh.visible = false; let rid = 0; const zMax = LEVEL.cellarZ || H;
+  roomOf = new Int16Array(W * H).fill(-1); roomVisits = {}; scH = 0; scGap = 999; scTick = rnd(40, 60); scare.t = 0; scare.mesh.visible = false; let rid = 0; const zMax = LEVEL.cellarZ || H;
   for (let z = 0; z < zMax; z++) for (let x = 0; x < W; x++) if (grid[z][x] === '.' && roomOf[z * W + x] < 0) { const q = [[x, z]]; roomOf[z * W + x] = rid;
     while (q.length) { const [a, b] = q.pop(); for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = a + dx, nz = b + dz; if (nz < zMax && grid[nz] && grid[nz][nx] === '.' && roomOf[nz * W + nx] < 0) { roomOf[nz * W + nx] = rid; q.push([nx, nz]); } } } rid++; }
   const hall = roomOf[LEVEL.corr[0] * W + LEVEL.corr[1]]; for (let i = 0; i < roomOf.length; i++) if (roomOf[i] === hall) roomOf[i] = -2;
@@ -861,17 +900,17 @@ $('btnNext').onclick = () => { $('end').hidden = true; $('btnNext').hidden = tru
 const M = { mesh: makeMonster(true), active: false, state: 'absent', x: 0, z: 0, path: null, repath: 0, target: null, lastKnown: null, sinceSeen: 99, atkCd: 0, stun: 0, searchT: 0, cooldown: 14, aggro: 0, hits: 0, blind: 0 };
 const shadow = { mesh: makeMonster(false), t: 0, vx: 0 };
 // Döngü korkutması: aynı odaya dördüncü girişte Fatih yüzünün dibinde belirir
-const scare = { mesh: makeMonster(true), t: 0 }; let roomOf = [], roomVisits = {}, lastRegion = -1;
-function scareNow() { if (G.freeT > 0) return; const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); let d = 1.15; while (d > .5 && solidAt(P.x + fx * d, P.z + fz * d)) d -= .15;
+const scare = { mesh: makeMonster(true), t: 0 }; let roomOf = [], roomVisits = {}, lastRegion = -1, scH = 0, scGap = 999, scTick = 50;   // scH: bu evde geçen oyun süresi, scGap: son korkutmadan beri
+function scareNow() { if (G.freeT > 0) return; scGap = 0; const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); let d = 1.15; while (d > .5 && solidAt(P.x + fx * d, P.z + fz * d)) d -= .15;
   const m = scare.mesh, x = P.x + fx * d, z = P.z + fz * d; m.position.set(x, -.85, z); m.rotation.y = Math.atan2(P.x - x, P.z - z); m.userData.arms.forEach(a => a.rotation.x = -1.3); m.visible = true; scare.t = 1.2; scare.p = [P.x, P.z, fx, fz, d]; P.pitch = 0;
   sfx.sting(); tone({ f: 90, to: 45, dur: 1.1, vol: .3, type: 'sawtooth' }); $('hurt').style.opacity = .7; flick = 2.5; say(t('noEscape'), 4); voice('noEscape', 1, .4, .8); }
 const LOVER = { kind: 'lover', mesh: makeMan(), x: 0, z: 0, on: false };
 // Zombi Enes: yavaş yürür, iki isabetle düşer
 const Z = { mesh: LOVER.mesh, on: false, dead: false, hp: 0, x: 0, z: 0, path: null, repath: 0, atk: 0 };
-{ const ch = Z.mesh.children; for (let i = ch.length - 3; i < ch.length; i++) ch[i].visible = false; ch[3].material.color.setHex(0x7d8f78); addSpr(Z.mesh, 'enesz', 1.86); sprTex('enes'); }
+{ const ch = Z.mesh.children; for (let i = ch.length - 3; i < ch.length; i++) ch[i].visible = false; ch[3].material.color.setHex(0x7d8f78); addSpr(Z.mesh, 'enesz', 1.86, false, { c: 0xc8ffb0, p: [[-.062, .427], [.047, .427]], h: [-.02, .4375, .28, .097] }); sprTex('enes'); }
 // Fatih'in sessiz görünmeleri: önünden geçiş (adım sesleriyle) ve "arkana bak" (gerçekten arkanda, gölgesi önüne düşer). Sıçratma yok.
 const ghost = { mesh: makeMonster(true), mode: null, t: 0, x: 0, z: 0, path: null, repath: 0, goals: [], seen: 0, stepT: 0 };
-const shMesh = new THREE.Mesh(new THREE.PlaneGeometry(.75, 3.4), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false })); shMesh.rotation.order = 'YXZ'; shMesh.rotation.x = -Math.PI / 2; shMesh.visible = false; scene.add(shMesh);
+const shMesh = new THREE.Mesh(new THREE.PlaneGeometry(.81, 3.4), new THREE.MeshBasicMaterial({ color: 0x000000, map: sprTex('fatih'), alphaTest: .02, transparent: true, opacity: 0, depthWrite: false })); shMesh.rotation.order = 'YXZ'; shMesh.rotation.x = -Math.PI / 2; shMesh.visible = false; scene.add(shMesh);
 const bhL = new THREE.PointLight(0xffc98a, 0, 11, 1.4); scene.add(bhL);   // arkandan vuran soluk ışık: gölge bununla okunur
 function ghostOff() { bhL.intensity = 0; ghost.mode = null; ghost.mesh.visible = false; shMesh.visible = false; shMesh.material.opacity = 0; }
 function stagePass() { if (G.freeT > 0) return false; const [px, pz] = toCell(P.x, P.z), { dd } = bfsMap(px, pz), fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), front = [];
@@ -1065,17 +1104,18 @@ function blocked(cx, cz) { if (isWall(cx, cz)) return true; const ch = grid[cz][
   if (ch === 'D' || ch === 'K' || ch === 'R' || ch === 'X' || ch === 'H') return !doorAt(cx, cz).open; return false; }
 function mBlocked(cx, cz) { if (isWall(cx, cz)) return true; const ch = grid[cz][cx]; if (ch === 'W' || ch === 'X' || ch === 'F') return true;
   if (ch === 'K' || ch === 'R') return !doorAt(cx, cz).unlocked; if (ch === 'H') return !doorAt(cx, cz).open; return false; }
-function los(a, b) { const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz), n = Math.ceil(l / .3);
-  for (let i = 1; i < n; i++) { const [cx, cz] = toCell(a.x + dx * i / n, a.z + dz * i / n); if (blocked(cx, cz)) return false; } return true; }
+function los(a, b) { const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz), n = Math.ceil(l / .3), ea = toCell(a.x, a.z), eb = toCell(b.x, b.z);
+  for (let i = 1; i < n; i++) { const [cx, cz] = toCell(a.x + dx * i / n, a.z + dz * i / n); if (blocked(cx, cz) && !(fBox.has(cx + ',' + cz) && (cx === ea[0] && cz === ea[1] || cx === eb[0] && cz === eb[1]))) return false; } return true; }
 function bfsMap(sx, sz) { const dd = new Int16Array(W * H).fill(-1), prev = new Int16Array(W * H).fill(-1), q = [sz * W + sx]; dd[q[0]] = 0;
   for (let i = 0; i < q.length; i++) { const c = q[i], x = c % W, z = (c / W) | 0; for (const [ax, az] of DIRS) { const nx = x + ax, nz = z + az; if (mBlocked(nx, nz)) continue; const n = nz * W + nx; if (dd[n] >= 0) continue; dd[n] = dd[c] + 1; prev[n] = c; q.push(n); } }
   return { dd, prev }; }
 function bfs(sx, sz, gx, gz) { const { dd, prev } = bfsMap(sx, sz), g = gz * W + gx; if (dd[g] < 0) return null; const path = []; let c = g;
   while (c !== sz * W + sx) { path.push([c % W, (c / W) | 0]); c = prev[c]; } return path.reverse(); }
 function moveAgent(a, goal, speed, dt) {
-  const [ax, az] = toCell(a.x, a.z), [gx, gz] = toCell(goal.x, goal.z); let tx, tz;
-  if (ax === gx && az === gz) { tx = goal.x; tz = goal.z; }
-  else { a.repath -= dt; if (a.repath <= 0 || !a.path) { a.path = bfs(ax, az, gx, gz); a.repath = .35; }
+  const [ax, az] = toCell(a.x, a.z), [gx, gz] = toCell(goal.x, goal.z); let tx, tz, hx = gx, hz = gz;
+  if (fBox.has(gx + ',' + gz) && mBlocked(gx, gz)) { let bd = 1e9; for (const [dx, dz] of DIRS) if (!mBlocked(gx + dx, gz + dz)) { const c = cellC(gx + dx, gz + dz), d = Math.hypot(c.x - goal.x, c.z - goal.z); if (d < bd) { bd = d; hx = gx + dx; hz = gz + dz; } } }
+  if (ax === gx && az === gz || ax === hx && az === hz) { tx = goal.x; tz = goal.z; }
+  else { a.repath -= dt; if (a.repath <= 0 || !a.path) { a.path = bfs(ax, az, hx, hz); a.repath = .35; }
     if (!a.path) return true;
     while (a.path.length && a.path[0][0] === ax && a.path[0][1] === az) a.path.shift();
     if (!a.path.length) { a.path = null; return false; }
@@ -1140,8 +1180,46 @@ function updateMonster(dt) {
 }
 
 /* ---------- Etkileşim / Interaction ---------- */
-function hide(w) { const seen = M.active && M.state === 'chase' && M.sinceSeen < 1.2; P.prev = { x: P.x, z: P.z }; P.hidden = true; P.hideSeen = seen; P.x = w.x; P.z = w.z; $('slats').hidden = false; sfx.door(); addNoise(6, P.prev.x, P.prev.z); }
-function leaveHide() { if (!P.hidden) return; P.hidden = false; P.x = P.prev.x; P.z = P.prev.z; $('slats').hidden = true; sfx.door(); }
+// Dolap: gövde + korniş + baza + iki kapak (içi karanlık). Arkası duvarsa sırtı duvara dayalı (yoksa hücre ortasında), ön yüzü açık hücreye bakar; ızgaralı kapaklar
+// saklanınca kapanır (içeriden ızgara katmanı görünür), çıkınca açılır. Evde en çok 5 kez saklanılır (G.hides).
+var WDM = null;
+function wdMats() { if (WDM) return WDM;
+  const grain = tex(64, 256, (g, w, h) => { g.fillStyle = '#5a3d26'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(${rnd(15, 45) | 0},${rnd(8, 25) | 0},4,${rnd(.15, .45)})`; g.lineWidth = rnd(.5, 2); g.beginPath(); const x = rnd(0, w); g.moveTo(x, 0); g.bezierCurveTo(x + rnd(-6, 6), h * .3, x + rnd(-6, 6), h * .6, x + rnd(-4, 4), h); g.stroke(); }
+    grime(g, w, h, 18, .15); });
+  const front = tex(128, 320, (g, w, h) => { g.fillStyle = '#4a3220'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(20,10,4,${rnd(.05, .2)})`; g.fillRect(rnd(0, w), 0, rnd(1, 3), h); }
+    const lh = h * .5; g.fillStyle = '#140c06'; g.fillRect(14, 16, w - 28, lh);
+    for (let y = 20; y < 16 + lh - 6; y += 11) { const gr = g.createLinearGradient(0, y, 0, y + 8); gr.addColorStop(0, '#7e5d3e'); gr.addColorStop(1, '#3a2616'); g.fillStyle = gr; g.fillRect(16, y, w - 32, 7); }
+    g.strokeStyle = '#22160c'; g.lineWidth = 4; g.strokeRect(14, 16, w - 28, lh);
+    const py = lh + 34; g.strokeRect(20, py, w - 40, h - py - 22); g.strokeStyle = 'rgba(150,112,75,.45)'; g.lineWidth = 2; g.strokeRect(29, py + 9, w - 58, h - py - 40);
+    grime(g, w, h, 22, .18); });
+  return WDM = { body: M_({ map: grain, color: 0xa07c58 }), door: M_({ map: front, color: 0xb89470 }), dark: M_({ color: 0x0d0805 }), metal: M_({ color: 0xa08a58, metalness: .6, roughness: .4 }) };
+}
+function makeWardrobe(x, z, c) { const m = wdMats(), g = new THREE.Group(); let best = null, bs = -1;
+  for (const [dx, dz] of DIRS) { const ch = isWall(x + dx, z + dz) ? '#' : grid[z + dz][x + dx]; if ('#WUNcF'.indexOf(ch) >= 0) continue;
+    const sc = (isWall(x - dx, z - dz) ? 2 : 0) + (ch === '.' ? 1 : 0); if (sc > bs) { bs = sc; best = [dx, dz]; } }
+  const [fx, fz] = best || [0, 1], Wd = 1.9, Dp = 1, Ht = 2.35, off = isWall(x - fx, z - fz) ? CS / 2 - Dp / 2 - .04 : 0, hx = c.x - fx * off, hz = c.z - fz * off, sy = (Ht + .1) / 2, sh = Ht - .1;
+  g.position.set(hx, 0, hz); g.rotation.y = Math.atan2(fx, fz);
+  g.add(box(.05, sh, Dp, m.body, -Wd / 2 + .025, sy, 0), box(.05, sh, Dp, m.body, Wd / 2 - .025, sy, 0), box(Wd - .1, sh, .03, m.dark, 0, sy, -Dp / 2 + .03),
+    box(Wd + .12, .08, Dp + .1, m.body, 0, Ht + .04, .02), box(Wd + .04, .05, Dp + .04, m.body, 0, Ht - .02, .01), box(Wd - .06, .1, Dp - .1, m.dark, 0, .05, -.03),
+    box(Wd - .1, .04, Dp - .06, m.body, 0, .12, 0), box(Wd - .1, .03, Dp - .2, m.dark, 0, 1.98, -.08), box(Wd - .12, .025, .025, m.metal, 0, 1.84, -.05));
+  const dw = Wd / 2 - .008, dh = Ht - .16, dy = (Ht + .12) / 2;
+  const door = s => { const p = new THREE.Group(); p.position.set(s * Wd / 2, 0, Dp / 2);
+    p.add(box(dw, dh, .035, m.door, -s * dw / 2, dy, .0175), box(.025, .28, .025, m.metal, -s * (dw - .08), 1.12, .06), box(.02, .02, .04, m.metal, -s * (dw - .08), 1.22, .04), box(.02, .02, .04, m.metal, -s * (dw - .08), 1.02, .04)); g.add(p); return p; };
+  world.add(g); return { kind: 'wardrobe', cx: x, cz: z, x: c.x, z: c.z, hx, hz, yaw: Math.atan2(-fx, -fz), g, dl: door(-1), dr: door(1), ang: 0, tgt: 0 };
+}
+// İçerideyken kapaklar kapanınca gizlenir: içeriden görüntüyü #slats katmanı verir (eski görünüm korunur).
+function wdTick(dt) { for (const o of interact) { if (o.kind !== 'wardrobe') continue; const ins = P.hidden && P.inW === o;
+  o.ang += (o.tgt - o.ang) * Math.min(1, dt * 6); o.dl.rotation.y = -o.ang; o.dr.rotation.y = o.ang;
+  const show = !(ins && o.ang < .08); o.dl.visible = o.dr.visible = show; if (ins && !show && $('slats').hidden) $('slats').hidden = false; } }
+function wdHide(w) { const f = G.hides === 5; G.hides--; P.inW = w; P.yaw = w.yaw; P.pitch = 0; w.ang = Math.max(w.ang, 1.1); w.tgt = 0;
+  say(f ? t('hideFirst', 5, G.hides) : G.hides ? t('hideLeft', G.hides) : t('hideLast'), f ? 5 : 2.5); }
+function wdLeave() { const o = P.inW; P.inW = null; if (o) { o.tgt = 1; o.dl.visible = o.dr.visible = true; } }
+// Galeri saklanma sahnesi: kamera eskisi gibi hücre ortasında; o dolap sahne boyunca gizlenir, cl verilmezse hepsi görünür olur.
+function wdGal(cl) { for (const o of interact) if (o.kind === 'wardrobe') o.g.visible = !cl || o.cx !== cl[0] || o.cz !== cl[1]; return cl ? cellC(...cl) : null; }
+function hide(w) { const seen = M.active && M.state === 'chase' && M.sinceSeen < 1.2; P.prev = { x: P.x, z: P.z }; P.hidden = true; P.hideSeen = seen; P.x = w.hx; P.z = w.hz; wdHide(w); sfx.door(); addNoise(6, P.prev.x, P.prev.z); }
+function leaveHide() { if (!P.hidden) return; P.hidden = false; P.x = P.prev.x; P.z = P.prev.z; $('slats').hidden = true; wdLeave(); sfx.door(); }
 const nk = n => 'h' + LV + 'n' + n, noteText = n => t(nk(n), n === 1 ? code.slice(0, 2) : code.slice(2));
 function openNote(n) { G.notes.add(n); if (n === LEVEL.hint) G.knowsSurv = true; $('noteTitle').textContent = t(nk(n) + 't'); $('noteBody').textContent = noteText(n); openModal('note'); }
 function openJournal() { $('noteTitle').textContent = t('journal'); const ns = [...G.notes]; $('noteBody').textContent = ns.length ? ns.map(n => t(nk(n) + 't').toUpperCase() + '\n' + noteText(n)).join('\n\n— — —\n\n') : t('noNotes'); openModal('note'); }
@@ -1155,7 +1233,7 @@ function keypadPress(k) { if (k === 'C') entry = ''; else if (entry.length < 4) 
 
 function label(o) {
   if (o.kind === 'item') return (o.type === 'ring' && !G.seekRing) || (o.type === 'bear' && !G.askedBear) ? null : (o.type === 'fuse' && LEVEL.ghost && !(G.fuseOpen && (GH.dead || G.ghDrop))) ? null : o.type === 'note' ? t('a_read') : o.type === 'antidote' && o.asked ? t('a_antidote2') : t('a_' + o.type);
-  if (o.kind === 'wardrobe') return t('a_hide');
+  if (o.kind === 'wardrobe') return G.hides > 0 ? t('a_hide') + ' (' + G.hides + ')' : t('a_noHide');
   if (o.kind === 'clue') return t('a_clue');
   if (o.kind === 'stairs') return t(o.both ? 'a_stairs' : o.up ? 'a_up' : 'a_downS');
   if (o.kind === 'hatch') return t('a_hatch'); if (o.kind === 'ladder') return t('a_ladder');
@@ -1173,7 +1251,7 @@ function findTarget() { if (P.hidden) return null; const fx = -Math.sin(P.yaw), 
 function fadeBlink() { const f = $('fade'); f.style.opacity = 1; setTimeout(() => f.style.opacity = 0, 380); }
 function floorChange() { lastCell = null; ghostOff(); if (M.active) vanish(cool(), true); if (S.following) G.warpT = 2.2; fadeBlink(); }
 const floorNo = () => ((P.z / CS / LEVEL.floorH) | 0) + 1;
-function climb(o) { const tz = o.cz + (o.up ? 1 : -1) * LEVEL.floorH; let dst = null; for (const [dx, dz] of DIRS) if (!blocked(o.cx + dx, tz + dz)) { dst = cellC(o.cx + dx, tz + dz); break; } if (!dst) return;
+function climb(o) { const tz = o.cz + (o.up ? 1 : -1) * LEVEL.floorH; let dst = null; for (const [dx, dz] of DIRS) if (!blocked(o.cx + dx, tz + dz)) { dst = cellC(o.cx + dx, tz + dz); P.yaw = Math.atan2(-dx, -dz); break; } if (!dst) return;
   P.x = dst.x; P.z = dst.z; for (let i = 0; i < 4; i++) burst({ f: 260, dur: .1, vol: .22, at: i * .17 }); addNoise(18); floorChange(); say(t(o.up ? 'wentUp' : 'wentDown') + ' ' + t('o_floor', floorNo(), H / LEVEL.floorH) + '.', 4); }
 // Çürük tahta: üstüne basarsan bir alt kata düşersin. Gürültü Fatih'i tepene çeker.
 function fall(h) { P.z -= LEVEL.floorH * CS; floorChange(); sfx.slam(); burst({ f: 300, dur: .6, vol: .7 }); hurt(12); if (state !== 'play') return; say(t('fell') + ' ' + t('o_floor', floorNo(), H / LEVEL.floorH) + '.', 4); G.fallT = 1.2; }
@@ -1197,7 +1275,7 @@ function use() {
   else if (o.kind === 'stairs') { if (o.both) ask('stairQ', 'chUp', 'chDown', up => climb({ cx: o.cx, cz: o.cz, up: !!up }), 0, true); else climb(o); }
   else if (o.kind === 'hatch') { const c = cellC(ladder.cx + 1, ladder.cz); P.x = c.x; P.z = c.z; P.yaw = -Math.PI / 2; sfx.door(); say(t('down')); if (S.following && LEVEL.ghost) G.warpT = 1; }
   else if (o.kind === 'ladder') { const c = cellC(hatch.cx - 1, hatch.cz); P.x = c.x; P.z = c.z; sfx.door(); say(t('up')); if (S.following && LEVEL.ghost) G.warpT = 1; }
-  else if (o.kind === 'wardrobe') hide(o);
+  else if (o.kind === 'wardrobe') { if (G.hides > 0) hide(o); else { sfx.click(); say(t('a_noHide') + '.', 2.5); } }
   else if (o.kind === 'fusebox') { if (!G.fuseIn && !G.hasFuse) { say(t('emptyBox')); return; }
     if (!G.fuseIn) { G.fuseIn = true; G.hasFuse = false; }
     G.power = true; G.timer = G.blownH ? 60 : LEVEL.timer; sfx.power(); addNoise(45); say(t('power')); }
@@ -1247,7 +1325,7 @@ const volNow = () => MUTE ? 0 : VOL;
 function setVol(v, m) { VOL = clamp(v, 0, 1); MUTE = m; if (AC) master.gain.value = volNow(); if (voxCur) voxCur.volume = Math.min(1, volNow()); if (MUTE) try { speechSynthesis.cancel(); } catch (e) {} $('mnVol').textContent = Math.round(VOL / .85 * 100) + '%'; $('mnMute').textContent = t(MUTE ? 'mnUnmute' : 'mnMute'); try { localStorage.setItem('lf_vol', JSON.stringify({ v: VOL, m: MUTE })); } catch (e) {} }
 function openMenu() { if (state !== 'play' || modal) return; paused = true; setVol(VOL, MUTE); $('pause').hidden = false; if (document.pointerLockElement) document.exitPointerLock(); }
 function closeMenu() { paused = false; $('pause').hidden = true; tryLock(); cv.focus(); }
-$('mnPlay').onclick = closeMenu; $('btnMenu').onclick = e => { e.stopPropagation(); openMenu(); }; $('mnHome').onclick = () => location.reload(); $('mnRestart').onclick = () => { $('pause').hidden = true; retry(); };
+$('mnPlay').onclick = closeMenu; $('mnKeys').onclick = () => { $('pause').hidden = true; keysOpen(() => { $('pause').hidden = !paused; if (paused) $('mnKeys').focus(); }); $('keysClose').focus(); }; $('btnMenu').onclick = e => { e.stopPropagation(); openMenu(); }; $('mnHome').onclick = () => location.reload(); $('mnRestart').onclick = () => { $('pause').hidden = true; retry(); };
 $('mnVolDn').onclick = () => setVol(VOL - .085, false); $('mnVolUp').onclick = () => setVol(VOL + .085, false); $('mnMute').onclick = () => setVol(VOL, !MUTE);
 cv.addEventListener('mousedown', () => { if (state !== 'play') return; if (locked()) fire(); else { dragging = true; tryLock(); } });
 addEventListener('mouseup', () => dragging = false);
@@ -1260,6 +1338,7 @@ addEventListener('keydown', e => {
   if (modal === 'choice') { if (e.key === '1') choose(true); else if (e.key === '2') choose(false); else if (e.key === '3') choose(2); else if (e.key === '4') choose(3); e.preventDefault(); return; }
   if (modal === 'gmap') { if (['KeyM', 'KeyE', 'Escape', 'Enter', 'Tab'].includes(e.code)) closeModal(); e.preventDefault(); return; }
   if (modal === 'note') { if (['KeyE', 'KeyJ', 'Escape', 'Enter', 'Tab'].includes(e.code)) closeModal(); e.preventDefault(); return; }
+  if (state === 'play' && !$('keysScr').hidden) { if (['Escape', 'Enter', 'Space', 'KeyE'].includes(e.code) && !e.repeat) $('keysClose').click(); e.preventDefault(); return; }
   if (state !== 'play') return;
   if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   if (e.repeat) return; keys[e.code] = true;
@@ -1351,7 +1430,7 @@ function drawMap(c, me) { c = c || $('mapCv'); const g = c.getContext('2d'), s =
 function openMap() { if (G.maps <= 0) { say(t('mapNone'), 3); sfx.click(); return; } G.maps--; drawMap($('gmapCv'), true); $('gmapLab').textContent = t('mapLeft', G.maps); sfx.pick(); openModal('gmap'); }
 // Sahneler: oyunun kilit anlarını oynamadan izlemek için kendi kendine dönen kısa canlandırmalar
 let scT = 0, scF = 0, scInit = false, scX = 0, scP = 0, scHold = 0, scHb = 0;
-function scReset() { scT = 0; scF = 0; scInit = false; scP = 0; scHold = 0; M.mesh.visible = false; M.mesh.rotation.z = 0; $('slats').hidden = true; $('slats').style.opacity = ''; $('hurt').style.opacity = 0;
+function scReset() { wdGal(); scT = 0; scF = 0; scInit = false; scP = 0; scHold = 0; M.mesh.visible = false; M.mesh.rotation.z = 0; $('slats').hidden = true; $('slats').style.opacity = ''; $('hurt').style.opacity = 0;
   doors.forEach(d => { if (!d.lock) { d.open = false; d.ang = 0; d.pivot.rotation.y = d.base; } }); exitGlow.color.setHex(0xff2a1a); exitLed.material.color.setHex(0xff2a1a); if (AC) growlG.gain.value = 0; }
 function scCatch() { scF = 2; scT = 100; $('hurt').style.opacity = .9; sfx.hit(); }
 function playScene(k, dt, now) { scT += dt; const mm = M.mesh, on = k === 'exit'; let fi = 1.7, d = 99;
@@ -1366,7 +1445,7 @@ function playScene(k, dt, now) { scT += dt; const mm = M.mesh, on = k === 'exit'
     if (scF < 2) { scX -= 3.4 * dt; M.x -= 4.3 * dt; } d = M.x - scX; if (d < 1.3 && scF < 2) scCatch();
     camera.position.set(scX, 1.65 + Math.sin(now / 90) * .05, z); camera.rotation.set(Math.sin(now / 200) * .02, -Math.PI / 2, Math.sin(now / 180) * .015);
     mm.visible = true; mm.position.set(M.x, Math.sin(now / 120) * .04, z); mm.rotation.y = -Math.PI / 2; arms(true); if (Math.random() < .3) fi *= rnd(.1, .8); }
-  else if (k === 'hide') { const hd = LEVEL.hide, w = cellC(...hd.w), WP = hd.wp.slice(1);
+  else if (k === 'hide') { const hd = LEVEL.hide, w = wdGal(hd.w), WP = hd.wp.slice(1);
     if (!scInit) { scInit = true; $('slats').hidden = false; $('slats').style.opacity = .55; const dr = doorAt(...hd.door); dr.open = true; dr.pivot.rotation.y = dr.base + 1.45; const s0 = cellC(...hd.wp[0]); M.x = s0.x; M.z = s0.z; }
     camera.position.set(w.x, 1.4, w.z); camera.rotation.set(0, hd.yaw + Math.sin(now / 1500) * .06, 0); mm.visible = true;
     if (scP < WP.length) { const g = cellC(...WP[scP]), dx = g.x - M.x, dz = g.z - M.z, l = Math.hypot(dx, dz);
@@ -1402,7 +1481,9 @@ function galCam(now, dt) { const a = RM ? .6 : now / 3500, gi = galI - SC.length
   if (tall) gM.userData.arms.forEach((ar, i) => ar.rotation.x = -.24 + Math.sin(now / 700 + i * 2) * .18); }
 
 /* ---------- Oyuncu / Player ---------- */
-function solidAt(x, z) { const r = .42; for (const [ox, oz] of [[-r, -r], [r, -r], [-r, r], [r, r]]) { const [cx, cz] = toCell(x + ox, z + oz); if (blocked(cx, cz)) return true; } return false; }
+function solidAt(x, z) { const r = .42; for (const [ox, oz] of [[-r, -r], [r, -r], [-r, r], [r, r]]) { const [cx, cz] = toCell(x + ox, z + oz); if (blocked(cx, cz) && !fFree(cx, cz, x, z)) return true; } return false; }
+// eşya hücresi: yalnızca eşyanın görünen gövdesi (+0.3 m) kapalıdır; hücrenin kalanı yürünebilir
+function fFree(cx, cz, x, z) { const b = fBox.get(cx + ',' + cz), q = .3; return !!b && (x + q <= b[0] || x - q >= b[2] || z + q <= b[1] || z - q >= b[3]); }
 let danT = 0, lastCell = null, hbT = 0, whisperT = 25, ambT = 6, flick = 0, lowWarned = false;
 function updatePlayer(dt) {
   if (keys.ArrowLeft) P.yaw += 2 * dt; if (keys.ArrowRight) P.yaw -= 2 * dt; if (keys.ArrowUp) P.pitch = Math.min(1.3, P.pitch + 1.4 * dt); if (keys.ArrowDown) P.pitch = Math.max(-1.3, P.pitch - 1.4 * dt);
@@ -1421,14 +1502,16 @@ function updatePlayer(dt) {
   if (key !== lastCell) { const prev = lastCell && lastCell.split(',').map(Number); lastCell = key;
     if (prev) { const d = doorAt(prev[0], prev[1]); if (d && d.open && !d.lock && !M.active && (G.scares < 1 || Math.random() < .12)) { G.scares++; setTimeout(() => { slam(d); if (G.scares === 1) say(t('doorSelf'), 3); }, 500); } }
     { const r = inCellar() ? -1 : roomOf[cz * W + cx]; if (r !== -1 && r !== undefined && r !== lastRegion) { lastRegion = r;
-        if (r >= 0 && (roomVisits[r] || 0) < 4) { roomVisits[r] = (roomVisits[r] || 0) + 1; }
-        if (r >= 0 && roomVisits[r] >= 4 && !M.active && !P.hidden) { roomVisits[r] = 0; scareNow(); } } }
+        const th = scH > 300 ? 2 : 4; if (r >= 0 && (roomVisits[r] || 0) < th) { roomVisits[r] = (roomVisits[r] || 0) + 1; }
+        if (r >= 0 && roomVisits[r] >= th && !M.active && !P.hidden && scGap >= 25) { roomVisits[r] = 0; scareNow(); } } }
     if (trigCell && cx === trigCell[0] && cz === trigCell[1]) { trigCell = null; doors.forEach(d => { if (Math.abs(d.cx - cx) <= 2 && Math.abs(d.cz - cz) <= 2) slam(d); }); sfx.whisper(); flick = 1.5; say(t('dontgo'), 3); }
     if (cz === LEVEL.corr[0] && !shadowDone) { shadowDone = true; const fx = cx < 8 ? LEVEL.corr[2] : LEVEL.corr[1], c = cellC(fx, cz); shadow.mesh.position.set(c.x, 0, c.z); shadow.mesh.visible = true; shadow.t = .9; shadow.vx = cx < 8 ? 4 : -4; tone({ f: 233, to: 220, dur: 1.2, vol: .1, type: 'sawtooth' }); }
   }
 }
 function update(dt) {
-  time += dt;
+  time += dt; scH += dt; scGap += dt;
+  // 5 dakikadan sonra: 40-60 sn'de bir düşük olasılıklı ani korkutma (iki korkutma arası en az 25 sn)
+  if (scH > 300 && (scTick -= dt) <= 0) { scTick = rnd(40, 60); if (Math.random() < .3 && scGap >= 25 && scare.t <= 0 && !M.active && !P.hidden && !(G.freeT > 0) && !(G.fallT > 0) && !(G.fallS > 0)) scareNow(); }
   updatePlayer(dt);
   noise = Math.max(0, noise - 7 * dt);
   updateMonster(dt);
@@ -1442,7 +1525,7 @@ function update(dt) {
       if (inCellar()) M.cooldown = 0; else if (!M.active) { M.cooldown = 0; spawnMonster({ x: P.x, z: P.z }, true); } else { M.state = 'investigate'; M.target = { x: P.x, z: P.z }; } } }
   if (scare.t > 0) { scare.t -= dt; { const q = scare.p, k = Math.min(1, (1.2 - scare.t) / .17), e = 1 - (1 - k) * (1 - k), dd = q[4] + (1 - e) * 2.2 - Math.max(0, Math.sin((1.2 - scare.t - .17) * 9)) * .12 * (k >= 1); scare.mesh.position.set(q[0] + q[2] * dd, -.85 - (1 - e) * .3 + Math.sin(time * 40) * .02, q[1] + q[3] * dd); scare.mesh.userData.spr.rotation.z = Math.sin(time * 33) * .045 * e; } if (scare.t <= 0) { scare.mesh.visible = false; $('hurt').style.opacity = P.hp < 35 ? .35 : 0; noise = 160; lastNoise = { x: P.x, z: P.z }; M.cooldown = Math.min(M.cooldown, 2); } }
   if (shadow.t > 0) { shadow.t -= dt; shadow.mesh.position.x += shadow.vx * dt; if (shadow.t <= 0) shadow.mesh.visible = false; }
-  for (const d of doors) { d.ang += ((d.open ? (d.lock === 'secret' ? 1 : 1.45) : 0) - d.ang) * Math.min(1, dt * (d.lock === 'secret' ? 1.6 : 7));
+  wdTick(dt); for (const d of doors) { d.ang += ((d.open ? (d.lock === 'secret' ? 1 : 1.45) : 0) - d.ang) * Math.min(1, dt * (d.lock === 'secret' ? 1.6 : 7));
     if (d.lock === 'secret') d.pivot.position.y = WH / 2 - d.ang * WH * 1.03; else d.pivot.rotation.y = d.base + d.ang; }
   for (const it of items) if (!it.taken) { it.mesh.rotation.y += dt * 1.2; it.mesh.position.y = .95 + Math.sin(time * 2 + it.x) * .05; }
   flick = Math.max(0, flick - dt); const near = Math.min(M.active ? dist(M, P) : 99, ghost.mode ? dist(ghost, P) : 99, Z.on ? dist(Z, P) : 99), threat = near < 99;
