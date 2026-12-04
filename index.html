@@ -1171,7 +1171,7 @@ function updateMonster(dt) {
   if (P.hidden && P.hideSeen && M.state === 'chase') { M.lastKnown = P.prev; M.sinceSeen = 0;
     if (dist(M, P.prev) < 1.5) { leaveHide(); say(t('sawHide'), 3); grab(); return; } }
   let goal, speed = 2.6;
-  if (M.state === 'chase') { if (M.sinceSeen > 3.5) { M.state = 'search'; M.searchT = 10; M.target = M.lastKnown; } goal = sees ? P : M.lastKnown; speed = 4.2 * (1 + [0, .08, .16, .25][G.str]); }
+  if (M.state === 'chase') { if (M.sinceSeen > 3.5) { M.state = 'search'; M.searchT = P.hidden ? 6 : 10; M.target = M.lastKnown; } goal = sees ? P : M.lastKnown; speed = 4.2 * (1 + [0, .08, .16, .25][G.str]); }
   if (M.state === 'investigate') { goal = M.target; speed = 3.1; }
   if (M.state === 'search') { M.searchT -= dt; if (M.searchT <= 0) { vanish(cool()); return; } goal = M.target; }
   const arrived = moveAgent(M, goal, speed, dt);
@@ -1224,7 +1224,8 @@ function wdHide(w) { const f = G.hides === 5; G.hides--; P.inW = w; P.yaw = w.ya
 function wdLeave() { const o = P.inW; P.inW = null; if (o) { o.tgt = 1; o.dl.visible = o.dr.visible = true; } }
 // Galeri saklanma sahnesi: kamera eskisi gibi hücre ortasında; o dolap sahne boyunca gizlenir, cl verilmezse hepsi görünür olur.
 function wdGal(cl) { for (const o of interact) if (o.kind === 'wardrobe') o.g.visible = !cl || o.cx !== cl[0] || o.cz !== cl[1]; return cl ? cellC(...cl) : null; }
-function hide(w) { const seen = M.active && M.state === 'chase' && M.sinceSeen < 1.2; P.prev = { x: P.x, z: P.z }; P.hidden = true; P.hideSeen = seen; P.x = w.hx; P.z = w.hz; wdHide(w); sfx.door(); addNoise(6, P.prev.x, P.prev.z); }
+function hide(w) { const seen = false;   // dolap her zaman korur: Fatih girerken görmüş olsa da içeriden çıkaramaz
+  P.prev = { x: P.x, z: P.z }; P.hidden = true; P.hideSeen = seen; P.x = w.hx; P.z = w.hz; wdHide(w); sfx.door(); addNoise(6, P.prev.x, P.prev.z); }
 function leaveHide() { if (!P.hidden) return; P.hidden = false; P.x = P.prev.x; P.z = P.prev.z; $('slats').hidden = true; wdLeave(); sfx.door(); }
 const nk = n => 'h' + LV + 'n' + n, noteText = n => t(nk(n), n === 1 ? code.slice(0, 2) : code.slice(2));
 function openNote(n) { G.notes.add(n); if (n === LEVEL.hint) G.knowsSurv = true; $('noteTitle').textContent = t(nk(n) + 't'); $('noteBody').textContent = noteText(n); openModal('note'); }
@@ -1280,7 +1281,9 @@ function use() {
   else if (o.kind === 'clue') { sfx.pick(); o.seen = true; say(t('clue', t('clueN')[o.n], o.n + 1, code[o.n]), 8); }
   else if (o.kind === 'stairs') { if (o.both) ask('stairQ', 'chUp', 'chDown', up => climb({ cx: o.cx, cz: o.cz, up: !!up }), 0, true); else climb(o); }
   else if (o.kind === 'hatch') { const c = cellC(ladder.cx + 1, ladder.cz); P.x = c.x; P.z = c.z; P.yaw = -Math.PI / 2; sfx.door(); say(t('down')); if (S.following && LEVEL.ghost) G.warpT = 1; }
-  else if (o.kind === 'ladder') { const c = cellC(hatch.cx - 1, hatch.cz); P.x = c.x; P.z = c.z; sfx.door(); say(t('up')); if (S.following && LEVEL.ghost) G.warpT = 1; }
+  else if (o.kind === 'ladder') { const c = cellC(hatch.cx - 1, hatch.cz); P.x = c.x; P.z = c.z; sfx.door(); say(t('up'));
+    // bodrumdan çıkınca nefes payı: Fatih kapağın başında beklemez, 20 saniye de yeni çıkış yapmaz
+    noise = 0; if (M.active && M.state !== 'chase') vanish(20, true); M.cooldown = Math.max(M.cooldown, 20); G.huntT = Math.max(G.huntT, 25); G.passT = Math.max(G.passT, 12); G.behindT = Math.max(G.behindT, 12); scGap = Math.min(scGap, 5); if (S.following && LEVEL.ghost) G.warpT = 1; }
   else if (o.kind === 'wardrobe') { if (G.hides > 0) hide(o); else { sfx.click(); say(t('a_noHide') + '.', 2.5); } }
   else if (o.kind === 'fusebox') { if (!G.fuseIn && !G.hasFuse) { say(t('emptyBox')); return; }
     if (!G.fuseIn) { G.fuseIn = true; G.hasFuse = false; }
