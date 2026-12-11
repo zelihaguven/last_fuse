@@ -47,7 +47,7 @@ body{background:var(--soot);color:var(--bone);font-family:var(--body);overflow:h
 #hud{position:fixed;inset:0;pointer-events:none;font-size:13px}
 #hud>div{position:absolute}
 .lab{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dust)}
-#calmHud{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:4px 12px;border:1px solid #6b8f6b88;border-radius:99px;background:#0009;color:#b9d8b9;font-size:13px;letter-spacing:.06em;white-space:nowrap}
+#calmHud{position:absolute;top:calc(52px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:4px 12px;border:1px solid #6b8f6b88;border-radius:99px;background:#0009;color:#b9d8b9;font-size:13px;letter-spacing:.06em;white-space:nowrap}
 #obj{top:calc(14px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));max-width:min(340px,60vw);line-height:1.45;text-shadow:0 1px 3px #000}
 #obj b{color:var(--lamp);font-weight:600}
 #noiseBox{top:calc(14px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));width:130px;text-align:right}
@@ -604,12 +604,50 @@ const cyl = (rt, rb, h, mat, x, y, z) => put(new THREE.Mesh(new THREE.CylinderGe
 const sph = (r, mat, x, y, z) => put(new THREE.Mesh(new THREE.SphereGeometry(r, 12, 9), mat), x, y, z);
 const box = (w, h, d, mat, x, y, z) => put(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat), x, y, z);
 const wallMat = M_({ map: wallTex }), wall2Mat = M_({ map: wallTex }), floorMat = M_({ map: floorTex }), ceilMat = M_({ color: 0x24221f });
-imgInto(wallTex, 'img/wall.jpg', () => wallMat.color.setHex(0xa39d92)); imgInto(floorTex, 'img/floor.jpg'); imgInto(doorTex, 'img/door.jpg');
-const ceilTex = rpt(imgTex('img/ceil.jpg', tx => { ceilMat.map = tx; ceilMat.color.setHex(0x5e5a54); ceilMat.needsUpdate = true; }));
+imgInto(wallTex, 'img/wall.jpg'); imgInto(floorTex, 'img/floor.jpg'); imgInto(doorTex, 'img/door.jpg');
+const ceilTex = rpt(imgTex('img/ceil.jpg', tx => { ceilMat.map = tx; ceilMat.needsUpdate = true; applyTheme(LV); }));
 rpt(imgTex('img/wall2.jpg', tx => { wall2Mat.map = tx; wall2Mat.color.setHex(0xd8d8d8); wall2Mat.needsUpdate = true; }));
 const PIC = [1, 2, 3, 4].map(i => imgTex('img/pic' + i + '.jpg')), RUG = imgTex('img/rug.jpg');
 
 const amb = new THREE.AmbientLight(0x30343f, 0.55); scene.add(amb);
+// ---------- Ev temaları: her evin kendi duvar kâğıdı, zemin/tavan tonu, lamba rengi, havası ----------
+// Duvar dokusu, sıva fotoğrafının (img/wall.jpg) üstüne kanvasta çizilen desenle her ev için ayrı üretilir.
+const THEMES = [
+  { name: 'claude', paper: '#6f7d5c', pat: 'stripe', p1: '#56633f', p2: '#8a9468', wain: '#3b2a1c', wall: 0xb4b0a4, floor: 0xffffff, ceil: 0xffffff, door: 0xffffff, lamp: 0xffb070, amb: 0x30343f, fog: 0x050507 },
+  { name: 'asko', paper: '#6a2a24', pat: 'damask', p1: '#4a1814', p2: '#8a4a3a', wain: '#24140e', wall: 0xb8aaa4, floor: 0xd9b0a0, ceil: 0xd8b8b0, door: 0xc89585, lamp: 0xff8a52, amb: 0x3a2a2a, fog: 0x090404 },
+  { name: 'boncuk', paper: '#56708a', pat: 'stars', p1: '#e8d9a8', p2: '#3d536a', wain: '#e2dccd', wall: 0xb8b8b8, floor: 0xe8d8c0, ceil: 0xd0d8e0, door: 0xa8bccc, lamp: 0xffd6a0, amb: 0x2c3444, fog: 0x04060a },
+  { name: 'sigo', paper: '#8f7f3e', pat: 'floral', p1: '#5e4c22', p2: '#a8564a', wain: '#2f2a18', wall: 0xb0b0a0, floor: 0xc8c0a0, ceil: 0xc8ccb0, door: 0xc8c090, lamp: 0xd8e088, amb: 0x343a2c, fog: 0x060704 },
+  { name: 'fatih', paper: '#5b5f63', pat: 'tally', p1: '#2a2c2e', p2: '#5a1a14', wain: '#2a2c2e', wall: 0x9ea2a8, floor: 0x9aa0a8, ceil: 0xa0a4aa, door: 0x8c949c, lamp: 0xb8d0ff, amb: 0x2a2e36, fog: 0x030406, dens: .085 }
+];
+const wallImg = new Image(); let themeTx = [];
+function drawTheme(T) { const c = document.createElement('canvas'), w = 512, h = 512; c.width = w; c.height = h; const g = c.getContext('2d');
+  g.fillStyle = T.paper; g.fillRect(0, 0, w, h); const r = (a, b) => a + Math.random() * (b - a);
+  // desen
+  if (T.pat === 'stripe') { for (let x = 0; x < w; x += 64) { g.fillStyle = T.p1; g.fillRect(x, 0, 22, h); g.fillStyle = T.p2; g.fillRect(x + 30, 0, 4, h); g.fillRect(x + 40, 0, 4, h); } }
+  if (T.pat === 'damask') { for (let y = 0; y < h; y += 96) for (let x = (y / 96) % 2 ? 0 : 64; x < w + 64; x += 128) { g.fillStyle = T.p1; g.beginPath(); g.ellipse(x, y + 48, 20, 36, 0, 0, 7); g.fill();
+      g.fillStyle = T.p2; g.beginPath(); g.ellipse(x, y + 48, 8, 18, 0, 0, 7); g.fill(); g.strokeStyle = T.p1; g.lineWidth = 4; for (const s of [-1, 1]) { g.beginPath(); g.arc(x + s * 26, y + 30, 14, s < 0 ? 0 : Math.PI, s < 0 ? Math.PI : 2 * Math.PI); g.stroke(); g.beginPath(); g.arc(x + s * 26, y + 66, 14, s < 0 ? Math.PI : 0, s < 0 ? 2 * Math.PI : Math.PI); g.stroke(); } } }
+  if (T.pat === 'stars') { const star = (x, y, s) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? s * .45 : s; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.fill(); };
+    for (let y = 20; y < h * .62; y += 64) for (let x = (y / 64 | 0) % 2 ? 16 : 48; x < w; x += 64) { g.fillStyle = T.p1; if ((x + y) % 3) star(x, y, 9); else { g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); g.fillStyle = T.paper; g.beginPath(); g.arc(x + 5, y - 3, 8, 0, 7); g.fill(); } }
+    g.fillStyle = T.p2; g.fillRect(0, h * .63, w, 30); g.fillStyle = T.p1; for (let x = 8; x < w; x += 32) { g.beginPath(); g.arc(x, h * .63 + 15, 5, 0, 7); g.fill(); } }   // çocuk odası bordürü
+  if (T.pat === 'floral') { for (let y = 24; y < h; y += 72) for (let x = (y / 72 | 0) % 2 ? 0 : 40; x < w + 40; x += 80) { g.fillStyle = T.p2; for (let i = 0; i < 5; i++) { const a = i * 1.2566; g.beginPath(); g.ellipse(x + Math.cos(a) * 9, y + Math.sin(a) * 9, 7, 4, a, 0, 7); g.fill(); }
+      g.fillStyle = T.p1; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); g.strokeStyle = T.p1; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 6, y + 10); g.quadraticCurveTo(x + 18, y + 26, x + 10, y + 40); g.stroke(); }
+    for (let i = 0; i < 5; i++) { g.fillStyle = 'rgba(205,195,160,.9)'; g.beginPath(); const cx = r(0, w), cy = r(0, h * .7); g.moveTo(cx, cy); for (let k = 0; k < 9; k++) g.lineTo(cx + r(-50, 50), cy + r(-40, 60)); g.fill(); } }   // yer yer soyulmuş kâğıt
+  if (T.pat === 'tally') { for (let i = 0; i < 16; i++) { g.fillStyle = `rgba(20,20,22,${r(.08, .2)})`; g.fillRect(r(0, w), 0, r(30, 90), h); }
+    g.strokeStyle = 'rgba(25,25,28,.75)'; g.lineWidth = 3; for (let k = 0; k < 3; k++) { const bx = r(40, w - 160), by = r(70, 260); for (let n = 0; n < r(2, 5); n++) { const ox = bx + n * 42; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(ox + i * 7, by); g.lineTo(ox + i * 7 + r(-2, 2), by + 34); g.stroke(); } g.beginPath(); g.moveTo(ox - 4, by + 24); g.lineTo(ox + 26, by + 8); g.stroke(); } }   // duvara çizilmiş gün sayıları
+    g.fillStyle = T.p2; for (let k = 0; k < 2; k++) { const x = r(60, w - 60), y = r(160, 300); g.globalAlpha = .35; g.beginPath(); g.ellipse(x, y, 13, 16, 0, 0, 7); g.fill(); for (let f = 0; f < 4; f++) { g.beginPath(); g.ellipse(x - 11 + f * 7.5, y - 27 + Math.abs(f - 1.5) * 4, 3, 11, (f - 1.5) * .12, 0, 7); g.fill(); } g.beginPath(); g.ellipse(x + 16, y - 2, 3, 9, -.7, 0, 7); g.fill(); g.fillRect(x - 6, y + 14, 3, r(30, 90)); g.globalAlpha = 1; } }   // el izi
+  // sıva dokusu (fotoğraf) üstten çarpılır
+  if (wallImg.complete && wallImg.naturalWidth) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = .9; g.drawImage(wallImg, 0, 0, w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+  // alt lambri + süpürgelik
+  const wy = h * .7; g.fillStyle = T.wain; g.fillRect(0, wy, w, h - wy); g.fillStyle = 'rgba(0,0,0,.35)'; for (let x = 0; x < w; x += 128) { g.fillRect(x + 12, wy + 18, 104, 4); g.fillRect(x + 12, wy + 18, 4, h - wy - 50); g.fillRect(x + 12, h - 36, 104, 4); g.fillRect(x + 112, wy + 18, 4, h - wy - 50); }
+  g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, wy, w, 5); g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, h - 14, w, 14);
+  if (wallImg.complete && wallImg.naturalWidth) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = .5; g.drawImage(wallImg, 0, wy, w, h - wy); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+  for (let i = 0; i < 26; i++) { const x = r(0, w), y = r(0, h), rr = r(20, 90), gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, `rgba(25,18,10,${r(.08, .22)})`); gr.addColorStop(1, 'rgba(25,18,10,0)'); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }   // yumuşak lekeler
+  for (let i = 0; i < 5; i++) { g.fillStyle = 'rgba(20,10,5,.22)'; g.fillRect(r(0, w), 0, r(2, 5), r(40, 200)); }   // akıntı lekeleri
+  const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 4; return tx; }
+function applyTheme(n) { const T = THEMES[n] || THEMES[0]; if (!themeTx[n]) themeTx[n] = drawTheme(T);
+  wallMat.map = themeTx[n]; wallMat.color.setHex(T.wall); wallMat.needsUpdate = true; floorMat.color.setHex(T.floor); ceilMat.color.setHex(ceilMat.map ? 0x5e5a54 : 0x24221f).multiply(new THREE.Color(T.ceil));
+  amb.color.setHex(T.amb); scene.fog.color.setHex(T.fog); scene.background.setHex(T.fog); BASEFOG = T.dens || .075; if (view === 'play' && scene.fog.density > .06) scene.fog.density = BASEFOG; }
+let BASEFOG = .075; wallImg.onload = () => { themeTx = []; if (LEVEL) applyTheme(LV); }; wallImg.src = 'img/wall.jpg';
 const flash = new THREE.SpotLight(0xfff0d2, 1.7, 24, 0.52, 0.55, 1.1);
 flash.position.set(0.25, -0.2, 0); camera.add(flash);
 const flashT = new THREE.Object3D(); flashT.position.set(0, 0, -1); camera.add(flashT); flash.target = flashT;
@@ -735,12 +773,12 @@ function itemMesh(type) {
 const world = new THREE.Group(); scene.add(world);
 let fGrp = new Map(), fWob = [], tvs = [], fBox = new Map(), holes = [], doors = [], items = [], interact = [], lamps = [], fuseBox, survivorStart, startCell, trigCell, hatch, ladder, exitDoor, exitLed, exitGlow, code = '0000', shadowDone = false;
 const inCellar = () => !!LEVEL.cellarZ && P.z > LEVEL.cellarZ * CS;   // gizli kiler: haritanın altına eklenen, yalnızca kapaktan ulaşılan ayrı alan
-function addLamp(cx, cz) { const c = cellC(cx, cz); const l = new THREE.PointLight(0xffb070, .28, 11, 1.6); l.position.set(c.x, WH - .3, c.z);
+function addLamp(cx, cz) { const c = cellC(cx, cz); const l = new THREE.PointLight((THEMES[LV] || THEMES[0]).lamp, .28, 11, 1.6); l.position.set(c.x, WH - .3, c.z);
   const b = sph(.09, B_(0x6b5030), c.x, WH - .3, c.z); world.add(l, b); lamps.push({ l, b }); }
 function makeDoor(cx, cz, lock) {
   const alongX = isWall(cx - 1, cz) && isWall(cx + 1, cz), c = cellC(cx, cz), pivot = new THREE.Group(); let base = 0, mesh;
   if (lock === 'secret') { mesh = new THREE.Mesh(new THREE.BoxGeometry(CS * .94, WH, CS), M_({ map: wallTex, color: 0xcfc6c0 })); pivot.position.set(c.x, WH / 2, c.z); }
-  else { mesh = new THREE.Mesh(new THREE.BoxGeometry(CS, WH, .14), M_({ map: doorTex, color: lock === 'exit' ? 0x8a8f99 : lock === 'key' ? 0xb08a7a : lock === 'bar' ? 0x6f7f8f : 0xffffff })); mesh.position.x = CS / 2;
+  else { mesh = new THREE.Mesh(new THREE.BoxGeometry(CS, WH, .14), M_({ map: doorTex, color: lock === 'exit' ? 0x8a8f99 : lock === 'key' ? 0xb08a7a : lock === 'bar' ? 0x6f7f8f : (THEMES[LV] || THEMES[0]).door })); mesh.position.x = CS / 2;
     if (alongX) pivot.position.set(c.x - CS / 2, WH / 2, c.z); else { pivot.position.set(c.x, WH / 2, c.z - CS / 2); base = -Math.PI / 2; } }
   pivot.add(mesh); pivot.rotation.y = base; world.add(pivot);
   const d = { kind: 'door', cx, cz, x: c.x, z: c.z, open: false, lock: lock || null, unlocked: false, pivot, base, ang: 0 };
@@ -803,7 +841,7 @@ function buildLevel(n, shuf) {
   while (world.children.length) world.remove(world.children[0]);
   tvs = []; fBox = new Map(); fGrp = new Map(); fWob = []; holes = []; doors = []; items = []; interact = []; lamps = []; fuseBox = hatch = ladder = trigCell = null; shadowDone = false;
   code = String(Math.floor(rnd(0, 10000))).padStart(4, '0');
-  floorTex.repeat.set(W, H); ceilTex.repeat.set(W, H);
+  floorTex.repeat.set(W, H); ceilTex.repeat.set(W, H); applyTheme(n);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(W * CS, H * CS), floorMat); floor.rotation.x = -Math.PI / 2; floor.position.set(W * CS / 2, 0, H * CS / 2);
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W * CS, H * CS), ceilMat); ceil.rotation.x = Math.PI / 2; ceil.position.set(W * CS / 2, WH, H * CS / 2); world.add(floor, ceil);
   let wallCount = 0;
@@ -1033,7 +1071,7 @@ gM.position.set(ST.x, 0, ST.z); gE.position.set(ST.x, 0, ST.z); gI.position.set(
 gI.add(box(3.6, .9, .5, M_({ color: 0x1c1714 }), 0, .45, 0));
 ['key', 'fuse', 'gun', 'medkit', 'battery', 'note'].forEach((ty, i) => { const m = itemMesh(ty); m.scale.setScalar(1.7); m.position.set(-1.4 + i * .56, 1.3, 0); gI.add(m); });
 gI.visible = false;
-function setView(v) { view = v; scene.fog.density = v === 'play' || v === 'interior' ? .075 : v === 'ext' ? .011 : .05;
+function setView(v) { view = v; scene.fog.density = v === 'play' || v === 'interior' ? BASEFOG : v === 'ext' ? .011 : .05;
   moon.intensity = v === 'ext' ? 1.5 : 0; amb.intensity = v === 'ext' ? 1.5 : .55; stKey.intensity = v === 'studio' ? 2.4 : 0; stRim.intensity = v === 'studio' ? 1.6 : 0;
   if (v !== 'play') flash.intensity = v === 'interior' ? 1.7 : 0; }
 
