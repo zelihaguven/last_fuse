@@ -185,6 +185,7 @@ body.touch #tc{display:block}
 body.touch{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.touch #inv{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px));right:calc(160px + env(safe-area-inset-right,0px));font-size:11px;line-height:1.5}
 body.touch #vitals{width:120px}
+.touch #toast{max-width:max(260px,calc(100vw - 440px));font-size:16px}
 body.touch #prompt kbd{display:none}
 body.touch .keys,body.touch .desk{display:none}
 .touchtip{display:none}body.touch .touchtip{display:block}
@@ -673,6 +674,70 @@ let BASEFOG = .075; wallImg.onload = () => { themeTx = []; if (LEVEL) applyTheme
 const flash = new THREE.SpotLight(0xfff0d2, 1.7, 24, 0.52, 0.55, 1.1);
 flash.position.set(0.25, -0.2, 0); camera.add(flash);
 const flashT = new THREE.Object3D(); flashT.position.set(0, 0, -1); camera.add(flashT); flash.target = flashT;
+
+/* ---------- Görüntü: ekran efektleri, fener gölgesi ve sallantısı, toz ---------- */
+// Tek bir son işlem geçişi: film greni, hafif renk kayması, korkuda titreme, düşük canda soluklaşma.
+// Yavaş cihazda kendiliğinden kapanır (önce gölge, sonra efektler). ?hq ile kapanmaz, ?lq ile baştan kapalı.
+const QS = location.search, HQ = /[?&]hq/.test(QS), LQ = /[?&]lq/.test(QS), COARSE = matchMedia('(pointer:coarse)').matches;
+const PFX = (() => {
+  const gl2 = renderer.capabilities.isWebGL2, RT = gl2 && THREE.WebGLMultisampleRenderTarget ? THREE.WebGLMultisampleRenderTarget : THREE.WebGLRenderTarget;
+  const rt = new RT(4, 4, { depthBuffer: true }); if (rt.samples !== undefined) rt.samples = COARSE ? 2 : 4;
+  const U = { tD: { value: rt.texture }, uT: { value: 0 }, uFear: { value: 0 }, uHp: { value: 1 }, uKick: { value: 0 }, uRes: { value: new THREE.Vector2(4, 4) } };
+  const mat = new THREE.ShaderMaterial({ uniforms: U, depthTest: false, depthWrite: false,
+    vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: `uniform sampler2D tD; uniform float uT, uFear, uHp, uKick; uniform vec2 uRes; varying vec2 v;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      void main(){ vec2 uv = v, c = v - .5;
+        uv.x += sin(uv.y * 38. + uT * 27.) * uKick * .006 + (h(vec2(floor(uv.y * 60.), floor(uT * 24.))) - .5) * uKick * uKick * .03;
+        float ca = .0011 + uFear * .0045 + uKick * .02;
+        vec3 col = vec3(texture2D(tD, uv + c * ca).r, texture2D(tD, uv).g, texture2D(tD, uv - c * ca).b);
+        float l = dot(col, vec3(.299, .587, .114));
+        col = mix(col, vec3(l), clamp((1. - uHp) * .8 + uFear * .12, 0., .85));
+        col = col * vec3(1.05, 1., .93) + vec3(-.003, .002, .011) * (1. - l);
+        float r = length(c * vec2(1., .82));
+        col *= 1. - smoothstep(.32, .86, r) * (uFear * .5 + uKick * .35);
+        col += (h(v * uRes + fract(uT * 7.3) * 91.7) - .5) * (.045 + uFear * .05 + uKick * .06) * (1. - l * .6);
+        gl_FragColor = vec4(max(col, 0.), 1.); }` });
+  const sc = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); q.frustumCulled = false; sc.add(q);
+  let on = !LQ, kick = 0, fear = 0, slow = 0, step = 0;
+  const size = () => { const v = renderer.getDrawingBufferSize(new THREE.Vector2()); rt.setSize(v.x, v.y); U.uRes.value.copy(v); }; size(); addEventListener('resize', size);
+  return { get on() { return on; }, set on(v) { on = v; },
+    kick(v) { kick = Math.max(kick, v); },
+    render(dt) {
+      // yavaşsa kaliteyi düşür: oyun sırasında 4 sn boyunca ortalama 24 kare/sn altı
+      if (!HQ && state === 'play' && !paused && dt > 0) { slow += ((dt > 1 / 24 ? 1 : -1) * dt); slow = clamp(slow, 0, 5);
+        if (slow >= 4) { slow = 0; if (step === 0 && flash.castShadow) { flash.castShadow = false; step = 1; } else if (step <= 1) { on = false; step = 2; renderer.setPixelRatio(1); size(); } } }
+      kick = Math.max(0, kick - dt * 1.5);
+      let tf = 0; if (state === 'play' && M.active && M.mesh.visible) { const d = Math.hypot(M.x - P.x, M.z - P.z); tf = clamp(1 - d / 12, 0, 1) * (M.state === 'chase' ? 1 : .45); }
+      if (scare.t > 0) tf = 1; fear += (tf - fear) * Math.min(1, dt * 3);
+      if (!on) { renderer.render(scene, camera); return; }
+      U.uT.value = (U.uT.value + dt) % 1000; U.uFear.value = fear; U.uKick.value = Math.min(1, kick); U.uHp.value = state === 'play' ? clamp(P.hp / 100, 0, 1) : 1;
+      renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(sc, cam); } };
+})();
+// Fener gölgesi: yalnızca dokunmatik olmayan cihazlarda (telefonda pahalı)
+renderer.shadowMap.enabled = !COARSE && !LQ; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+flash.castShadow = renderer.shadowMap.enabled; flash.shadow.mapSize.set(512, 512); flash.shadow.camera.near = .15; flash.shadow.camera.far = 24; flash.shadow.bias = -.0012; if ('normalBias' in flash.shadow) flash.shadow.normalBias = .02;
+function shadowsOn() { if (!renderer.shadowMap.enabled) return;
+  scene.traverse(o => { if (!o.isMesh) return; const m = o.material, tr = m && (m.transparent || m.isMeshBasicMaterial); o.castShadow = !tr && !o.userData.noCast; o.receiveShadow = !(m && m.isMeshBasicMaterial); }); }
+// Fener eli: bakış dönünce ışık biraz geriden gelir, yürürken hafifçe sallanır
+let flY = null, flP = 0;
+function flashSway(dt) { const y = camera.rotation.y, pt = camera.rotation.x; if (flY === null || state !== 'play') { flY = y; flP = pt; }
+  let dy = y - flY; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const k = Math.min(1, dt * 9); flY += dy * k; flP += (pt - flP) * k;
+  flashT.position.set(clamp(dy * 1.1, -.3, .3) + Math.cos(P.bob * .5) * .012, clamp((flP - pt) * 1.1, -.25, .25) + Math.sin(P.bob) * .014, -1); }
+// Fener ışığında uçuşan toz: dünyada duran zerreler, yalnızca ışık konisinin içinde görünür
+const DUST = (() => { const N = COARSE ? 50 : 110, pos = new Float32Array(N * 3), vel = new Float32Array(N * 3), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const dc = document.createElement('canvas'); dc.width = dc.height = 32; const x = dc.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,240,215,1)'); gr.addColorStop(1, 'rgba(255,240,215,0)'); x.fillStyle = gr; x.fillRect(0, 0, 32, 32);
+  const mat = new THREE.PointsMaterial({ size: .018, map: new THREE.CanvasTexture(dc), color: 0xe8d8b8, transparent: true, opacity: 0, depthWrite: false, fog: true, blending: THREE.AdditiveBlending });
+  const pts = new THREE.Points(g, mat); pts.frustumCulled = false; scene.add(pts); const v = new THREE.Vector3();
+  const spawn = i => { const z = -rnd(.6, 3.6), r = Math.sqrt(Math.random()) * -z * .3, a = rnd(0, 6.283); v.set(Math.cos(a) * r + .2, Math.sin(a) * r - .1, z); camera.localToWorld(v); pos[i * 3] = v.x; pos[i * 3 + 1] = v.y; pos[i * 3 + 2] = v.z;
+    vel[i * 3] = rnd(-.03, .03); vel[i * 3 + 1] = rnd(-.02, .012); vel[i * 3 + 2] = rnd(-.03, .03); };
+  let init = false;
+  return { tick(dt, now) { const want = state === 'play' && flash.intensity > .2 ? .3 * Math.min(1, flash.intensity / 1.7) : 0; mat.opacity += (want - mat.opacity) * Math.min(1, dt * 4); pts.visible = mat.opacity > .01; if (!pts.visible) { init = false; return; }
+    camera.updateMatrixWorld(); if (!init) { init = true; for (let i = 0; i < N; i++) spawn(i); }
+    for (let i = 0; i < N; i++) { const j = i * 3; pos[j] += (vel[j] + Math.sin(now / 1700 + i) * .01) * dt; pos[j + 1] += vel[j + 1] * dt; pos[j + 2] += (vel[j + 2] + Math.cos(now / 1900 + i) * .01) * dt;
+      v.set(pos[j], pos[j + 1], pos[j + 2]); camera.worldToLocal(v); if (v.z > -.4 || v.z < -3.9 || Math.hypot(v.x - .2, v.y + .1) > -v.z * .34 + .05 || pos[j + 1] < .05 || pos[j + 1] > WH - .05) spawn(i); }
+    g.attributes.position.needsUpdate = true; } };
+})();
 const muzzle = new THREE.PointLight(0xffc27a, 0, 12); camera.add(muzzle);
 const gunMesh = box(.07, .1, .34, M_({ color: 0x15161a, roughness: .5 }), .22, -.2, -.45); gunMesh.visible = false; camera.add(gunMesh);
 
@@ -972,8 +1037,63 @@ function buildLevel(n, shuf) {
   for (let z = 0; z < zMax; z++) for (let x = 0; x < W; x++) if (grid[z][x] === '.' && roomOf[z * W + x] < 0) { const q = [[x, z]]; roomOf[z * W + x] = rid;
     while (q.length) { const [a, b] = q.pop(); for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = a + dx, nz = b + dz; if (nz < zMax && grid[nz] && grid[nz][nx] === '.' && roomOf[nz * W + nx] < 0) { roomOf[nz * W + nx] = rid; q.push([nx, nz]); } } } rid++; }
   const hall = roomOf[LEVEL.corr[0] * W + LEVEL.corr[1]]; for (let i = 0; i < roomOf.length; i++) if (roomOf[i] === hall) roomOf[i] = -2;
-  if (shuf) furnish(); if (LEVEL.final) placeMem();
+  if (shuf) furnish(); if (LEVEL.final) placeMem(); decorate(); shadowsOn();
   lastRegion = roomOf[startCell[1] * W + startCell[0]];
+}
+// Süsleme: duvarlara tablolar ve çocuk resimleri, yere kâğıtlar, tavan köşelerine örümcek ağı. Çarpışması yok, yalnızca görüntü.
+let DEC = null;
+function decMats() { if (DEC) return DEC;
+  const pic = (draw, w = 128, h = 160) => tex(w, h, (g, W_, H_) => { draw(g, W_, H_); grime(g, W_, H_, 10, .25); });
+  const head = (g, x, y, s, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, s * .32, s * .4, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(x, y + s * 1.05, s * .75, s * .6, 0, Math.PI, 0); g.fill(); };
+  const scratch = (g, x, y, r) => { g.strokeStyle = 'rgba(20,8,6,.9)'; g.lineWidth = 3; for (let i = 0; i < 14; i++) { g.beginPath(); g.moveTo(x + rnd(-r, r), y + rnd(-r, r)); g.lineTo(x + rnd(-r, r), y + rnd(-r, r)); g.stroke(); } };
+  const T = [
+    pic((g, w, h) => { g.fillStyle = '#3a3128'; g.fillRect(0, 0, w, h); const gr = g.createRadialGradient(w / 2, h * .4, 5, w / 2, h * .4, w * .7); gr.addColorStop(0, '#6d5c48'); gr.addColorStop(1, '#1d1712'); g.fillStyle = gr; g.fillRect(0, 0, w, h); head(g, w / 2, h * .42, 70, '#120d0a'); }),
+    pic((g, w, h) => { g.fillStyle = '#4a4034'; g.fillRect(0, 0, w, h); head(g, w / 2, h * .42, 70, '#2a2018'); g.fillStyle = '#b8a48a'; g.beginPath(); g.ellipse(w / 2, h * .42, 20, 26, 0, 0, 7); g.fill(); scratch(g, w / 2, h * .42, 24); }),
+    pic((g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#1c2430'); gr.addColorStop(1, '#3a3a30'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#d8d0b0'; g.beginPath(); g.arc(w * .75, h * .2, 10, 0, 7); g.fill();
+      g.fillStyle = '#0c0b0a'; g.beginPath(); g.moveTo(0, h * .75); g.quadraticCurveTo(w * .5, h * .5, w, h * .72); g.lineTo(w, h); g.lineTo(0, h); g.fill(); g.fillRect(w * .4, h * .5, 26, 22); g.beginPath(); g.moveTo(w * .4 - 4, h * .5); g.lineTo(w * .4 + 13, h * .42); g.lineTo(w * .4 + 30, h * .5); g.fill(); g.fillStyle = '#c89a40'; g.fillRect(w * .4 + 10, h * .53, 5, 6); }, 160, 120),
+    pic((g, w, h) => { const gr = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w * .7); gr.addColorStop(0, '#5a4c3a'); gr.addColorStop(1, '#1e1812'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      [[.25, 34], [.5, 38], [.75, 25]].forEach(([x, s]) => { const y = h * .36 + (38 - s) * .5; head(g, w * x, y, s, '#1a130e'); const fg = g.createRadialGradient(w * x, y, 1, w * x, y, s * .34); fg.addColorStop(0, '#7a6c56'); fg.addColorStop(1, 'rgba(26,19,14,0)'); g.fillStyle = fg; g.beginPath(); g.ellipse(w * x, y + 1, s * .3, s * .38, 0, 0, 7); g.fill(); });
+      scratch(g, w * .75, h * .38, 13); }, 160, 120),
+    pic((g, w, h) => { g.fillStyle = '#e8e0cc'; g.fillRect(0, 0, w, h); g.lineCap = 'round'; const cr = (c, wd, pts) => { g.strokeStyle = c; g.lineWidth = wd; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x * w, y * h) : g.moveTo(x * w, y * h)); g.stroke(); };
+      cr('#3a6ad0', 3, [[.05, .85], [.95, .85]]); cr('#c03020', 3, [[.12, .6], [.3, .42], [.48, .6], [.12, .6], [.12, .85], [.48, .85], [.48, .6]]); cr('#e0b020', 3, [[.85, .12], [.8, .2]]); g.fillStyle = '#e0b020'; g.beginPath(); g.arc(.85 * w, .12 * h, 9, 0, 7); g.fill();
+      cr('#222', 2.5, [[.6, .55], [.6, .75], [.56, .85]]); cr('#222', 2.5, [[.6, .75], [.64, .85]]); cr('#222', 2.5, [[.53, .62], [.67, .62]]); g.strokeStyle = '#222'; g.beginPath(); g.arc(.6 * w, .5 * h, 6, 0, 7); g.stroke();
+      g.fillStyle = '#0a0a0a'; g.fillRect(.76 * w, .3 * h, 12, 70); g.beginPath(); g.arc(.76 * w + 6, .28 * h, 10, 0, 7); g.fill(); cr('#0a0a0a', 4, [[.78, .4], [.62, .66]]); cr('#0a0a0a', 4, [[.8, .4], [.95, .7]]); g.fillStyle = '#e02010'; g.fillRect(.76 * w + 1, .27 * h, 3, 3); g.fillRect(.76 * w + 7, .27 * h, 3, 3);
+      g.fillStyle = '#c03020'; g.font = 'bold 15px sans-serif'; g.fillText(lang === 'en' ? 'ME AND FATİH' : 'BEN VE FATİH', 8, 22); }, 160, 120),
+    pic((g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#20201e'); gr.addColorStop(.5, '#3a3a36'); gr.addColorStop(1, '#141412'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(220,220,210,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(w * .2, 0); g.lineTo(w * .55, h * .45); g.lineTo(w * .4, h); g.moveTo(w * .55, h * .45); g.lineTo(w, h * .6); g.stroke(); })
+  ];
+  const paper = tex(64, 90, (g, w, h) => { g.fillStyle = '#b8ae98'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(40,30,20,.55)'; for (let y = 10; y < h - 6; y += 6) g.fillRect(6, y, rnd(30, w - 12), 1.5); grime(g, w, h, 6, .3); });
+  const web = tex(128, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = 'rgba(210,210,200,.55)'; g.lineWidth = 1; for (let i = 0; i <= 7; i++) { const a = i / 7 * Math.PI / 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * w * 1.3, Math.sin(a) * h * 1.3); g.stroke(); }
+    for (let r = 14; r < w * 1.2; r += rnd(9, 15)) { g.beginPath(); for (let i = 0; i <= 7; i++) { const a = i / 7 * Math.PI / 2, rr = r * rnd(.9, 1.05); i ? g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : g.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.stroke(); } });
+  const wood = M_({ color: 0x2b1e14, roughness: .7 });
+  return DEC = { pics: T.map(m => M_({ map: m, roughness: .55 })), kidM: M_({ map: T[4], color: 0xb8b0a0, side: THREE.DoubleSide }), frame: wood, paper: M_({ map: paper, color: 0xa09684, side: THREE.DoubleSide }), web: new THREE.MeshBasicMaterial({ map: web, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: .8 }),
+    gPic: new THREE.PlaneGeometry(1, 1), gBox: new THREE.BoxGeometry(1, 1, 1), gPaper: new THREE.PlaneGeometry(.22, .3), gWeb: new THREE.PlaneGeometry(1.1, 1.1) };
+}
+function decorate() { const D = decMats(), BK = new Map(), put = (geo, mat, obj, noCast) => { obj.updateMatrixWorld(true); const k = mat.uuid + geo.uuid; if (!BK.has(k)) BK.set(k, { geo, mat, noCast, m: [] }); BK.get(k).m.push(obj.matrixWorld.clone()); }, zMax = LEVEL.cellarZ || H, kid = LEVEL.final || LEVEL.room, walk = (x, z) => grid[z] && grid[z][x] === '.', wall = (x, z) => !grid[z] || grid[z][x] === '#' || grid[z][x] === undefined;
+  const faces = [], corners = [], floorC = [];
+  for (let z = 1; z < H - 1; z++) for (let x = 1; x < W - 1; x++) { if (!walk(x, z)) continue; const fb = fBox.has(x + ',' + z); floorC.push([x, z]);
+    const nb = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([dx, dz]) => wall(x + dx, z + dz));
+    if (!fb) nb.forEach((w_, k) => { if (w_) faces.push([x, z, k]); });
+    for (let k = 0; k < 4; k++) if (nb[k] && nb[(k + 1) % 4]) corners.push([x, z, k]); }
+  const shuffle = a => a.sort(() => Math.random() - .5), used = new Set(), dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  // tablolar
+  let nPic = 0; const maxPic = Math.min(26, Math.round(faces.length / 6));
+  for (const [x, z, k] of shuffle(faces)) { if (nPic >= maxPic) break; if ([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => used.has((x + a) + ',' + (z + b)))) continue; used.add(x + ',' + z); nPic++;
+    const c = cellC(x, z), [dx, dz] = dirs[k], g = new THREE.Group(), kidPic = kid ? Math.random() < .55 : Math.random() < .06, ti = kidPic ? 4 : [0, 1, 2, 3, 5][(Math.random() * 5) | 0], land = ti === 2 || ti === 3 || ti === 4;
+    const w = kidPic ? .62 : land ? .8 : .58, h = kidPic ? .46 : land ? .6 : .75;
+    let fr = null; if (!kidPic) { fr = new THREE.Object3D(); fr.scale.set(w + .1, h + .1, .04); g.add(fr); }
+    const pm = new THREE.Object3D(), pmat = kidPic ? D.kidM : D.pics[ti]; pm.scale.set(w, h, 1); pm.position.z = kidPic ? .005 : .022; g.add(pm);
+    g.position.set(c.x + dx * (CS / 2 - .03), kidPic ? rnd(1.05, 1.35) : rnd(1.55, 1.8), c.z + dz * (CS / 2 - .03)); g.rotation.y = Math.atan2(-dx, -dz); g.rotation.z = Math.random() < .35 ? rnd(-.14, .14) : rnd(-.02, .02); if (kidPic) g.rotation.z = rnd(-.08, .08);
+    g.position.x += (dz ? rnd(-.6, .6) : 0); g.position.z += (dx ? rnd(-.6, .6) : 0); if (fr) put(D.gBox, D.frame, fr); put(D.gPic, pmat, pm); }
+  // yerde kâğıtlar
+  const np = Math.min(18, Math.round(floorC.length / 14));
+  for (const [x, z] of shuffle(floorC).slice(0, np)) { const c = cellC(x, z), n = 1 + (Math.random() * 3 | 0), bx = c.x + rnd(-1, 1), bz = c.z + rnd(-1, 1);
+    for (let i = 0; i < n; i++) { const m = new THREE.Object3D(); m.rotation.set(-Math.PI / 2, 0, rnd(0, 6.28)); m.position.set(bx + rnd(-.25, .25), .006 + i * .002, bz + rnd(-.25, .25)); put(D.gPaper, D.paper, m, true); } }
+  // örümcek ağları
+  const nw = Math.min(22, Math.round(corners.length * .45));
+  for (const [x, z, k] of shuffle(corners).slice(0, nw)) { const c = cellC(x, z), [ax, az] = dirs[k], [bx, bz] = dirs[(k + 1) % 4], m = new THREE.Object3D();
+    const cx = c.x + (ax + bx) * (CS / 2 - .02), cz = c.z + (az + bz) * (CS / 2 - .02), up = Math.random() < .75;
+    m.position.set(cx - (ax + bx) * .38, up ? WH - .38 : .38, cz - (az + bz) * .38); m.lookAt(c.x, up ? WH - .38 : .38, c.z); m.rotateX(up ? -.6 : .6); m.rotateZ(Math.PI / 4); m.scale.setScalar(rnd(.7, 1.15)); put(D.gWeb, D.web, m, true); }
+  BK.forEach(b => { const im = new THREE.InstancedMesh(b.geo, b.mat, b.m.length); b.m.forEach((mx, i) => im.setMatrixAt(i, mx)); im.userData.noCast = b.noCast; world.add(im); });
 }
 // Ilgın'ın sorusu: sevgilisini aramak (sis bombasıyla çıkış) ya da aramamak (canın yarısı gider)
 let chFn = null;
@@ -1014,7 +1134,7 @@ const M = { mesh: makeMonster(true), active: false, state: 'absent', x: 0, z: 0,
 const shadow = { mesh: makeMonster(false), t: 0, vx: 0 };
 // Döngü korkutması: aynı odaya dördüncü girişte Fatih yüzünün dibinde belirir
 const scare = { mesh: makeMonster(true), t: 0 }; let roomOf = [], roomVisits = {}, lastRegion = -1, scH = 0, scGap = 999, scTick = 50;   // scH: bu evde geçen oyun süresi, scGap: son korkutmadan beri
-function scareNow() { if (G.freeT > 0 || G.calm > 0) return; if (LEVEL.final) calm(20); scGap = 0; const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); let d = 1.15; while (d > .5 && solidAt(P.x + fx * d, P.z + fz * d)) d -= .15;
+function scareNow() { if (G.freeT > 0 || G.calm > 0) return; if (LEVEL.final) calm(20); scGap = 0; PFX.kick(1); const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); let d = 1.15; while (d > .5 && solidAt(P.x + fx * d, P.z + fz * d)) d -= .15;
   const m = scare.mesh, x = P.x + fx * d, z = P.z + fz * d; m.position.set(x, FAT ? -.5 : -.85, z); m.rotation.y = Math.atan2(P.x - x, P.z - z); m.userData.arms.forEach(a => a.rotation.x = -1.3); m.visible = true; scare.t = 1.2; scare.p = [P.x, P.z, fx, fz, d]; P.pitch = 0;
   sfx.sting(); tone({ f: 90, to: 45, dur: 1.1, vol: .3, type: 'sawtooth' }); $('hurt').style.opacity = .7; flick = 2.5; say(t('noEscape'), 4); voice('noEscape', 1, .4, .8); }
 const LOVER = { kind: 'lover', mesh: makeMan(), x: 0, z: 0, on: false };
@@ -1269,7 +1389,7 @@ function bump(x, z, run) { if (bumpT > 0 || P.hidden || modal) return; const [cx
   const g = fGrp.get(cx + ',' + cz); if (g && grid[cz][cx] === 'F' && run) { bumpT = .8; sfx.thud(1); addNoise(16); fWob.push({ g, t: .7, ax: Math.random() < .5 ? 'x' : 'z' }); } }
 function wobTick(dt) { bumpT -= dt; for (const w of fWob) { w.t -= dt; w.g.rotation[w.ax] = w.t > 0 ? Math.sin(w.t * 30) * .07 * w.t : 0; } fWob = fWob.filter(w => w.t > 0); }
 function slam(d) { if (!d.open || d.lock === 'secret') return; const [px, pz] = toCell(P.x, P.z); if (px === d.cx && pz === d.cz) return; d.open = false; d.ang = 0; sfx.slam(); }
-function hurt(n) { P.hp -= n; sfx.hit(); $('hurt').style.opacity = .9; setTimeout(() => $('hurt').style.opacity = P.hp < 35 ? .35 : 0, 350); if (P.hp <= 0) die(); }
+function hurt(n) { P.hp -= n; sfx.hit(); PFX.kick(.7); $('hurt').style.opacity = .9; setTimeout(() => $('hurt').style.opacity = P.hp < 35 ? .35 : 0, 350); if (P.hp <= 0) die(); }
 // Kontrol noktası: her evin başında kampanya durumu saklanır; ölünce ya da menüden o evin başına dönülür.
 let CK = null; const GK = ['ammo', 'hasGun', 'medkits', 'food', 'blown', 'shots', 'seen', 'str', 'bats'];
 function snap() { const g = {}; GK.forEach(k => g[k] = G[k]); CK = { lv: LV, time, g, c: Object.assign({}, C, { rescued: [...C.rescued] }) }; try { localStorage.setItem('lf_save', JSON.stringify(Object.assign({ v: 1 }, CK))); } catch (e) {} }
@@ -1830,9 +1950,9 @@ function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now;
   else if (state === 'gallery') galCam(now, dt);
   winLit.forEach(w => { const v = .55 + .45 * Math.sin(now / 130 + w.ph) * Math.sin(now / 370 + w.ph * 2); w.m.color.setRGB(.85 * v, .64 * v, .25 * v); });
   extF.visible = view === 'ext' && state !== 'gallery' && state !== 'play' && !RM && (now % 17000) > 13800;
-  fatTick(paused ? 0 : dt, now); sprFace(now); renderer.render(scene, camera); requestAnimationFrame(frame); }
+  fatTick(paused ? 0 : dt, now); sprFace(now); if (!paused) { flashSway(dt); DUST.tick(dt, now); } PFX.render(paused ? 0 : dt); requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
-window.__g = { G, P, M, S, C, LEVELS, bfs, toCell, cellC, use, hurt, galStep, galHouse, retry, snap, openMenu, zChoice, styleS, GH, ghostShot, dealScene, sacScene, startFinal, endSeq, cutNext, get CUT() { return CUT; }, get interact() { return interact; }, scare, LOVER, choose, moveAgent, climb, fall, shuffleMap, get holes() { return holes; }, get MAP() { return MAP; }, get grid() { return grid; }, furnish, get time() { return time; }, Z, ghost, stagePass, behindYou, zombieHit, shMesh, get roomOf() { return roomOf; }, get roomVisits() { return roomVisits; }, buildLevel, houseDone, spawnMonster, end, get doors() { return doors; }, get items() { return items; }, get code() { return code; }, get state() { return state; }, get lang() { return lang; }, get lv() { return LV; } };
+window.__g = { get R() { return renderer; }, G, P, M, S, C, LEVELS, bfs, toCell, cellC, use, hurt, galStep, galHouse, retry, snap, openMenu, zChoice, styleS, GH, ghostShot, dealScene, sacScene, startFinal, endSeq, cutNext, get CUT() { return CUT; }, get interact() { return interact; }, scare, LOVER, choose, moveAgent, climb, fall, shuffleMap, get holes() { return holes; }, get MAP() { return MAP; }, get grid() { return grid; }, furnish, get time() { return time; }, Z, ghost, stagePass, behindYou, zombieHit, shMesh, get roomOf() { return roomOf; }, get roomVisits() { return roomVisits; }, buildLevel, houseDone, spawnMonster, end, get doors() { return doors; }, get items() { return items; }, get code() { return code; }, get state() { return state; }, get lang() { return lang; }, get lv() { return LV; } };
 })();
 </script>
 </body>
