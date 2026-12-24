@@ -185,6 +185,7 @@ body.touch #tc{display:block}
 body.touch{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body.touch #inv{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px));right:calc(160px + env(safe-area-inset-right,0px));font-size:11px;line-height:1.5}
 body.touch #vitals{width:120px}
+.modeRows{display:flex;flex-direction:column;align-items:center;gap:6px}.modeRows .lab{margin-top:8px}.modeRows .row{justify-content:center;gap:6px;flex-wrap:wrap}#pause .modeRows p{display:none}#pause .modeRows{gap:4px}#pause .card{max-height:calc(100vh - 24px);overflow-y:auto}#modeScr .card{background:rgba(8,7,9,.94)}.modeRows p{font-size:12px;line-height:1.4;color:var(--dust);margin:2px 0 4px;text-align:center;max-width:380px;min-height:34px}
 .touch #toast{max-width:max(260px,calc(100vw - 440px));font-size:16px}
 body.touch #prompt kbd{display:none}
 body.touch .keys,body.touch .desk{display:none}
@@ -240,7 +241,7 @@ body.touch .keys,body.touch .desk{display:none}
     <canvas id="lfSparks"></canvas></div>
   <div class="lfHero"><div class="lfTitle" role="heading" aria-level="1">Last <em id="lfWord">Fuse</em></div><div class="lfSub" data-t="slogan"></div></div>
   <nav class="lfMenu"><button id="btnCont" data-t="cont" hidden></button><button id="btnStart" data-t="start"></button><button id="btnScn" data-t="scenes"></button><button id="btnGal" data-t="gallery"></button><button id="btnKeys" data-t="controls"></button></nav>
-  <div class="lfLang"><button id="lgTR" lang="tr">TÜRKÇE</button><button id="lgEN" lang="en">ENG</button></div>
+  <div class="lfLang"><button id="lgMode" data-t="mdBtn"></button><button id="lgTR" lang="tr">TÜRKÇE</button><button id="lgEN" lang="en">ENG</button></div>
   <div class="lfWarn" data-t="warn"></div>
   <div class="lfL lfScan"></div><canvas id="lfGrain"></canvas>
 </div>
@@ -256,7 +257,8 @@ body.touch .keys,body.touch .desk{display:none}
 
 <div id="rot" data-t="rotate"></div>
 <div id="intro" class="screen" hidden><div class="iBg" id="iBgA"></div><div class="iBg" id="iBgB"></div><div class="card"><p id="introText"></p><div class="row" style="align-items:center"><button class="ghost" id="introNext" data-t="introNext"></button><button class="ghost" id="introSkip" data-t="skip"></button></div></div></div>
-<div id="pause" class="screen" hidden><div class="card" style="align-items:stretch;min-width:min(340px,86vw)"><h2 data-t="paused" style="text-align:center"></h2><button id="mnPlay" data-t="mnPlay"></button><button class="ghost" id="mnKeys" data-t="controls"></button><button class="ghost" id="mnRestart" data-t="mnRestart"></button><button class="ghost" id="mnHome" data-t="mnHome"></button><div class="lab" data-t="mnSound" style="margin-top:10px;text-align:center"></div><div class="row" style="justify-content:center;align-items:center"><button class="ghost" id="mnVolDn" aria-label="Volume down">&minus;</button><span id="mnVol" style="min-width:64px;text-align:center"></span><button class="ghost" id="mnVolUp" aria-label="Volume up">+</button><button class="ghost" id="mnMute"></button></div></div></div>
+<div id="modeScr" class="screen" hidden><div class="card" style="align-items:stretch;min-width:min(420px,90vw)"><h2 data-t="md" style="text-align:center"></h2><div class="modeRows"></div><button id="modeClose" data-t="close"></button></div></div>
+<div id="pause" class="screen" hidden><div class="card" style="align-items:stretch;min-width:min(340px,86vw)"><h2 data-t="paused" style="text-align:center"></h2><button id="mnPlay" data-t="mnPlay"></button><button class="ghost" id="mnKeys" data-t="controls"></button><button class="ghost" id="mnRestart" data-t="mnRestart"></button><button class="ghost" id="mnHome" data-t="mnHome"></button><div class="modeRows"></div><div class="lab" data-t="mnSound" style="margin-top:10px;text-align:center"></div><div class="row" style="justify-content:center;align-items:center"><button class="ghost" id="mnVolDn" aria-label="Volume down">&minus;</button><span id="mnVol" style="min-width:64px;text-align:center"></span><button class="ghost" id="mnVolUp" aria-label="Volume up">+</button><button class="ghost" id="mnMute"></button></div></div></div>
 
 <div id="gmap" class="screen" hidden>
   <div class="mcard"><div class="lab" id="gmapLab"></div><canvas id="gmapCv" width="646" height="532"></canvas><div class="mleg" data-t="mapLeg"></div><button id="gmapClose" data-t="close"></button></div>
@@ -310,7 +312,7 @@ tr: {
   title: 'Last Fuse', sub: 'Dört ev · Oynanabilir prototip',
   intro: 'Tanımadığın bir evde uyanıyorsun. Kapılar kilitli, lambalar ölü. Duvarların arkasında bir şey seni dinliyor. Çıkışı bul. İçeride yalnız değilsin, ve herkes düşman değil.',
   k_move: 'yürü', k_look: 'bak', k_run: 'koş (ses çıkarır)', k_crouch: 'çömel (sessiz)', k_use: 'etkileşim / saklan', k_light: 'fener',
-  k_fire: 'ateş et', k_heal: 'ilk yardım', k_distract: 'dikkat dağıt', k_journal: 'günlük', k_map: 'harita (ev başına 3 kez)', tb_map: 'Har', mapWarn: 'Bu evde haritayı sadece 3 kez açabilirsin.', mapNone: 'Harita hakkın kalmadı.', mapLeft: n => 'Harita · kalan hak: ' + n, mapLeg: 'Beyaz nokta sensin. E kurtarılacak kişi · K anahtar · F sigorta · B sigorta kutusu · G tabanca · + sargı · P pil · ↑↓ merdiven · × çürük zemin · ? rakamlı eşya · Z panzehir · yeşil kapı çıkış',
+  k_fire: 'ateş et', k_heal: 'ilk yardım', k_distract: 'dikkat dağıt', k_journal: 'günlük', k_map: 'harita (ev başına sınırlı)', tb_map: 'Har', mapWarn: n => n === 1 ? 'Bu evde haritayı yalnızca 1 kez açabilirsin.' : `Bu evde haritayı sadece ${n} kez açabilirsin.`, mapNone: 'Harita hakkın kalmadı.', mapLeft: n => 'Harita · kalan hak: ' + n, mapLeg: 'Beyaz nokta sensin. E kurtarılacak kişi · K anahtar · F sigorta · B sigorta kutusu · G tabanca · + sargı · P pil · ↑↓ merdiven · × çürük zemin · ? rakamlı eşya · Z panzehir · yeşil kapı çıkış',
   tb_use: 'Kullan', tb_fire: 'Ateş', tb_crouch: 'Çömel', tb_light: 'Fener', tb_heal: 'Sargı', tb_decoy: 'Oyala', tb_journal: 'Not', rotate: 'Telefonu yan çevir',
   touchtip: 'Kulaklık önerilir. Telefonu yan tut. Ekranın sol yarısına dokunup sürükleyerek yürü; halkanın dışına itersen koşarsın (gürültü yapar). Sağ yarıda sürükleyerek etrafa bak. Düğmeler sağ altta.',
   tip: 'Kulaklık önerilir. Fare kilitlenmezse basılı tutup sürükleyerek ya da ok tuşlarıyla bakabilirsin. Esc duraklatır.',
@@ -348,6 +350,7 @@ tr: {
   ghAppear: 'Masanın önünde bir kız duruyor. Soluk, yarı saydam. İrem Eda: "Abla?"', ghCold: 'Soğuk bir el seni geri itti.', ghHit: n => `Hayalet dağılıp başka yerde toplandı. ${n} isabet daha.`, ghAmmo: 'Masanın altında iki mermi daha buldun.', ghGone: 'Hayalet ışığa karışıp kayboldu.', iremNo: 'Hayır! Vurma! O benim ablam!', iremBlock: 'Vurma dedim! Önüne geçerim!', iremAbla: 'Abla... Gitti. Yine gitti.',
   en_irem3: 'İrem Eda seninle çıktı ama seninle konuşmuyor. Ablasını ikinci kez, bu sefer senin elinden kaybetti.',
   chHeal: '2 · İyileştir', noAnt: 'Panzehirin yok! Enes, Ilgın\'a döndü.', zTurned: 'Enes, Ilgın\'ı ısırdı. Ilgın da zombi! İkisinden de KAÇ!', gotAnt: 'Küçük bir şişe: panzehir. Dönmüş birini geri getirebilir.', a_antidote: 'Panzehiri al', antHint: '(Bodrumda bir panzehir sakladığını fısıldıyor.)', zCured: 'Panzehiri verdin. Enes\'in gözleri açıldı: "Ilgın\'ı çıkar. Onu ben oyalarım." Fatih\'in üstüne koştu.', free60: 'Canavar köşeye çekildi. 1 dakika serbestsin.', freeEnd: 'Süre doldu. Geri geliyor.', o_free: n => `Serbestsin: ${n} sn`, o_floor: (a, b) => `Kat ${a} / ${b}`,
+  md: 'Zorluk ve korku', mdBtn: 'MOD', md_d: 'Zorluk', md_f: 'Korku', md_d0: 'Kolay', md_d1: 'Normal', md_d2: 'Zor', md_f0: 'Hafif', md_f1: 'Normal', md_f2: 'Çok korkunç', md_d0x: 'Fatih daha yavaş ve daha az acıtıyor. Fener pili uzun gidiyor, haritayı 5 kez açabiliyorsun.', md_d1x: 'Oyunun asıl dengesi.', md_d2x: 'Fatih daha hızlı ve daha sert. Pil çabuk bitiyor, haritayı yalnızca 1 kez açabiliyorsun, en çok 3 kez saklanabiliyorsun.', md_f0x: 'Ani korkutma yok. Ekran efektleri hafif, ürkütücü olaylar seyrek.', md_f1x: 'Arada bir ani korkutma ve ürkütücü olaylar.', md_f2x: 'Ani korkutmalar ve ürkütücü olaylar çok daha sık, ekran daha sert bozuluyor.', mdNote: 'Harita ve dolap hakları bir sonraki evde değişir.',
   mnPlay: 'Devam et', mnRestart: 'Bölümü baştan başlat', mnHome: 'Ana sayfa', mnSound: 'Ses', mnMute: 'Sessiz', mnUnmute: 'Sesi aç', mnBtn: 'Menü', againCh: 'Bu bölümü yeniden dene', retried: n => `${HN[n - 1] ? HN[n - 1] + ' evinin' : 'Bu evin'} başındasın.`,
   en_ilgin5: 'Ilgın\'ı kurtaramadın. Panzehir yoktu; Enes onu da kendine benzetti.', en_ilgin6: 'Ilgın ve Enes sokakta, el ele.', visIl1c: 'Claude evi. Enes ve Ilgın koridorda yan yana yatıyor.',
   chKill: '1 · Enes\'i vur', chSpare: '2 · Vurma', zKill: 'Nişan al. İki isabet yeter.', zAttack: 'Enes üstüne atıldı! Kendini savun.', zTake: 'Enes sana bakmadı bile. Ilgın\'a yürüyor!', zGrab: 'Enes, Ilgın\'ı bileğinden yakaladı. Vurmazsan götürecek!', zGone: 'Enes, Ilgın\'ı karanlığa sürükledi. Çığlığı kesildi.', o_zChoice: 'Karar ver: Enes\'i vuracak mısın?', o_zTake: 'Ilgın\'ı kurtar: Enes\'i vur.',
@@ -413,7 +416,7 @@ en: {
   title: 'Last Fuse', sub: 'Four houses · Playable prototype',
   intro: 'You wake in a house you do not know. The doors are locked, the lamps are dead. Something behind the walls is listening to you. Find the way out. You are not alone in here, and not everyone is an enemy.',
   k_move: 'move', k_look: 'look', k_run: 'sprint (loud)', k_crouch: 'crouch (silent)', k_use: 'interact / hide', k_light: 'flashlight',
-  k_fire: 'fire', k_heal: 'first aid', k_distract: 'distract', k_journal: 'journal', k_map: 'map (3 times per house)', tb_map: 'Map', mapWarn: 'You can open the map only 3 times in this house.', mapNone: 'You have no map uses left.', mapLeft: n => 'Map · uses left: ' + n, mapLeg: 'The white dot is you. E survivor · K key · F fuse · B fuse box · G pistol · + dressing · P battery · ↑↓ stairs · × rotten floor · ? object with a digit · Z antidote · green door is the exit',
+  k_fire: 'fire', k_heal: 'first aid', k_distract: 'distract', k_journal: 'journal', k_map: 'map (limited per house)', tb_map: 'Map', mapWarn: n => n === 1 ? 'You can open the map only once in this house.' : `You can open the map only ${n} times in this house.`, mapNone: 'You have no map uses left.', mapLeft: n => 'Map · uses left: ' + n, mapLeg: 'The white dot is you. E survivor · K key · F fuse · B fuse box · G pistol · + dressing · P battery · ↑↓ stairs · × rotten floor · ? object with a digit · Z antidote · green door is the exit',
   tb_use: 'Use', tb_fire: 'Fire', tb_crouch: 'Crouch', tb_light: 'Light', tb_heal: 'Heal', tb_decoy: 'Decoy', tb_journal: 'Notes', rotate: 'Turn your phone sideways',
   touchtip: 'Headphones recommended. Hold the phone sideways. Touch and drag on the left half to walk; push past the ring to sprint (it is noisy). Drag on the right half to look around. Buttons are at the bottom right.',
   tip: 'Headphones recommended. If the mouse does not lock, hold and drag or use the arrow keys to look. Esc pauses.',
@@ -451,6 +454,7 @@ en: {
   ghAppear: 'A girl stands in front of the table. Pale, half transparent. İrem Eda: "Sister?"', ghCold: 'A cold hand pushes you back.', ghHit: n => `The ghost scatters and gathers somewhere else. ${n} more hits.`, ghAmmo: 'You find two more rounds under the table.', ghGone: 'The ghost dissolves into the light.', iremNo: 'No! Do not shoot! That is my sister!', iremBlock: 'I said do not shoot! I will stand in the way!', iremAbla: 'Sister... She is gone. Gone again.',
   en_irem3: 'İrem Eda came out with you, but she will not speak to you. She lost her sister a second time, and this time by your hand.',
   chHeal: '2 · Heal him', noAnt: 'You do not have the antidote! Enes turns on Ilgın.', zTurned: 'Enes bit Ilgın. Ilgın is a zombie too! RUN from both of them!', gotAnt: 'A small vial: the antidote. It can bring back someone who has turned.', a_antidote: 'Take the antidote', antHint: '(She whispers that she hid an antidote in the cellar.)', zCured: 'You give him the antidote. Enes\'s eyes clear: "Get Ilgın out. I will hold him off." He runs at Fatih.', free60: 'The monster has backed into a corner. You are free for 1 minute.', freeEnd: 'Time is up. He is coming back.', o_free: n => `Free: ${n} s`, o_floor: (a, b) => `Floor ${a} / ${b}`,
+  md: 'Difficulty and fear', mdBtn: 'MODE', md_d: 'Difficulty', md_f: 'Fear', md_d0: 'Easy', md_d1: 'Normal', md_d2: 'Hard', md_f0: 'Mild', md_f1: 'Normal', md_f2: 'Terrifying', md_d0x: 'Fatih is slower and hurts less. The battery lasts longer, and you can open the map 5 times.', md_d1x: 'The game as it was balanced.', md_d2x: 'Fatih is faster and hits harder. The battery drains quickly, the map opens only once, and you can hide at most 3 times.', md_f0x: 'No jump scares. Screen effects are gentle and eerie events are rare.', md_f1x: 'An occasional jump scare and eerie events.', md_f2x: 'Jump scares and eerie events come much more often, and the screen distorts harder.', mdNote: 'Map and wardrobe limits change from the next house.',
   mnPlay: 'Resume', mnRestart: 'Restart chapter', mnHome: 'Main page', mnSound: 'Sound', mnMute: 'Mute', mnUnmute: 'Unmute', mnBtn: 'Menu', againCh: 'Retry this chapter', retried: n => `Back at the start of ${HN[n - 1] ? 'the ' + HN[n - 1] + ' house' : 'this house'}.`,
   en_ilgin5: 'You could not save Ilgın. There was no antidote; Enes made her like himself.', en_ilgin6: 'Ilgın and Enes are in the street, hand in hand.', visIl1c: 'The Claude house. Enes and Ilgın lie side by side in the corridor.',
   chKill: '1 · Shoot Enes', chSpare: '2 · Do not shoot', zKill: 'Take aim. Two hits will do.', zAttack: 'Enes lunges at you! Defend yourself.', zTake: 'Enes does not even look at you. He is walking toward Ilgın!', zGrab: 'Enes has Ilgın by the wrist. Shoot or he takes her!', zGone: 'Enes drags Ilgın into the dark. Her scream cuts off.', o_zChoice: 'Decide: will you shoot Enes?', o_zTake: 'Save Ilgın: shoot Enes.',
@@ -573,7 +577,7 @@ const P = { x: 0, z: 0, yaw: Math.PI, pitch: 0, hp: 100, st: 100, bat: 100, crou
 let noise = 0, lastNoise = { x: 0, z: 0 };
 const C = { rescued: new Set(), decoys: 0, notes: 0, cleared: 0 };   // evler arası taşınan kampanya durumu
 const COOL = [40, 32, 24, 16];           // GDD 5.6: 75/60/45/30 s; kısa prototip için ölçeklendi (varsayım)
-const cool = () => COOL[G.str];
+const cool = () => COOL[G.str] * DIFF.cd;
 
 /* ---------- Sahne / Scene ---------- */
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -678,6 +682,17 @@ const flashT = new THREE.Object3D(); flashT.position.set(0, 0, -1); camera.add(f
 /* ---------- Görüntü: ekran efektleri, fener gölgesi ve sallantısı, toz ---------- */
 // Tek bir son işlem geçişi: film greni, hafif renk kayması, korkuda titreme, düşük canda soluklaşma.
 // Yavaş cihazda kendiliğinden kapanır (önce gölge, sonra efektler). ?hq ile kapanmaz, ?lq ile baştan kapalı.
+// Modlar: zorluk (0 kolay, 1 normal, 2 zor) ve korku (0 hafif, 1 normal, 2 çok korkunç). Tarayıcıda saklanır, oyun içinden de değişir.
+const MODE = { d: 1, f: 1 }; try { const v = JSON.parse(localStorage.getItem('lf_mode') || 'null'); if (v) { MODE.d = clamp(v.d | 0, 0, 2); MODE.f = clamp(v.f | 0, 0, 2); } } catch (e) {}
+const DIFFS = [{ spd: .85, dmg: .6, cd: 1.5, bat: .6, maps: 5, hides: 7 }, { spd: 1, dmg: 1, cd: 1, bat: 1, maps: 3, hides: 5 }, { spd: 1.1, dmg: 1.3, cd: .7, bat: 1.4, maps: 1, hides: 3 }];
+const FEARS = [{ fx: .45, scare: 0, at: 1e9, ev: [110, 170], stage: 2, haunt: 1 }, { fx: 1, scare: .3, at: 300, ev: [50, 85], stage: 1, haunt: 2 }, { fx: 1.4, scare: .6, at: 120, ev: [22, 40], stage: .6, haunt: 3 }];
+let DIFF = DIFFS[MODE.d], FEAR = FEARS[MODE.f];
+function setMode(k, v) { MODE[k] = v; DIFF = DIFFS[MODE.d]; FEAR = FEARS[MODE.f]; try { localStorage.setItem('lf_mode', JSON.stringify(MODE)); } catch (e) {} modeUI(); }
+function modeUI() { document.querySelectorAll('.modeRows').forEach(el => { el.innerHTML = '';
+  [['d', 'md_d', ['md_d0', 'md_d1', 'md_d2']], ['f', 'md_f', ['md_f0', 'md_f1', 'md_f2']]].forEach(([k, lab, opts]) => {
+    const l = document.createElement('div'); l.className = 'lab'; l.textContent = t(lab); el.appendChild(l);
+    const r = document.createElement('div'); r.className = 'row'; opts.forEach((o, i) => { const b = document.createElement('button'); b.className = 'ghost sm'; b.textContent = t(o); b.setAttribute('aria-pressed', MODE[k] === i ? 'true' : 'false'); b.onclick = () => setMode(k, i); r.appendChild(b); }); el.appendChild(r);
+    const d = document.createElement('p'); d.textContent = t(opts[MODE[k]] + 'x'); el.appendChild(d); }); }); }
 const QS = location.search, HQ = /[?&]hq/.test(QS), LQ = /[?&]lq/.test(QS), COARSE = matchMedia('(pointer:coarse)').matches;
 const PFX = (() => {
   const gl2 = renderer.capabilities.isWebGL2, RT = gl2 && THREE.WebGLMultisampleRenderTarget ? THREE.WebGLMultisampleRenderTarget : THREE.WebGLRenderTarget;
@@ -711,7 +726,7 @@ const PFX = (() => {
       let tf = 0; if (state === 'play' && M.active && M.mesh.visible) { const d = Math.hypot(M.x - P.x, M.z - P.z); tf = clamp(1 - d / 12, 0, 1) * (M.state === 'chase' ? 1 : .45); }
       if (scare.t > 0) tf = 1; fear += (tf - fear) * Math.min(1, dt * 3);
       if (!on) { renderer.render(scene, camera); return; }
-      U.uT.value = (U.uT.value + dt) % 1000; U.uFear.value = fear; U.uKick.value = Math.min(1, kick); U.uHp.value = state === 'play' ? clamp(P.hp / 100, 0, 1) : 1;
+      U.uT.value = (U.uT.value + dt) % 1000; U.uFear.value = fear * FEAR.fx; U.uKick.value = Math.min(1, kick * FEAR.fx); U.uHp.value = state === 'play' ? clamp(P.hp / 100, 0, 1) : 1;
       renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(sc, cam); } };
 })();
 // Fener gölgesi: yalnızca dokunmatik olmayan cihazlarda (telefonda pahalı)
@@ -1029,7 +1044,7 @@ function buildLevel(n, shuf) {
   Object.assign(M, { active: false, state: 'absent', cooldown: 14, aggro: 0 }); M.mesh.visible = false; M.mesh.scale.setScalar(1); noise = 0;
   if (S.bear) { S.mesh.remove(S.bear); S.bear = null; }
   LOVER.on = false; LOVER.mesh.visible = false; Z.on = Z.dead = false; S.left = S.taken = S.zomb = false; S.mesh.rotation.z = 0; Z.cured = false; Z.run = 0; Z.withU = false; S.face = undefined; S.mesh.visible = true; ghostOff(); $('smoke').style.opacity = 0;
-  Object.assign(G, { ghMiss: 0, ghDrop: false, fuseFree: false, medLate: false, hides: 5, calm: 0, stairs: 6, mem: 0, memIdx: 0, lit: 0, litR: [], fin: 0, sang: false, whT: 8, enesT: 0, seqT: 0, seqN: 0, fuseOpen: false, ghSay: 0, antidote: false, freeT: 0, zMode: null, goT: 0, iremT: 0, painT: 0, lookT: 0, fallT: 0, fallS: 0, warpT: 0, bearGiven: false, red: 0, redT: rnd(40, 75), huntT: rnd(45, 70) - 6 * n, zT: 0, zAskT: 0, iremN: 0, passSaid: false, passT: rnd(20, 32), behindT: rnd(50, 75), maps: 3, seekRing: false, hasRing: false, rage: false, rageUsed: false, rageT: 0, seekLover: false, smoke: false, hasBear: false, askedBear: false, notes: new Set(), hasKey: false, hasFuse: false, fuseIn: false, power: false, timer: 0, codeOk: false, knowsExit: false, knowsSurv: false, scares: 0, caught: 0, deaths: 0, blownH: 0 });
+  Object.assign(G, { ghMiss: 0, ghDrop: false, fuseFree: false, medLate: false, hides: DIFF.hides, calm: 0, stairs: 6, mem: 0, memIdx: 0, lit: 0, litR: [], fin: 0, sang: false, whT: 8, enesT: 0, seqT: 0, seqN: 0, fuseOpen: false, ghSay: 0, antidote: false, freeT: 0, zMode: null, goT: 0, iremT: 0, painT: 0, lookT: 0, fallT: 0, fallS: 0, warpT: 0, bearGiven: false, red: 0, redT: rnd(40, 75), huntT: rnd(45, 70) - 6 * n, zT: 0, zAskT: 0, iremN: 0, passSaid: false, passT: rnd(20, 32), behindT: rnd(50, 75), maps: DIFF.maps, seekRing: false, hasRing: false, rage: false, rageUsed: false, rageT: 0, seekLover: false, smoke: false, hasBear: false, askedBear: false, notes: new Set(), hasKey: false, hasFuse: false, fuseIn: false, power: false, timer: 0, codeOk: false, knowsExit: false, knowsSurv: false, scares: 0, caught: 0, deaths: 0, blownH: 0 });
   if (n > 0) { P.bat = 100; P.light = true; }
   hud.o = hud.p = hud.i = null;
   // odalar: kapılarla ayrılan zemin bölgeleri; ana koridora açık olan bölge oda sayılmaz
@@ -1037,7 +1052,7 @@ function buildLevel(n, shuf) {
   for (let z = 0; z < zMax; z++) for (let x = 0; x < W; x++) if (grid[z][x] === '.' && roomOf[z * W + x] < 0) { const q = [[x, z]]; roomOf[z * W + x] = rid;
     while (q.length) { const [a, b] = q.pop(); for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = a + dx, nz = b + dz; if (nz < zMax && grid[nz] && grid[nz][nx] === '.' && roomOf[nz * W + nx] < 0) { roomOf[nz * W + nx] = rid; q.push([nx, nz]); } } } rid++; }
   const hall = roomOf[LEVEL.corr[0] * W + LEVEL.corr[1]]; for (let i = 0; i < roomOf.length; i++) if (roomOf[i] === hall) roomOf[i] = -2;
-  if (shuf) furnish(); if (LEVEL.final) placeMem(); decorate(); shadowsOn();
+  if (shuf) furnish(); if (LEVEL.final) placeMem(); decorate(); shadowsOn(); fevT = rnd(FEAR.ev[0], FEAR.ev[1]) * .5; AMB.start(n);
   lastRegion = roomOf[startCell[1] * W + startCell[0]];
 }
 // Süsleme: duvarlara tablolar ve çocuk resimleri, yere kâğıtlar, tavan köşelerine örümcek ağı. Çarpışması yok, yalnızca görüntü.
@@ -1061,14 +1076,16 @@ function decMats() { if (DEC) return DEC;
       g.fillStyle = '#c03020'; g.font = 'bold 15px sans-serif'; g.fillText(lang === 'en' ? 'ME AND FATİH' : 'BEN VE FATİH', 8, 22); }, 160, 120),
     pic((g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#20201e'); gr.addColorStop(.5, '#3a3a36'); gr.addColorStop(1, '#141412'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(220,220,210,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(w * .2, 0); g.lineTo(w * .55, h * .45); g.lineTo(w * .4, h); g.moveTo(w * .55, h * .45); g.lineTo(w, h * .6); g.stroke(); })
   ];
+  const eyes = pic((g, w, h) => { g.fillStyle = '#3a3128'; g.fillRect(0, 0, w, h); const gr = g.createRadialGradient(w / 2, h * .4, 5, w / 2, h * .4, w * .7); gr.addColorStop(0, '#6d5c48'); gr.addColorStop(1, '#1d1712'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.save(); g.translate(w / 2, h * .42); g.rotate(-.18); head(g, 0, 0, 70, '#120d0a'); for (const ex of [-9, 9]) { const eg = g.createRadialGradient(ex, -4, 0, ex, -4, 6); eg.addColorStop(0, '#fff2d8'); eg.addColorStop(.5, '#e0b080'); eg.addColorStop(1, 'rgba(120,20,10,0)'); g.fillStyle = eg; g.beginPath(); g.arc(ex, -4, 6, 0, 7); g.fill(); g.fillStyle = '#100'; g.beginPath(); g.arc(ex, -4, 1.6, 0, 7); g.fill(); } g.restore(); });
   const paper = tex(64, 90, (g, w, h) => { g.fillStyle = '#b8ae98'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(40,30,20,.55)'; for (let y = 10; y < h - 6; y += 6) g.fillRect(6, y, rnd(30, w - 12), 1.5); grime(g, w, h, 6, .3); });
   const web = tex(128, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = 'rgba(210,210,200,.55)'; g.lineWidth = 1; for (let i = 0; i <= 7; i++) { const a = i / 7 * Math.PI / 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * w * 1.3, Math.sin(a) * h * 1.3); g.stroke(); }
     for (let r = 14; r < w * 1.2; r += rnd(9, 15)) { g.beginPath(); for (let i = 0; i <= 7; i++) { const a = i / 7 * Math.PI / 2, rr = r * rnd(.9, 1.05); i ? g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : g.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.stroke(); } });
   const wood = M_({ color: 0x2b1e14, roughness: .7 });
-  return DEC = { pics: T.map(m => M_({ map: m, roughness: .55 })), kidM: M_({ map: T[4], color: 0xb8b0a0, side: THREE.DoubleSide }), frame: wood, paper: M_({ map: paper, color: 0xa09684, side: THREE.DoubleSide }), web: new THREE.MeshBasicMaterial({ map: web, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: .8 }),
+  return DEC = { eyes, pics: T.map(m => M_({ map: m, roughness: .55 })), kidM: M_({ map: T[4], color: 0xb8b0a0, side: THREE.DoubleSide }), frame: wood, paper: M_({ map: paper, color: 0xa09684, side: THREE.DoubleSide }), web: new THREE.MeshBasicMaterial({ map: web, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: .8 }),
     gPic: new THREE.PlaneGeometry(1, 1), gBox: new THREE.BoxGeometry(1, 1, 1), gPaper: new THREE.PlaneGeometry(.22, .3), gWeb: new THREE.PlaneGeometry(1.1, 1.1) };
 }
-function decorate() { const D = decMats(), BK = new Map(), put = (geo, mat, obj, noCast) => { obj.updateMatrixWorld(true); const k = mat.uuid + geo.uuid; if (!BK.has(k)) BK.set(k, { geo, mat, noCast, m: [] }); BK.get(k).m.push(obj.matrixWorld.clone()); }, zMax = LEVEL.cellarZ || H, kid = LEVEL.final || LEVEL.room, walk = (x, z) => grid[z] && grid[z][x] === '.', wall = (x, z) => !grid[z] || grid[z][x] === '#' || grid[z][x] === undefined;
+function decorate() { HAUNT = []; let nH = FEAR.haunt; const D = decMats(), BK = new Map(), put = (geo, mat, obj, noCast) => { obj.updateMatrixWorld(true); const k = mat.uuid + geo.uuid; if (!BK.has(k)) BK.set(k, { geo, mat, noCast, m: [] }); BK.get(k).m.push(obj.matrixWorld.clone()); }, zMax = LEVEL.cellarZ || H, kid = LEVEL.final || LEVEL.room, walk = (x, z) => grid[z] && grid[z][x] === '.', wall = (x, z) => !grid[z] || grid[z][x] === '#' || grid[z][x] === undefined;
   const faces = [], corners = [], floorC = [];
   for (let z = 1; z < H - 1; z++) for (let x = 1; x < W - 1; x++) { if (!walk(x, z)) continue; const fb = fBox.has(x + ',' + z); floorC.push([x, z]);
     const nb = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([dx, dz]) => wall(x + dx, z + dz));
@@ -1078,12 +1095,13 @@ function decorate() { const D = decMats(), BK = new Map(), put = (geo, mat, obj,
   // tablolar
   let nPic = 0; const maxPic = Math.min(26, Math.round(faces.length / 6));
   for (const [x, z, k] of shuffle(faces)) { if (nPic >= maxPic) break; if ([[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => used.has((x + a) + ',' + (z + b)))) continue; used.add(x + ',' + z); nPic++;
-    const c = cellC(x, z), [dx, dz] = dirs[k], g = new THREE.Group(), kidPic = kid ? Math.random() < .55 : Math.random() < .06, ti = kidPic ? 4 : [0, 1, 2, 3, 5][(Math.random() * 5) | 0], land = ti === 2 || ti === 3 || ti === 4;
+    const c = cellC(x, z), [dx, dz] = dirs[k], g = new THREE.Group(), kidPic = kid ? Math.random() < .55 : Math.random() < .06, ti = kidPic ? 4 : nH > 0 && Math.random() < .5 ? 0 : [0, 1, 2, 3, 5][(Math.random() * 5) | 0], land = ti === 2 || ti === 3 || ti === 4;
     const w = kidPic ? .62 : land ? .8 : .58, h = kidPic ? .46 : land ? .6 : .75;
     let fr = null; if (!kidPic) { fr = new THREE.Object3D(); fr.scale.set(w + .1, h + .1, .04); g.add(fr); }
     const pm = new THREE.Object3D(), pmat = kidPic ? D.kidM : D.pics[ti]; pm.scale.set(w, h, 1); pm.position.z = kidPic ? .005 : .022; g.add(pm);
     g.position.set(c.x + dx * (CS / 2 - .03), kidPic ? rnd(1.05, 1.35) : rnd(1.55, 1.8), c.z + dz * (CS / 2 - .03)); g.rotation.y = Math.atan2(-dx, -dz); g.rotation.z = Math.random() < .35 ? rnd(-.14, .14) : rnd(-.02, .02); if (kidPic) g.rotation.z = rnd(-.08, .08);
-    g.position.x += (dz ? rnd(-.6, .6) : 0); g.position.z += (dx ? rnd(-.6, .6) : 0); if (fr) put(D.gBox, D.frame, fr); put(D.gPic, pmat, pm); }
+    g.position.x += (dz ? rnd(-.6, .6) : 0); g.position.z += (dx ? rnd(-.6, .6) : 0); if (fr) put(D.gBox, D.frame, fr);
+    if (ti === 0 && nH > 0 && !kidPic) { nH--; g.updateMatrixWorld(true); const hm = new THREE.Mesh(D.gPic, D.pics[0].clone()); hm.matrixAutoUpdate = false; hm.matrix.copy(pm.matrixWorld); world.add(hm); HAUNT.push({ mesh: hm, x: g.position.x, z: g.position.z, nx: -dx, nz: -dz, seen: false, away: 0, done: false }); } else put(D.gPic, pmat, pm); }
   // yerde kâğıtlar
   const np = Math.min(18, Math.round(floorC.length / 14));
   for (const [x, z] of shuffle(floorC).slice(0, np)) { const c = cellC(x, z), n = 1 + (Math.random() * 3 | 0), bx = c.x + rnd(-1, 1), bz = c.z + rnd(-1, 1);
@@ -1128,7 +1146,7 @@ function houseDone(saved, how) { if (state !== 'play') return; C.notes += G.note
   $('endKind').textContent = t('interK', LV + 1); $('endTitle').textContent = t(saved ? 'interSaved' : 'interLeft', S.name); $('endBody').classList.add('all'); $('endBody').onclick = null; $('endBody').textContent = (how === 'smoke' ? t('interSmoke') : '') + t('interNext', LV + 2, SURV[LEVELS[LV + 1].surv].name); $('endStats').textContent = '';
   $('btnAgain').hidden = true; $('btnNext').hidden = false;
   setTimeout(() => { $('hud').hidden = true; $('pause').hidden = true; setView('ext'); $('end').hidden = false; }, 600); }
-$('btnNext').onclick = () => { $('end').hidden = true; $('btnNext').hidden = true; $('btnAgain').hidden = false; buildLevel(LV + 1, true); snap(); setView('play'); $('hud').hidden = false; paused = false; state = 'play'; cv.focus(); tryLock(); say(t('enter', LV + 1) + ' ' + t('mapWarn'), 7); };
+$('btnNext').onclick = () => { $('end').hidden = true; $('btnNext').hidden = true; $('btnAgain').hidden = false; buildLevel(LV + 1, true); snap(); setView('play'); $('hud').hidden = false; paused = false; state = 'play'; cv.focus(); tryLock(); say(t('enter', LV + 1) + ' ' + t('mapWarn', DIFF.maps), 7); };
 
 const M = { mesh: makeMonster(true), active: false, state: 'absent', x: 0, z: 0, path: null, repath: 0, target: null, lastKnown: null, sinceSeen: 99, atkCd: 0, stun: 0, searchT: 0, cooldown: 14, aggro: 0, hits: 0, blind: 0 };
 const shadow = { mesh: makeMonster(false), t: 0, vx: 0 };
@@ -1218,7 +1236,7 @@ function updateExtras(dt) {
   if (M.active || Z.on || G.zT > 0 || inCellar() || P.hidden || modal) return;
   G.huntT -= dt; if (G.huntT <= 0 && M.cooldown <= 0) { G.huntT = LEVEL.final ? rnd(25, 40) : rnd(45, 70) - 6 * LV; spawnMonster({ x: P.x, z: P.z }); return; }   // sessiz olsan da ara ara seni aramaya çıkar
   G.passT -= dt; G.behindT -= dt;
-  if (G.passT <= 0) G.passT = stagePass() ? rnd(40, 65) : 5; else if (G.behindT <= 0) G.behindT = behindYou() ? rnd(70, 110) : 7; }
+  if (G.passT <= 0) G.passT = stagePass() ? rnd(40, 65) * FEAR.stage : 5; else if (G.behindT <= 0) G.behindT = behindYou() ? rnd(70, 110) * FEAR.stage : 7; }
 // İrem Eda'nın ablasının hayaleti: bodrumdaki masayı korur. Üç isabetle dağılır; İrem Eda namlunun önüne geçmeye çalışır.
 const GH = { mesh: makeElif(), on: false, dead: false, hp: 0, x: 0, z: 0, atk: 0 }; { const gm = new THREE.MeshBasicMaterial({ color: 0xbcd6ea, transparent: true, opacity: .62, depthWrite: false }); GH.mesh.traverse(o => { if (o.material) o.material = gm; }); GH.mesh.scale.setScalar(.86);
   GH.mesh.userData.spr.material = new THREE.MeshBasicMaterial({ transparent: true, opacity: .85, color: 0xd6e6f4, alphaTest: .25, side: THREE.DoubleSide, depthWrite: false }); setSpr(GH.mesh, 'sister'); }
@@ -1389,7 +1407,7 @@ function bump(x, z, run) { if (bumpT > 0 || P.hidden || modal) return; const [cx
   const g = fGrp.get(cx + ',' + cz); if (g && grid[cz][cx] === 'F' && run) { bumpT = .8; sfx.thud(1); addNoise(16); fWob.push({ g, t: .7, ax: Math.random() < .5 ? 'x' : 'z' }); } }
 function wobTick(dt) { bumpT -= dt; for (const w of fWob) { w.t -= dt; w.g.rotation[w.ax] = w.t > 0 ? Math.sin(w.t * 30) * .07 * w.t : 0; } fWob = fWob.filter(w => w.t > 0); }
 function slam(d) { if (!d.open || d.lock === 'secret') return; const [px, pz] = toCell(P.x, P.z); if (px === d.cx && pz === d.cz) return; d.open = false; d.ang = 0; sfx.slam(); }
-function hurt(n) { P.hp -= n; sfx.hit(); PFX.kick(.7); $('hurt').style.opacity = .9; setTimeout(() => $('hurt').style.opacity = P.hp < 35 ? .35 : 0, 350); if (P.hp <= 0) die(); }
+function hurt(n) { n = Math.round(n * DIFF.dmg); P.hp -= n; sfx.hit(); PFX.kick(.7); $('hurt').style.opacity = .9; setTimeout(() => $('hurt').style.opacity = P.hp < 35 ? .35 : 0, 350); if (P.hp <= 0) die(); }
 // Kontrol noktası: her evin başında kampanya durumu saklanır; ölünce ya da menüden o evin başına dönülür.
 let CK = null; const GK = ['ammo', 'hasGun', 'medkits', 'food', 'blown', 'shots', 'seen', 'str', 'bats'];
 function snap() { const g = {}; GK.forEach(k => g[k] = G[k]); CK = { lv: LV, time, g, c: Object.assign({}, C, { rescued: [...C.rescued] }) }; try { localStorage.setItem('lf_save', JSON.stringify(Object.assign({ v: 1 }, CK))); } catch (e) {} }
@@ -1398,7 +1416,7 @@ function loadSave() { try { const o = JSON.parse(localStorage.getItem('lf_save')
 function finalTune() { S.left = true; S.mesh.visible = false; G.str = 3; G.huntT = 14; G.redT = 12; M.cooldown = 6; }
 function retry() { if (!CK) return location.reload(); Object.keys(C).forEach(k => delete C[k]); Object.assign(C, CK.c, { rescued: new Set(CK.c.rescued) }); Object.assign(G, CK.g); time = CK.time; CUT = null; if (modal) closeModal();
   ['end', 'pause', 'cut', 'theEnd', 'slats'].forEach(id => $(id).hidden = true); $('btnNext').hidden = true; $('hurt').style.opacity = 0; if (cutL) cutL.intensity = 0; P.hp = 100; P.st = 100; P.hidden = false;
-  buildLevel(CK.lv, true); if (LEVEL.final) finalTune(); if (LEVEL.room) roomTune(); gunMesh.visible = !!G.hasGun; setView('play'); $('hud').hidden = false; paused = false; state = 'play'; cv.focus(); tryLock(); say(t('retried', LV + 1) + ' ' + t('mapWarn'), 6); }
+  buildLevel(CK.lv, true); if (LEVEL.final) finalTune(); if (LEVEL.room) roomTune(); gunMesh.visible = !!G.hasGun; setView('play'); $('hud').hidden = false; paused = false; state = 'play'; cv.focus(); tryLock(); say(t('retried', LV + 1) + ' ' + t('mapWarn', DIFF.maps), 6); }
 function die() { // GDD 5.10: ilk ölüm kontrol noktasına döner; canavar gücü 2+ iken ya da ikinci ölümde kötü son
   if (G.deaths === 0 && G.str < 2) { G.deaths = 1; if (P.hidden) { P.hidden = false; $('slats').hidden = true; } const c = cellC(...startCell); P.x = c.x; P.z = c.z; P.hp = 40;
     M.active = false; M.state = 'absent'; M.mesh.visible = false; M.cooldown = 30; noise = 0; say(t('checkpoint'), 6); }
@@ -1429,10 +1447,11 @@ function updateMonster(dt) {
   if (P.hidden && P.hideSeen && M.state === 'chase') { M.lastKnown = P.prev; M.sinceSeen = 0;
     if (dist(M, P.prev) < 1.5) { leaveHide(); say(t('sawHide'), 3); grab(); return; } }
   let goal, speed = 2.6;
-  if (M.state === 'chase') { if (M.sinceSeen > 3.5) { M.state = 'search'; M.searchT = P.hidden ? 6 : 10; M.target = M.lastKnown; } goal = sees ? P : M.lastKnown; speed = 4.2 * (1 + [0, .08, .16, .25][G.str]) * (1 - .05 * (G.mem || 0)); }
-  if (M.state === 'investigate') { goal = M.target; speed = 3.1; }
+  if (M.state === 'chase') { if (M.sinceSeen > 3.5) { M.state = 'search'; M.searchT = P.hidden ? 6 : 10; M.target = M.lastKnown; } goal = sees ? P : M.lastKnown; speed = 4.2 * DIFF.spd * (1 + [0, .08, .16, .25][G.str]) * (1 - .05 * (G.mem || 0)); }
+  if (M.state === 'investigate') { goal = M.target; speed = 3.1 * DIFF.spd; }
   if (M.state === 'search') { M.searchT -= dt; if (M.searchT <= 0) { vanish(cool()); return; } goal = M.target; }
   const arrived = moveAgent(M, goal, speed, dt);
+  if (M.mesh.visible && AC) { M.stepD = (M.stepD || 0) + speed * dt; if (M.stepD > (M.state === 'chase' ? 1.5 : 1.15)) { M.stepD = 0; const a = at3(M.x, M.z), v = a.v * a.v; if (v > .01) { burst({ f: rnd(110, 170), dur: .16, vol: .6 * v, pan: a.pan }); tone({ f: 72, to: 44, dur: .13, vol: .35 * v, pan: a.pan }); } } }
   if (arrived || dist(M, goal) < .4) {
     if (M.state === 'investigate') { M.state = 'search'; M.searchT = 8; }
     if (M.state === 'search') { const [mx, mz] = toCell(M.x, M.z), { dd } = bfsMap(mx, mz), near = []; for (let i = 0; i < dd.length; i++) if (dd[i] > 0 && dd[i] <= 3) near.push(i);
@@ -1477,8 +1496,8 @@ function makeWardrobe(x, z, c) { const m = wdMats(), g = new THREE.Group(); let 
 function wdTick(dt) { for (const o of interact) { if (o.kind !== 'wardrobe') continue; const ins = P.hidden && P.inW === o;
   o.ang += (o.tgt - o.ang) * Math.min(1, dt * 6); o.dl.rotation.y = -o.ang; o.dr.rotation.y = o.ang;
   const show = !(ins && o.ang < .08); o.dl.visible = o.dr.visible = show; if (ins && !show && $('slats').hidden) $('slats').hidden = false; } }
-function wdHide(w) { const f = G.hides === 5; G.hides--; P.inW = w; P.yaw = w.yaw; P.pitch = 0; w.ang = Math.max(w.ang, 1.1); w.tgt = 0;
-  say(f ? t('hideFirst', 5, G.hides) : G.hides ? t('hideLeft', G.hides) : t('hideLast'), f ? 5 : 2.5); }
+function wdHide(w) { const f = G.hides === DIFF.hides; G.hides--; P.inW = w; P.yaw = w.yaw; P.pitch = 0; w.ang = Math.max(w.ang, 1.1); w.tgt = 0;
+  say(f ? t('hideFirst', DIFF.hides, G.hides) : G.hides ? t('hideLeft', G.hides) : t('hideLast'), f ? 5 : 2.5); }
 function wdLeave() { const o = P.inW; P.inW = null; if (o) { o.tgt = 1; o.dl.visible = o.dr.visible = true; } }
 // Galeri saklanma sahnesi: kamera eskisi gibi hücre ortasında; o dolap sahne boyunca gizlenir, cl verilmezse hepsi görünür olur.
 function wdGal(cl) { for (const o of interact) if (o.kind === 'wardrobe') o.g.visible = !cl || o.cx !== cl[0] || o.cz !== cl[1]; return cl ? cellC(...cl) : null; }
@@ -1623,7 +1642,7 @@ document.addEventListener('pointerlockchange', () => { if (locked() && state !==
 let VOL = .85, MUTE = false; try { const v = JSON.parse(localStorage.getItem('lf_vol') || 'null'); if (v) { VOL = +v.v; MUTE = !!v.m; } } catch (e) {}
 const volNow = () => MUTE ? 0 : VOL;
 function setVol(v, m) { VOL = clamp(v, 0, 1); MUTE = m; if (AC) master.gain.value = volNow(); if (voxCur) voxCur.volume = Math.min(1, volNow()); if (MUTE) try { speechSynthesis.cancel(); } catch (e) {} $('mnVol').textContent = Math.round(VOL / .85 * 100) + '%'; $('mnMute').textContent = t(MUTE ? 'mnUnmute' : 'mnMute'); try { localStorage.setItem('lf_vol', JSON.stringify({ v: VOL, m: MUTE })); } catch (e) {} }
-function openMenu() { if (state !== 'play' || modal) return; paused = true; setVol(VOL, MUTE); $('pause').hidden = false; if (document.pointerLockElement) document.exitPointerLock(); }
+function openMenu() { if (state !== 'play' || modal) return; paused = true; modeUI(); setVol(VOL, MUTE); $('pause').hidden = false; if (document.pointerLockElement) document.exitPointerLock(); }
 function closeMenu() { paused = false; $('pause').hidden = true; tryLock(); cv.focus(); }
 $('mnPlay').onclick = closeMenu; $('mnKeys').onclick = () => { $('pause').hidden = true; keysOpen(() => { $('pause').hidden = !paused; if (paused) $('mnKeys').focus(); }); $('keysClose').focus(); }; $('btnMenu').onclick = e => { e.stopPropagation(); openMenu(); }; $('mnHome').onclick = () => location.reload(); $('mnRestart').onclick = () => { $('pause').hidden = true; retry(); };
 $('mnVolDn').onclick = () => setVol(VOL - .085, false); $('mnVolUp').onclick = () => setVol(VOL + .085, false); $('mnMute').onclick = () => setVol(VOL, !MUTE);
@@ -1685,7 +1704,7 @@ function introBg(i) { const im = iPre[i]; if (!im || !im.complete || !im.natural
 function introShow() { const L = t('intro'); if (introI >= L.length) return startPlay(); introBg(introI); const el = $('introText'); el.textContent = L[introI]; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
   introStop(); try { const a = introA = new Audio(VO[lang][introI]), i = introI; a.volume = Math.min(1, .95 * volNow() / .85); a.onended = () => { introT = setTimeout(() => { if (state === 'intro' && introI === i) introNext(); }, 700); }; const pr = a.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} }
 function introNext() { if (state !== 'intro') return; introI++; introShow(); }
-function startPlay() { introStop(); preVox(); buildLevel(0, true); snap(); $('intro').hidden = true; setView('play'); $('hud').hidden = false; state = 'play'; cv.focus(); tryLock(); say(t('wake') + ' ' + t('mapWarn'), 7); }
+function startPlay() { introStop(); preVox(); buildLevel(0, true); snap(); $('intro').hidden = true; setView('play'); $('hud').hidden = false; state = 'play'; cv.focus(); tryLock(); say(t('wake') + ' ' + t('mapWarn', DIFF.maps), 7); }
 // Ana ekran: yanan fitil, şimşek ve şimşekte bir an görünen Fatih. Olay zamanlaması tasarım paketindeki gibi (düzensiz aralıklar, her üçüncü olayda Fatih).
 if (loadSave()) { $('btnCont').hidden = false; $('btnStart').dataset.t = 'newGame'; $('btnStart').textContent = t('newGame'); }
 $('btnCont').onclick = () => { const sv = loadSave(); if (!sv) return; if (!AC) initAudio(); goFull(); $('start').hidden = true; $('intro').hidden = true; preVox(); CK = sv; retry(); say(t('contd', LV + 1), 6); };
@@ -1722,6 +1741,7 @@ $('btnCont').onclick = () => { const sv = loadSave(); if (!sv) return; if (!AC) 
 let keysThen = null; function keysOpen(then) { keysThen = then || null; $('keysScr').hidden = false; }
 $('keysClose').onclick = () => { $('keysScr').hidden = true; try { localStorage.setItem('lf_keys', '1'); } catch (e) {} const f = keysThen; keysThen = null; if (f) f(); };
 $('btnKeys').onclick = () => keysOpen();
+$('lgMode').onclick = () => { modeUI(); $('modeScr').hidden = false; }; $('modeClose').onclick = () => { $('modeScr').hidden = true; };
 $('btnStart').onclick = () => { const go = () => { if (!AC) initAudio(); goFull(); $('start').hidden = true; state = 'intro'; introI = 0; $('intro').hidden = false; introShow(); }; let seen = navigator.webdriver; try { seen = seen || localStorage.getItem('lf_keys'); } catch (e) {} if (seen) go(); else keysOpen(go); };
 $('intro').onclick = introNext; $('introSkip').onclick = e => { e.stopPropagation(); if (state === 'intro') startPlay(); };
 $('btnAgain').onclick = () => { if ($('btnAgain').dataset.retry) retry(); else location.reload(); }; $('btnHome').onclick = () => location.reload();
@@ -1801,7 +1821,7 @@ function updatePlayer(dt) {
     const dx = (mx * c + mz * s) / l * sp, dz = (-mx * s + mz * c) / l * sp;
     if (!solidAt(P.x + dx, P.z)) P.x += dx; else bump(P.x + Math.sign(dx) * .62, P.z, run); if (!solidAt(P.x, P.z + dz)) P.z += dz; else bump(P.x, P.z + Math.sign(dz) * .62, run);
     P.step += sp; P.bob += sp * 2.6; if (P.step > (run ? 2.6 : 2)) { P.step = 0; if (!P.crouch) { sfx.step(run ? .3 : .13); addNoise(run ? 17 : 3); } } }
-  if (P.light) { P.bat -= dt * 100 / 240; if (P.bat < 20 && !lowWarned) { lowWarned = true; say(t('batLow'), 3); } if (P.bat <= 0) { P.bat = 0; P.light = false; say(t('batDead'), 3); } } else if (P.bat > 25) lowWarned = false;
+  if (P.light) { P.bat -= dt * 100 / 240 * DIFF.bat; if (P.bat < 20 && !lowWarned) { lowWarned = true; say(t('batLow'), 3); } if (P.bat <= 0) { P.bat = 0; P.light = false; say(t('batDead'), 3); } } else if (P.bat > 25) lowWarned = false;
   P.eye += ((P.hidden ? 1.4 : P.crouch ? 1.0 : 1.65) - P.eye) * Math.min(1, dt * 10);
   camera.position.set(P.x, P.eye + Math.sin(P.bob) * (moving ? .035 : 0), P.z); camera.rotation.set(P.pitch, P.yaw, 0);
   const [cx, cz] = toCell(P.x, P.z), key = cx + ',' + cz;
@@ -1815,10 +1835,62 @@ function updatePlayer(dt) {
     if (cz === LEVEL.corr[0] && !shadowDone) { shadowDone = true; const fx = cx < 8 ? LEVEL.corr[2] : LEVEL.corr[1], c = cellC(fx, cz); shadow.mesh.position.set(c.x, 0, c.z); shadow.mesh.visible = true; shadow.t = .9; shadow.vx = cx < 8 ? 4 : -4; tone({ f: 233, to: 220, dur: 1.2, vol: .1, type: 'sawtooth' }); }
   }
 }
+/* ---------- Hava: evlere özel arka plan sesleri ---------- */
+// 0 yağmur, 1 saat tıkırtısı, 2 rüzgâr ve damlayan su, 3 uzaktan radyo, 4 müzik kutusu (Fatih'in evi), 5 rüzgâr (Fatih'in odası)
+const AMB = (() => { let g = null, src = [], kind = '', evT = 1, on = 0, clk = 0, built = -1;
+  const KIND = ['rain', 'clock', 'wind', 'radio', 'box', 'wind'];
+  function stop() { src.forEach(n => { try { n.stop(); } catch (e) {} }); src = []; if (g) { try { g.disconnect(); } catch (e) {} g = null; } kind = ''; built = -1; }
+  function loop(type, f, q, vol) { const s = AC.createBufferSource(); s.buffer = nbuf; s.loop = true; s.playbackRate.value = rnd(.85, 1.1); const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const gg = AC.createGain(); gg.gain.value = vol; s.connect(fl); fl.connect(gg); gg.connect(g); s.start(); src.push(s); return { fl, gg }; }
+  function lfo(param, f, depth) { const o = AC.createOscillator(), og = AC.createGain(); o.frequency.value = f; og.gain.value = depth; o.connect(og); og.connect(param); o.start(); src.push(o); }
+  function start(n) { stop(); if (!AC || !LEVEL) return; built = n; kind = LEVEL.room ? 'wind' : KIND[n] || 'wind'; g = AC.createGain(); g.gain.value = 0; g.connect(master); on = 0; evT = 2;
+    if (kind === 'rain') { loop('lowpass', 1100, .6, .1); loop('bandpass', 4200, .7, .025); }
+    else if (kind === 'wind') { const w = loop('bandpass', 380, 4, .09); lfo(w.fl.frequency, .07, 170); lfo(w.gg.gain, .11, .05); loop('lowpass', 160, .7, .03); }
+    else if (kind === 'radio') { loop('bandpass', 1800, 1.4, .005); loop('lowpass', 260, .7, .015); }
+    else loop('lowpass', 280, .7, .018); }
+  function bell(f, at, v) { [1, 2.76, 5.4].forEach((h, i) => tone({ f: f * h, dur: 2.4 / (i + 1), vol: v / (i * 2 + 1), at })); }
+  function tick(dt) { if (!AC) return; if (LEVEL && built !== LV && state === 'play') start(LV); if (!g) return;
+    const want = state === 'play' && !paused ? 1 : 0; if (want !== on) { on = want; g.gain.setTargetAtTime(want, AC.currentTime, want ? 1.2 : .2); }
+    if (!on) return;
+    if (kind === 'clock') { clk += dt; if (clk >= 1) { clk -= 1; const tk = Math.random() < .5; burst({ f: tk ? 3400 : 2700, type: 'bandpass', q: 9, dur: .035, vol: .07 }); burst({ f: tk ? 1700 : 1300, type: 'bandpass', q: 5, dur: .05, vol: .03 }); } }
+    if ((evT -= dt) > 0) return;
+    if (kind === 'rain') { evT = rnd(.12, .5); tone({ f: rnd(1800, 3200), to: rnd(900, 1400), dur: .05, vol: rnd(.008, .025), pan: rnd(-.8, .8) });
+      if (Math.random() < .006) { burst({ f: 110, dur: 4, vol: .4, att: .5 }); tone({ f: 46, to: 30, dur: 3.5, vol: .3, att: .3 }); PFX.kick(.08); } }
+    else if (kind === 'clock') { evT = rnd(80, 130); const p = rnd(-.5, .5); [392, 330, 349, 262].forEach((f, i) => bell(f, i * .9, .035)); }
+    else if (kind === 'wind') { evT = rnd(1.5, 5); tone({ f: rnd(900, 1500), to: rnd(480, 700), dur: .09, vol: .03, pan: rnd(-.6, .6) }); if (Math.random() < .06) creak({ vol: .12, pan: rnd(-.9, .9), dur: rnd(.5, .9), f: rnd(.6, .9) }); }
+    else if (kind === 'radio') { evT = rnd(25, 45); const pan = rnd(-.8, .8), v = rnd(.025, .04); burst({ f: 1500, type: 'bandpass', q: .8, dur: 4.6, vol: v, pan, att: .3 });
+      const N = [440, 494, 523, 587, 523, 494, 440, 392, 440]; N.forEach((f, i) => tone({ f: f * rnd(.985, 1.01), dur: .42, vol: v * .9, type: 'triangle', at: .5 + i * .44, pan })); }
+    else if (kind === 'box') { evT = rnd(35, 60); const pan = rnd(-.8, .8), N = [784, 659, 698, 587, 659, 523, 587, 494, 523]; let at = 0;
+      N.forEach((f, i) => { tone({ f: f * (1 - i * .004), dur: .6, vol: .035, type: 'triangle', at, pan }); at += .42 + i * .05; }); } }
+  return { start, stop, tick };
+})();
+
+/* ---------- Ürkütücü olaylar: kapı arkasından vurma, yer değiştiren eşya, sönen ve başka odada yanan lamba, izleyen portre ---------- */
+let fevT = 40, HAUNT = [];
+function fearTick(dt) { if (state !== 'play' || !LEVEL) return; hauntTick(dt);
+  if ((M.active && M.state === 'chase') || P.hidden || G.fin || G.freeT > 0) return;
+  if ((fevT -= dt) > 0) return; fevT = rnd(FEAR.ev[0], FEAR.ev[1]);
+  for (const f of [fevKnock, fevMove, fevLamp].sort(() => Math.random() - .5)) if (f()) return; }
+function fevKnock() { const c = doors.filter(d => !d.open && d.lock !== 'secret' && d.lock !== 'exit' && Math.hypot(d.x - P.x, d.z - P.z) > 3 && Math.hypot(d.x - P.x, d.z - P.z) < 12); if (!c.length) return false;
+  const d = c[(Math.random() * c.length) | 0], a = at3(d.x, d.z), n = Math.random() < .5 ? 3 : 4;
+  for (let i = 0; i < n; i++) { const at = i * .34 + (i === n - 1 ? .3 : 0); burst({ f: 230, dur: .12, vol: .7 * a.v, pan: a.pan, at }); tone({ f: 85, to: 52, dur: .15, vol: .5 * a.v, pan: a.pan, at }); }
+  if (Math.random() < .45) setTimeout(() => { if (state !== 'play') return; const b = at3(d.x, d.z); for (let i = 0; i < 4; i++) burst({ f: rnd(900, 1500), type: 'bandpass', q: 4, dur: .06, vol: .2 * b.v, pan: b.pan, at: i * .07 }); }, 2600);
+  return true; }
+function fevMove() { const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), c = [];
+  fGrp.forEach(g => { const dx = g.position.x - P.x, dz = g.position.z - P.z, d = Math.hypot(dx, dz); if (d > 2.5 && d < 9 && (dx * fx + dz * fz) / d < -.25) c.push(g); }); if (!c.length) return false;
+  const g = c[(Math.random() * c.length) | 0], a = at3(g.position.x, g.position.z); g.rotation.y += (Math.random() < .5 ? -1 : 1) * rnd(.35, .7);
+  burst({ f: 320, type: 'bandpass', q: 2.5, dur: .7, vol: .22 * a.v, pan: a.pan, att: .08 }); burst({ f: 140, dur: .5, vol: .2 * a.v, pan: a.pan, att: .05 }); return true; }
+function fevLamp() { if (lamps.length < 2 || G.red > 0) return false; const ds = lamps.map(o => [o, Math.hypot(o.l.position.x - P.x, o.l.position.z - P.z)]).sort((a, b) => a[1] - b[1]);
+  if (ds[0][1] > 9) return false; const far = ds.filter(([, d]) => d > 9); if (!far.length) return false; const T = rnd(6, 11), A = ds[0][0], B = far[(Math.random() * far.length) | 0][0];
+  A.off = T; B.flare = T; const a = at3(A.l.position.x, A.l.position.z); burst({ f: 2200, type: 'highpass', dur: .06, vol: .3 * a.v, pan: a.pan }); tone({ f: 130, to: 55, dur: .3, vol: .25 * a.v, pan: a.pan }); return true; }
+// Portre: önce bakarsın, sonra başka yere bakıp dönünce gözleri açık ve sana bakıyor
+function hauntTick(dt) { const fx = -Math.sin(P.yaw) * Math.cos(P.pitch), fz = -Math.cos(P.yaw) * Math.cos(P.pitch);
+  for (const h of HAUNT) { if (h.done) continue; const dx = h.x - P.x, dz = h.z - P.z, d = Math.hypot(dx, dz) || 1; const vis = d < 7 && (dx * fx + dz * fz) / d > .82 && (-dx * h.nx - dz * h.nz) > 0 && P.light;
+    if (vis) { if (h.seen && h.away > 2.5) { h.done = true; h.mesh.material.map = decMats().eyes; PFX.kick(.35 * FEAR.fx); tone({ f: 58, to: 41, dur: 2.2, vol: .3, att: .05 }); burst({ f: 2600, type: 'bandpass', q: 5, dur: .9, vol: .07, att: .3 }); } else { h.seen = true; h.away = 0; } }
+    else if (h.seen) h.away += dt; } }
 function update(dt) {
   time += dt; scH += dt; scGap += dt;
   // 5 dakikadan sonra: 40-60 sn'de bir düşük olasılıklı ani korkutma (iki korkutma arası en az 25 sn)
-  if (scH > 300 && (scTick -= dt) <= 0) { scTick = rnd(40, 60); if (Math.random() < .3 && scGap >= 25 && scare.t <= 0 && !M.active && !P.hidden && !(G.freeT > 0) && !(G.fallT > 0) && !(G.fallS > 0)) scareNow(); }
+  if (scH > FEAR.at && (scTick -= dt) <= 0) { scTick = rnd(40, 60); if (Math.random() < FEAR.scare && scGap >= 25 && scare.t <= 0 && !M.active && !P.hidden && !(G.freeT > 0) && !(G.fallT > 0) && !(G.fallS > 0)) scareNow(); }
   // 8 dakikayı geçen evde bir ilk yardım kutusu daha çıkar; İrem Eda 4 dakikada bulunmazsa sigorta evin içinde belirir
   if (!G.medLate && scH > 480) { const c = randCell(); if (c) { G.medLate = true; makeItem('m', c[0], c[1]); sfx.pick(); say(t('medLate'), 6); } }
   if (LEVEL.ghost && !G.fuseFree && !G.fuseOpen && !S.following && !G.hasFuse && !G.fuseIn && scH > 240) { const it = items.find(i => i.type === 'fuse' && !i.taken), c = it && randCell(); if (c) { const q = cellC(c[0], c[1]); G.fuseFree = true; it.x = q.x; it.z = q.z; it.mesh.position.set(q.x, .95, q.z); it.mesh.visible = true; sfx.pick(); tone({ f: 500, to: 180, dur: .5, vol: .2, type: 'triangle' }); say(t('fuseFree'), 8); } }
@@ -1835,12 +1907,13 @@ function update(dt) {
       if (inCellar()) M.cooldown = 0; else if (!M.active) { M.cooldown = 0; spawnMonster({ x: P.x, z: P.z }, true); } else { M.state = 'investigate'; M.target = { x: P.x, z: P.z }; } } }
   if (scare.t > 0) { scare.t -= dt; { const q = scare.p, k = Math.min(1, (1.2 - scare.t) / .17), e = 1 - (1 - k) * (1 - k), dd = q[4] + (1 - e) * 2.2 - Math.max(0, Math.sin((1.2 - scare.t - .17) * 9)) * .12 * (k >= 1); scare.mesh.position.set(q[0] + q[2] * dd, (FAT ? -.5 : -.85) - (1 - e) * .3 + Math.sin(time * 40) * .02, q[1] + q[3] * dd); scare.mesh.rotation.z = Math.sin(time * 33) * .045 * e; } if (scare.t <= 0) { scare.mesh.visible = false; $('hurt').style.opacity = P.hp < 35 ? .35 : 0; noise = 160; lastNoise = { x: P.x, z: P.z }; M.cooldown = Math.min(M.cooldown, 2); } }
   if (shadow.t > 0) { shadow.t -= dt; shadow.mesh.position.x += shadow.vx * dt; if (shadow.t <= 0) shadow.mesh.visible = false; }
-  wdTick(dt); wobTick(dt); for (const d of doors) { d.ang += ((d.open ? (d.lock === 'secret' ? 1 : 1.45) : 0) - d.ang) * Math.min(1, dt * (d.lock === 'secret' ? 1.6 : 7));
+  wdTick(dt); wobTick(dt); fearTick(dt); for (const d of doors) { d.ang += ((d.open ? (d.lock === 'secret' ? 1 : 1.45) : 0) - d.ang) * Math.min(1, dt * (d.lock === 'secret' ? 1.6 : 7));
     if (d.lock === 'secret') d.pivot.position.y = WH / 2 - d.ang * WH * 1.03; else d.pivot.rotation.y = d.base + d.ang; }
   for (const it of items) if (!it.taken) { it.mesh.rotation.y += dt * 1.2; it.mesh.position.y = .95 + Math.sin(time * 2 + it.x) * .05; }
   flick = Math.max(0, flick - dt); const near = Math.min(M.active ? dist(M, P) : 99, ghost.mode ? dist(ghost, P) : 99, Z.on ? dist(Z, P) : 99), threat = near < 99;
   let fi = P.light ? 1.7 : 0; if (fi && (flick > 0 || near < 9 || P.bat < 20) && Math.random() < .25) fi *= rnd(.1, .8); flash.intensity = fi;
-  lamps.forEach(o => { o.l.intensity = (G.power ? 1.1 : .28) * (Math.random() < .04 ? .3 : 1) * (flick > 0 ? rnd(0, 1) : 1); o.b.material.color.setHex(G.red > 0 ? 0xff2010 : G.power ? 0xffd9a0 : 0x6b5030); if (G.red > 0) o.l.intensity = 1.5 * rnd(.55, 1); });
+  lamps.forEach(o => { o.l.intensity = (G.power ? 1.1 : .28) * (Math.random() < .04 ? .3 : 1) * (flick > 0 ? rnd(0, 1) : 1); o.b.material.color.setHex(G.red > 0 ? 0xff2010 : G.power ? 0xffd9a0 : 0x6b5030); if (G.red > 0) o.l.intensity = 1.5 * rnd(.55, 1);
+    if (o.off > 0) { o.off -= dt; o.l.intensity = 0; o.b.material.color.setHex(0x16120e); } else if (o.flare > 0) { o.flare -= dt; o.l.intensity *= 2.4 + Math.sin(time * 9) * .3; } });
   fuseBox.led.material.color.setHex(G.power ? 0x33dd55 : 0x551111);
   const ec = G.power ? 0xe0a84a : 0xff2a1a; exitGlow.color.setHex(ec); exitLed.material.color.setHex(ec); exitGlow.intensity = .5 + Math.sin(time * 3) * .15;
   if (AC) { growlG.gain.value += ((M.active ? clamp(1 - near / 14, 0, 1) * (M.state === 'chase' ? .5 : .22) : ghost.mode ? clamp(1 - near / 11, 0, 1) * .4 : 0) - growlG.gain.value) * .1;
@@ -1950,9 +2023,9 @@ function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now;
   else if (state === 'gallery') galCam(now, dt);
   winLit.forEach(w => { const v = .55 + .45 * Math.sin(now / 130 + w.ph) * Math.sin(now / 370 + w.ph * 2); w.m.color.setRGB(.85 * v, .64 * v, .25 * v); });
   extF.visible = view === 'ext' && state !== 'gallery' && state !== 'play' && !RM && (now % 17000) > 13800;
-  fatTick(paused ? 0 : dt, now); sprFace(now); if (!paused) { flashSway(dt); DUST.tick(dt, now); } PFX.render(paused ? 0 : dt); requestAnimationFrame(frame); }
+  fatTick(paused ? 0 : dt, now); sprFace(now); if (!paused) { flashSway(dt); DUST.tick(dt, now); } AMB.tick(dt); PFX.render(paused ? 0 : dt); requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
-window.__g = { get R() { return renderer; }, G, P, M, S, C, LEVELS, bfs, toCell, cellC, use, hurt, galStep, galHouse, retry, snap, openMenu, zChoice, styleS, GH, ghostShot, dealScene, sacScene, startFinal, endSeq, cutNext, get CUT() { return CUT; }, get interact() { return interact; }, scare, LOVER, choose, moveAgent, climb, fall, shuffleMap, get holes() { return holes; }, get MAP() { return MAP; }, get grid() { return grid; }, furnish, get time() { return time; }, Z, ghost, stagePass, behindYou, zombieHit, shMesh, get roomOf() { return roomOf; }, get roomVisits() { return roomVisits; }, buildLevel, houseDone, spawnMonster, end, get doors() { return doors; }, get items() { return items; }, get code() { return code; }, get state() { return state; }, get lang() { return lang; }, get lv() { return LV; } };
+window.__g = { get R() { return renderer; }, fev: { knock: () => fevKnock(), move: () => fevMove(), lamp: () => fevLamp() }, get HAUNT() { return HAUNT; }, get lamps() { return lamps; }, get DIFF() { return DIFF; }, get FEAR() { return FEAR; }, MODE, get fGrpM() { return fGrp; }, G, P, M, S, C, LEVELS, bfs, toCell, cellC, use, hurt, galStep, galHouse, retry, snap, openMenu, zChoice, styleS, GH, ghostShot, dealScene, sacScene, startFinal, endSeq, cutNext, get CUT() { return CUT; }, get interact() { return interact; }, scare, LOVER, choose, moveAgent, climb, fall, shuffleMap, get holes() { return holes; }, get MAP() { return MAP; }, get grid() { return grid; }, furnish, get time() { return time; }, Z, ghost, stagePass, behindYou, zombieHit, shMesh, get roomOf() { return roomOf; }, get roomVisits() { return roomVisits; }, buildLevel, houseDone, spawnMonster, end, get doors() { return doors; }, get items() { return items; }, get code() { return code; }, get state() { return state; }, get lang() { return lang; }, get lv() { return LV; } };
 })();
 </script>
 </body>
