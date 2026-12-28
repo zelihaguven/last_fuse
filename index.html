@@ -1011,6 +1011,7 @@ function buildLevel(n, shuf) {
   LV = n; LEVEL = LEVELS[n]; MAP = shuf ? shuffleMap(LEVEL.map, LEVEL) : LEVEL.map; H = MAP.length; W = MAP[0].length; grid = MAP.map(r => r.split(''));
   // ilk yardım çantası: evde en fazla 3 tane; fazlası rastgele seçilip kaldırılır
   { const md = []; grid.forEach((r, z) => r.forEach((ch, x) => { if (ch === 'm') md.push([x, z]); })); if (md.length > MEDMAX) { md.sort(() => Math.random() - .5).slice(MEDMAX).forEach(([x, z]) => grid[z][x] = '.'); MAP = grid.map(r => r.join('')); } }
+  world.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); });   // eski evi ekran kartından da sil; yoksa her yeniden başlatmada birikiyordu
   while (world.children.length) world.remove(world.children[0]);
   tvs = []; fBox = new Map(); fGrp = new Map(); fWob = []; holes = []; doors = []; items = []; interact = []; lamps = []; fuseBox = hatch = ladder = trigCell = null; shadowDone = false;
   code = String(Math.floor(rnd(0, 10000))).padStart(4, '0');
