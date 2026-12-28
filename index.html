@@ -335,7 +335,7 @@ tr: {
     'Nasıl bir köy burası? Yolda tek kişi görmedim. Kapılar içeriden sürgülü, perdeler çekili...',
     'Pencerelerdeki ışıklar bir an yandı, sonra titremeye başladı. Sonrası yok.',
     'Burası benim bildiğim bir ev değil. Kapı kilitli. Ve duvarın arkasında bir şey nefes alıyor.'],
-  noEscape: 'Benden kaçamazsın.', seen: 'SENİ GÖRDÜ. KAÇ.', sawHide: 'Seni dolaba girerken gördü.', doorSelf: 'Kapı kendi kendine kapandı.', dontgo: '"...gitme..."',
+  noEscape: 'Benden kaçamazsın.', seen: 'SENİ GÖRDÜ. KAÇ.', whyLight: 'Fenerini uzaktan gördü.', whyNoise: 'Gürültünü duydu.', whySeen: 'Seni yakında gördü.', sawHide: 'Seni dolaba girerken gördü.', doorSelf: 'Kapı kendi kendine kapandı.', dontgo: '"...gitme..."',
   gotKey: 'Paslı bir anahtar. Üstünde "I." yazıyor.', gotFuse: 'Sigorta. Kutu koridorun sonunda olmalı.', gotGun: 'Tabanca. Üç mermi. Daha fazlası yok. Ateş etmek için G.',
   gotMed: 'İlk yardım çantası (H ile kullan).', gotBat: 'Yedek pil cebinde. Takmak için B.',
   deal1: 'Sen... Bu şalterleri sen indirmiştin... Beni buraya sen çağırdın.', deal2: 'Şimdi bir seçim yapmalısın. Bana birini kurban et... ya da benimle bir oyun oyna.', dealNone: 'Yanında bana verecek kimse yok. O zaman oynayacağız. Sen ve ben.', dealQ: 'Kurban et... ya da oyna.', sacQ: 'Hangisi benim?', chSac: 'Kurban et', chPlay: 'Oyna', dealDone: 'Anlaştık. Git.',
@@ -446,7 +446,7 @@ en: {
     'What kind of village is this? I did not see a soul on the road. Doors bolted from the inside, curtains drawn...',
     'The lights in the windows came on for a moment, then began to tremble. After that, nothing.',
     'This is no house I know. The door is locked. And behind the wall, something is breathing.'],
-  noEscape: 'You cannot escape me.', seen: 'IT SAW YOU. RUN.', sawHide: 'It watched you climb into the wardrobe.', doorSelf: 'The door closed by itself.', dontgo: '"...don\'t go..."',
+  noEscape: 'You cannot escape me.', seen: 'IT SAW YOU. RUN.', whyLight: 'It saw your flashlight from afar.', whyNoise: 'It heard your noise.', whySeen: 'It saw you up close.', sawHide: 'It watched you climb into the wardrobe.', doorSelf: 'The door closed by itself.', dontgo: '"...don\'t go..."',
   gotKey: 'A rusty key. It is engraved "I."', gotFuse: 'A fuse. The box must be at the end of the corridor.', gotGun: 'A pistol. Three rounds. There are no more. Press G to fire.',
   gotMed: 'First-aid kit (press H to use).', gotBat: 'A spare battery, in your pocket. Press B to fit it.',
   deal1: 'You... You were the one who threw these breakers... You called me here.', deal2: 'Now you must choose. Sacrifice one of them to me... or play a game with me.', dealNone: 'You have no one to give me. Then we play. You and I.', dealQ: 'Sacrifice... or play.', sacQ: 'Which one is mine?', chSac: 'Sacrifice', chPlay: 'Play', dealDone: 'We have a deal. Go.',
@@ -1484,7 +1484,7 @@ function moveAgent(a, goal, speed, dt) {
 let toastT = 0;
 function say(txt, dur) { const el = $('toast'); el.textContent = txt; el.style.opacity = 1; toastT = dur || 4; }
 function addNoise(n, x, z) { noise = Math.min(160, noise + n); lastNoise = { x: x === undefined ? P.x : x, z: z === undefined ? P.z : z };
-  if (M.active && n >= 15 && (M.state === 'investigate' || M.state === 'search') && M.blind <= 0) { M.target = lastNoise; M.state = 'investigate'; } }
+  if (M.active && n >= 15 && (M.state === 'investigate' || M.state === 'search') && M.blind <= 0) { M.target = lastNoise; M.state = 'investigate'; M.noisy = true; } }
 function setDoor(d, open, loud) { if (d.open === open) return; d.open = open; if (loud === false) return; const a = at3(d.x, d.z);
   if (loud === 'bang') sfx.bang(a.v, a.pan); else if (open) sfx.door(a.v, a.pan); else sfx.doorClose(a.v, a.pan); }
 // Çarpınca: kapalı kapıyı iterek açarsın (koşarken hızla çarpar, gürültü yapar), kilitliyse sarsılır; eşyaya koşarak çarparsan sallanır
@@ -1517,24 +1517,25 @@ function spawnMonster(target, chase) { if (G.freeT > 0 || G.calm > 0) return;
   const o = P.hidden ? P.prev : P, [px, pz] = toCell(o.x, o.z), { dd } = bfsMap(px, pz); let cand = [], far = 0, farC = 0;
   for (let i = 0; i < dd.length; i++) { if (dd[i] > far) { far = dd[i]; farC = i; } if (dd[i] >= 6) { const c = cellC(i % W, (i / W) | 0); if (!los(c, P) && !litAt(c.x, c.z)) cand.push(i); } }
   const pick = cand.length ? cand[(Math.random() * cand.length) | 0] : farC, c = cellC(pick % W, (pick / W) | 0);
-  Object.assign(M, { active: true, x: c.x, z: c.z, state: 'investigate', target: target || { x: P.x, z: P.z }, path: null, repath: 0, sinceSeen: 99, stun: 0, blind: 0 });
+  Object.assign(M, { active: true, x: c.x, z: c.z, state: 'investigate', target: target || { x: P.x, z: P.z }, path: null, repath: 0, sinceSeen: 99, stun: 0, blind: 0, noisy: target === lastNoise, why: '' });
   M.mesh.visible = true; M.aggro++; G.seen++; sfx.whisper(); say(t(chase ? 'woke' : 'heard'), 3);
 }
 // Son ev: Fatih her gidişinde / korkutmasında gizli bir geri sayım başlar (yakalayınca 30, gidince 25, korkutunca 20 sn), bitene kadar gelmez
 function calm(n) { G.calm = Math.max(G.calm || 0, n); }
 function vanish(c, quiet) { if (LEVEL.final) calm(25); M.active = false; M.state = 'absent'; M.mesh.visible = false; M.cooldown = c; noise = 0; if (state === 'play' && !quiet) say(t('gone'), 3); }
-function canSee() { if (P.hidden || M.blind > 0 || litAt(P.x, P.z)) return false; const r = (P.light ? 12 : P.crouch ? 4 : 7) + Math.min(G.str, 2) * 1.5; return dist(M, P) < r && los(M, P); }
-function grab() { G.caught++; M.atkCd = 1.5;
-  if (LEVEL.final || LEVEL.trafo) { hurt(34); if (state === 'play' && P.hp > 0) { vanish(20, true); calm(30); say(t('letGo'), 4); } return; } // GDD 5.2: ilk yakalama bir derstir
-  if (G.caught === 1 && G.str < 2) { const d0 = G.deaths; hurt(25); if (state === 'play' && G.deaths === d0) { vanish(cool(), true); say(t('lesson'), 5); } } else { const d0 = G.deaths; hurt(G.str >= 3 ? 50 : 40); if (state === 'play' && G.deaths === d0 && M.active) { M.atkCd = 3.5; M.blind = 2.5; M.state = 'search'; M.searchT = 5; M.sinceSeen = 9; M.target = { x: M.x, z: M.z }; M.path = null; say(t('shoved'), 3); } } }
+const seeR = light => (light ? 12 : P.crouch ? 4 : 7) + Math.min(G.str, 2) * 1.5;
+function canSee() { if (P.hidden || M.blind > 0 || litAt(P.x, P.z)) return false; return dist(M, P) < seeR(P.light) && los(M, P); }
+function grab() { G.caught++; M.atkCd = 1.5; const why = M.why ? ' ' + t(M.why) : '';   // neden yakalandığını da söyle
+  if (LEVEL.final || LEVEL.trafo) { hurt(34); if (state === 'play' && P.hp > 0) { vanish(20, true); calm(30); say(t('letGo') + why, 5); } return; } // GDD 5.2: ilk yakalama bir derstir
+  if (G.caught === 1 && G.str < 2) { const d0 = G.deaths; hurt(25); if (state === 'play' && G.deaths === d0) { vanish(cool(), true); say(t('lesson') + why, 6); } else if (state === 'play') say(t('checkpoint') + why, 6); } else { const d0 = G.deaths; hurt(G.str >= 3 ? 50 : 40); if (state === 'play' && G.deaths === d0 && M.active) { M.atkCd = 3.5; M.blind = 2.5; M.state = 'search'; M.searchT = 5; M.sinceSeen = 9; M.target = { x: M.x, z: M.z }; M.path = null; say(t('shoved') + why, 4); } else if (state === 'play' && G.deaths !== d0) say(t('checkpoint') + why, 6); } }
 function updateMonster(dt) {
   if (!M.active) { M.cooldown -= dt; if (M.cooldown <= 0 && noise >= thr() && !inCellar() && !Z.on && !ghost.mode) spawnMonster(lastNoise); return; }
   M.atkCd -= dt; M.blind -= dt;
   if (M.state === 'stun') { M.stun -= dt; M.mesh.rotation.z = Math.sin(time * 30) * .08; if (M.stun <= 0) { M.mesh.rotation.z = 0; vanish(cool()); } return; }
   const sees = canSee(), d = dist(M, P);
-  if (sees) { M.lastKnown = { x: P.x, z: P.z }; M.sinceSeen = 0; if (M.state !== 'chase') { M.state = 'chase'; M.atkCd = Math.max(M.atkCd, .9); sfx.sting(); say(t('seen'), 2.5); } } else M.sinceSeen += dt;
+  if (sees) { M.lastKnown = { x: P.x, z: P.z }; M.sinceSeen = 0; if (M.state !== 'chase') { M.why = P.light && d >= seeR(false) ? 'whyLight' : M.noisy ? 'whyNoise' : 'whySeen'; M.state = 'chase'; M.atkCd = Math.max(M.atkCd, .9); sfx.sting(); say(t('seen'), 2.5); } } else M.sinceSeen += dt;
   if (P.hidden && P.hideSeen && M.state === 'chase') { M.lastKnown = P.prev; M.sinceSeen = 0;
-    if (dist(M, P.prev) < 1.5) { leaveHide(); say(t('sawHide'), 3); grab(); return; } }
+    if (dist(M, P.prev) < 1.5) { leaveHide(); M.why = 'sawHide'; grab(); return; } }
   let goal, speed = 2.6;
   if (M.state === 'chase') { M.chaseT = (M.chaseT || 0) + dt; if (M.chaseT > (LEVEL.final ? 16 : 22) && d > 2.2) { M.chaseT = 0; M.state = 'search'; M.searchT = 6; M.target = M.lastKnown; M.blind = 5; M.sinceSeen = 9; say(t('lostYou'), 3); } }
   else M.chaseT = 0;
