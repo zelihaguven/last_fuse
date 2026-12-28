@@ -1701,9 +1701,9 @@ function climb(o) { const tz = o.cz + (o.up ? 1 : -1) * LEVEL.floorH; let dst = 
   P.x = dst.x; P.z = dst.z; for (let i = 0; i < 4; i++) burst({ f: 260, dur: .1, vol: .22, at: i * .17 }); addNoise(18); floorChange(); say(t(o.up ? 'wentUp' : 'wentDown') + ' ' + t('o_floor', floorNo(), H / LEVEL.floorH) + '.' + stMsg, 5); }
 // Çürük tahta: üstüne basarsan bir alt kata düşersin. Gürültü Fatih'i tepene çeker.
 function fall(h) { P.z -= LEVEL.floorH * CS; floorChange(); sfx.slam(); burst({ f: 300, dur: .6, vol: .7 }); hurt(12); if (state !== 'play') return; say(t('fell') + ' ' + t('o_floor', floorNo(), H / LEVEL.floorH) + '.', 4); G.fallT = 1.2; }
-function use() {
+function use(o = findTarget()) {
   if (P.hidden) { leaveHide(); return; }
-  const o = findTarget(); if (!o) return;
+  if (!o) return;
   if (o.kind === 'item' && o.type === 'antidote' && !o.asked) { o.asked = true; sfx.click(); say(t('antAsk'), 6); return; }
   if (o.kind === 'item') { o.taken = true; o.mesh.visible = false; sfx.pick();
     if (o.type === 'note') openNote(o.n);
@@ -1807,16 +1807,16 @@ function useBat() { if (!G.bats) { say(t('noBat'), 2); return; } if (P.bat > 95)
 // Dokunmatik denetimler
 function setTouch() { TM = true; document.body.classList.add('touch'); if (document.pointerLockElement) document.exitPointerLock(); }
 if (TM) setTouch(); addEventListener('touchstart', () => { if (!TM) setTouch(); }, { passive: true });
-{ const pad = $('tcPad'), stick = $('tcStick'), R = 50; let mvId = null, lkId = null, m0 = null, l0 = null, tapT = 0, tapD = 0;
+{ const pad = $('tcPad'), stick = $('tcStick'), R = 50; let mvId = null, lkId = null, m0 = null, l0 = null, tapT = 0, tapD = 0, tapO = null;
   const stop = () => { mvId = null; tmx = tmz = 0; trun = false; stick.style.display = 'none'; stick.classList.remove('run'); };
   pad.addEventListener('touchstart', e => { e.preventDefault(); for (const c of e.changedTouches) {
     if (c.clientX < innerWidth * .45 && mvId === null) { mvId = c.identifier; m0 = { x: c.clientX, y: c.clientY }; stick.style.left = m0.x + 'px'; stick.style.top = m0.y + 'px'; stick.firstChild.style.transform = ''; stick.style.display = 'block'; }
-    else if (lkId === null) { lkId = c.identifier; l0 = { x: c.clientX, y: c.clientY }; tapT = e.timeStamp; tapD = 0; } } }, { passive: false });
+    else if (lkId === null) { lkId = c.identifier; l0 = { x: c.clientX, y: c.clientY }; tapT = e.timeStamp; tapD = 0; tapO = findTarget(); } } }, { passive: false });
   pad.addEventListener('touchmove', e => { e.preventDefault(); for (const c of e.changedTouches) {
     if (c.identifier === mvId) { const dx = c.clientX - m0.x, dy = c.clientY - m0.y, l = Math.hypot(dx, dy) || 1, k = Math.min(l, R * 1.35) / l;
       stick.firstChild.style.transform = `translate(${dx * k}px,${dy * k}px)`; if (l < R * .22) { tmx = tmz = 0; trun = false; } else { tmx = dx / l; tmz = dy / l; trun = l > R * 1.25; } stick.classList.toggle('run', trun); }
     else if (c.identifier === lkId) { tapD += Math.abs(c.clientX - l0.x) + Math.abs(c.clientY - l0.y); if (state === 'play' && !paused && !modal) { const k = Math.min(.011, 7 / innerWidth) * LOOK[MODE.s]; P.yaw -= (c.clientX - l0.x) * k; P.pitch = clamp(P.pitch - (c.clientY - l0.y) * k * .8, -1.3, 1.3); } l0 = { x: c.clientX, y: c.clientY }; } } }, { passive: false });
-  const end = e => { for (const c of e.changedTouches) { if (c.identifier === mvId) stop(); else if (c.identifier === lkId) { lkId = null; if (e.type === 'touchend' && e.timeStamp - tapT < 250 && tapD < 12 && $('prompt').textContent) doKey('KeyE'); } } };   // sağda kısa dokunuş: ekranda adı yazan şeyi kullan
+  const end = e => { for (const c of e.changedTouches) { if (c.identifier === mvId) stop(); else if (c.identifier === lkId) { lkId = null; if (e.type === 'touchend' && e.timeStamp - tapT < 300 && tapD < 12 && state === 'play' && !paused && !modal) { if ($('prompt').textContent) use(); else if (tapO && !tapO.taken && dist(P, tapO) < 3.2) use(tapO); } } } };   // sağda kısa dokunuş: ekranda adı yazan şeyi kullan (yürürken parmak kalkana dek yanından geçsen de)
   pad.addEventListener('touchend', end); pad.addEventListener('touchcancel', end); addEventListener('blur', stop);
   const tb = (id, fn) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); fn(); });
   tb('tbUse', () => doKey('KeyE')); tb('tbFire', () => doKey('KeyG')); tb('tbCrouch', () => doKey('KeyC')); tb('tbLight', () => doKey('KeyF')); tb('tbHeal', () => doKey('KeyH')); tb('tbDecoy', () => doKey('KeyQ')); tb('tbJournal', () => doKey('KeyJ')); tb('tbMap', () => doKey('KeyM')); tb('tbBat', () => doKey('KeyB'));
