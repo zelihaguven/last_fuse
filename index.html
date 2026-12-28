@@ -322,7 +322,7 @@ tr: {
   warn: 'Uyarı: karanlık temalar, ani korkutmalar, şiddet. 16 yaş ve üzeri.',
   start: 'Uyan', cont: 'Devam et', newGame: 'Yeni oyun', contd: n => `Kaldığın yerden: ${HN[n - 1] ? HN[n - 1] + ' evinin' : 'son evin'} başı.`, gallery: 'Galeri', scenes: 'Sahneler', slogan: 'Last Fuse or Last Chance?', controls: 'Kontroller', ok: 'Tamam', paused: 'Menü', resume: 'Devam etmek için tıkla', close: 'Kapat (E)', exitlock: 'Çıkış kilidi · 4 hane',
   kphint: 'Klavyeden de yazabilirsin. Esc: vazgeç', again: 'Yeniden dene', back: 'Geri',
-  lab_obj: 'Hedef', lab_noise: 'Gürültü', lab_hp: 'Sağlık', lab_st: 'Nefes', lab_bat: 'Fener pili', loadErr: '3B kütüphanesi yüklenemedi. Sayfayı yenilemeyi dene.',
+  lab_obj: 'Hedef', lab_noise: 'Gürültü', lab_hp: 'Sağlık', lab_st: 'Nefes', lab_bat: 'Fener pili', loadErr: '3B kütüphanesi yüklenemedi. Sayfayı yenilemeyi dene.', glErr: 'Tarayıcın 3B çizimi (WebGL) açamadı. Tarayıcı ayarlarından donanım hızlandırmayı aç ya da başka bir tarayıcı dene.',
   wake: 'Başın zonkluyor. Burası neresi?', heard: 'Ev sesini duydu.', woke: 'Bir şey uyandı.', gone: 'Ayak sesleri kesildi. Şimdilik.',
   introNext: 'Devam', skip: 'Geç',
   intro: ['Başım... Ne kadar zamandır buradayım?',
@@ -433,7 +433,7 @@ en: {
   warn: 'Warning: dark themes, jump scares, violence. Ages 16 and up.',
   start: 'Wake up', cont: 'Continue', newGame: 'New game', contd: n => `Picking up at the start of ${HN[n - 1] ? 'the ' + HN[n - 1] + ' house' : 'the last house'}.`, gallery: 'Gallery', scenes: 'Scenes', slogan: 'Last Fuse or Last Chance?', controls: 'Controls', ok: 'Got it', paused: 'Menu', resume: 'Click to continue', close: 'Close (E)', exitlock: 'Exit lock · 4 digits',
   kphint: 'You can type on the keyboard too. Esc: cancel', again: 'Try again', back: 'Back',
-  lab_obj: 'Objective', lab_noise: 'Noise', lab_hp: 'Health', lab_st: 'Breath', lab_bat: 'Flashlight', loadErr: 'The 3D library failed to load. Try refreshing the page.',
+  lab_obj: 'Objective', lab_noise: 'Noise', lab_hp: 'Health', lab_st: 'Breath', lab_bat: 'Flashlight', loadErr: 'The 3D library failed to load. Try refreshing the page.', glErr: 'Your browser could not start 3D graphics (WebGL). Turn on hardware acceleration in the browser settings or try another browser.',
   wake: 'Your head is pounding. Where is this?', heard: 'The house heard you.', woke: 'Something woke up.', gone: 'The footsteps stop. For now.',
   introNext: 'Continue', skip: 'Skip',
   intro: ['My head... How long have I been here?',
@@ -541,7 +541,9 @@ function applyLang() { document.documentElement.lang = lang; document.querySelec
   $('lgTR').setAttribute('aria-pressed', lang === 'tr'); $('lgEN').setAttribute('aria-pressed', lang === 'en'); }
 function setLang(l) { lang = l; try { localStorage.setItem('ke_lang', l); } catch (e) {} applyLang(); }
 $('lgTR').onclick = () => setLang('tr'); $('lgEN').onclick = () => setLang('en');
-if (!window.THREE) { applyLang(); $('start').querySelector('.lead').textContent = t('loadErr'); return; }
+// Oyun açılamıyorsa: çalışmayan düğmeler gizlenir, nedeni ana ekranda yazar.
+const dead = k => { const p = document.createElement('p'); p.dataset.t = k; p.style.cssText = 'position:absolute;left:0;right:0;top:46%;padding:0 24px;text-align:center;font-size:20px;max-width:none'; $('start').appendChild(p); $('start').querySelector('.lfMenu').hidden = $('lgMode').hidden = true; applyLang(); };
+if (!window.THREE) return dead('loadErr');
 
 /* ---------- Harita / Map ---------- */
 const CS = 3, WH = 3.2;
@@ -600,7 +602,7 @@ const COOL = [40, 32, 24, 16];           // GDD 5.6: 75/60/45/30 s; kısa protot
 const cool = () => COOL[G.str] * DIFF.cd;
 
 /* ---------- Sahne / Scene ---------- */
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+let renderer; try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { return dead('glErr'); }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 const cv = renderer.domElement; cv.tabIndex = 0;
 $('stage').appendChild(cv);
