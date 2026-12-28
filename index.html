@@ -1774,6 +1774,8 @@ function touchHud() { $('tbUse').classList.toggle('on', !!$('prompt').textConten
 function goFull() { if (!TM) return; try { const el = document.documentElement, p = el.requestFullscreen && el.requestFullscreen(); if (p && p.then) p.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {}); } catch (e) {} }
 addEventListener('keyup', e => keys[e.code] = false);
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+// Sekme ya da uygulama değişince (telefonda fare kilidi yok) oyun menüde durur, sesler susar; dönünce ses kaldığı yerden sürer.
+let held = []; document.addEventListener('visibilitychange', () => { if (document.hidden) { openMenu(); held = [voxCur, introA].filter(a => a && !a.paused); held.forEach(a => a.pause()); if (AC) AC.suspend(); } else { if (AC) AC.resume(); held.forEach(a => a.play().catch(() => {})); held = []; } });
 $('noteClose').onclick = closeModal; $('kpClose').onclick = closeModal; $('gmapClose').onclick = closeModal;
 // Açılış anlatısı: oyuna girmeden önce birkaç satırlık iç ses; tıkla/dokun ilerler, Geç atlar
 // Açılış seslendirmesi: Piper ile önceden üretilmiş kısa mp3'ler (TR: dfki, EN: kristin), dosyaya gömülü
