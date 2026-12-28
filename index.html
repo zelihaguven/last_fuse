@@ -2100,9 +2100,9 @@ function visShots() { const pr = cutProps(), shots = [];
 
 /* ---------- Döngü / Loop ---------- */
 buildLevel(0);
-const _apply = applyLang; setLang.after = () => { if (state === 'gallery') showGal(); };
+const _apply = applyLang; setLang.after = () => { modeUI(); setVol(VOL, MUTE); if (state === 'gallery') showGal(); };   // duraklatma menüsündeki ses ve zorluk yazıları hangi yoldan açılırsa açılsın dolu olsun
 $('lgTR').onclick = () => { setLang('tr'); setLang.after(); }; $('lgEN').onclick = () => { setLang('en'); setLang.after(); };
-_apply(); setView('ext');
+_apply(); setLang.after(); setView('ext');
 let last = performance.now();
 function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now;
   document.body.classList.toggle('playing', state === 'play'); if (TM) touchHud();
