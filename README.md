@@ -37,7 +37,8 @@ Four houses on one power line. Someone is locked inside each, and Fatih walks al
 | H | Use first aid |
 | J / Tab | Journal |
 | M | Map (3 times per house) |
-| Mouse | Look; left click or Space to fire |
+| Mouse | Look |
+| G | Fire |
 
 **Phone:** Hold the phone sideways. Drag on the left half to walk (push past the ring to sprint), drag on the right half to look. The buttons are at the bottom right.
 
