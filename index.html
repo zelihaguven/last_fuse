@@ -758,7 +758,7 @@ const PFX = (() => {
       kick = Math.max(0, kick - dt * 1.5);
       let tf = 0; if (state === 'play' && M.active && M.mesh.visible) { const d = Math.hypot(M.x - P.x, M.z - P.z); tf = clamp(1 - d / 12, 0, 1) * (M.state === 'chase' ? 1 : .45); }
       if (scare.t > 0) tf = 1; fear += (tf - fear) * Math.min(1, dt * 3);
-      const css = on || !MODE.b ? '' : `brightness(${[1, 1.5, 2.1][MODE.b]})`; if (cv.style.filter !== css) cv.style.filter = css;   // efektler kapanınca parlaklığı tarayıcı verir
+      const css = on || !MODE.b ? '' : ['', 'brightness(1.6) contrast(.96)', 'brightness(2) contrast(.92)'][MODE.b]; if (cv.style.filter !== css) cv.style.filter = css;   // efektler kapanınca parlaklığı tarayıcı verir
       if (!on) { renderer.render(scene, camera); return; }
       U.uB.value = GAMMA[MODE.b];
       U.uT.value = (U.uT.value + dt) % 1000; U.uFear.value = fear * FEAR.fx; U.uKick.value = Math.min(1, kick * FEAR.fx); U.uHp.value = state === 'play' ? clamp(P.hp / 100, 0, 1) : 1;
