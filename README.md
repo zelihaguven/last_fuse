@@ -53,14 +53,14 @@ For anyone curious about how the game was designed:
 
 All voices were generated with [Chatterbox Multilingual](https://github.com/resemble-ai/chatterbox) (MIT), a free text-to-speech model. Each voice is steered by a short synthetic reference clip made with a [Piper](https://github.com/OHF-Voice/piper1-gpl) English voice: the narrator, Enes and Fatih `ryan`, Ilgın `kristin`, İclal `ljspeech`, Zehra `amy`, İrem Eda `hfc_female`. Chatterbox output carries an inaudible watermark that marks it as AI-generated.
 
-The opening narration is embedded in `index.html`; character lines load from `audio/vo/`. If a clip fails to load, the game falls back to the browser's speech synthesis.
+The opening narration loads from `audio/intro/`; character lines load from `audio/vo/`. If a clip fails to load, the game falls back to the browser's speech synthesis.
 
 ## Audio files
 
 Everything you hear is in `audio/`:
 
 - `audio/vo/tr`, `audio/vo/en`: character lines (mp3), used by the game
-- `audio/intro/tr`, `audio/intro/en`: the opening narration (mp3); the game uses the copies embedded in `index.html`
+- `audio/intro/tr`, `audio/intro/en`: the opening narration (mp3), used by the game
 - `audio/sfx`: every sound effect and ambience layer rendered to WAV. In the game these are synthesised live with Web Audio, so the files are a reference export
 
 ## Development
