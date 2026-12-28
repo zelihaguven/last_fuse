@@ -1772,7 +1772,7 @@ let TM = matchMedia('(pointer:coarse)').matches, tmx = 0, tmz = 0, trun = false;
 function tryLock() { if (TM || state !== 'play' || modal) return; try { const p = cv.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
 const locked = () => document.pointerLockElement === cv;
 document.addEventListener('pointerlockchange', () => { if (locked() && state !== 'play') { document.exitPointerLock(); return; } if (locked()) paused = false; else if (state === 'play' && !modal) paused = true; if (paused) setVol(VOL, MUTE); $('pause').hidden = !paused; });
-let VOL = .85, MUTE = false; try { const v = JSON.parse(localStorage.getItem('lf_vol') || 'null'); if (v) { VOL = +v.v; MUTE = !!v.m; } } catch (e) {}
+let VOL = .85, MUTE = false; try { const v = JSON.parse(localStorage.getItem('lf_vol') || 'null'); if (v) { if (isFinite(v.v)) VOL = clamp(+v.v, 0, 1); MUTE = !!v.m; } } catch (e) {}
 const volNow = () => MUTE ? 0 : VOL;
 function setVol(v, m) { VOL = clamp(v, 0, 1); MUTE = m; if (AC) master.gain.value = volNow(); if (voxCur) voxCur.volume = Math.min(1, volNow()); if (MUTE) try { speechSynthesis.cancel(); } catch (e) {} $('mnVol').textContent = Math.round(VOL / .85 * 100) + '%'; $('mnMute').textContent = t(MUTE ? 'mnUnmute' : 'mnMute'); try { localStorage.setItem('lf_vol', JSON.stringify({ v: VOL, m: MUTE })); } catch (e) {} }
 function openMenu() { if (state !== 'play' || modal) return; paused = true; modeUI(); setVol(VOL, MUTE); $('pause').hidden = false; if (document.pointerLockElement) document.exitPointerLock(); }
