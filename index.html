@@ -948,7 +948,6 @@ function ch3Tick(dt, now) { for (const g of ch3Users) { const u = g.userData, c 
     if (u.sk === 'sister') c.root.position.y = .1 + Math.sin(now * .002) * .05;
     if ((u.tint || null) !== (c.tinted || null)) { c.tinted = u.tint || null; c.root.traverse(o => { if (!o.isMesh) return; if (!o.userData.m0) o.userData.m0 = o.material; const base = o.userData.m0; o.material = !c.tinted ? base : (Array.isArray(base) ? base.map(m => { const n = m.clone(); n.color.multiply(new THREE.Color(c.tinted)); return n; }) : (() => { const n = base.clone(); n.color.multiply(new THREE.Color(c.tinted)); return n; })()); }); }
     c.mx.update(dt); } }
-loadCh3();
 
 function makeElif() {
   const g = new THREE.Group(), skin = M_({ color: 0xb59c86 }), dress = M_({ color: 0x4f5a68 }), hair = M_({ color: 0x17120f });
@@ -1832,7 +1831,8 @@ $('noteClose').onclick = closeModal; $('kpClose').onclick = closeModal; $('gmapC
 // Açılış seslendirmesi: Piper ile önceden üretilmiş kısa mp3'ler (TR: dfki, EN: kristin): audio/intro/. İlk cümle sayfa açılınca, sonrakiler sırası gelmeden yüklenir
 const introC = {};
 function introClip(i) { const k = lang + '/line' + (i + 1); if (!introC[k]) { introC[k] = new Audio('audio/intro/' + k + '.mp3'); introC[k].preload = 'auto'; } return introC[k]; }
-addEventListener('load', () => introClip(0));
+// Önce sayfa ve anlatı, sonra 5,6 MB'lık karakter modelleri: yavaş ağda modeller bütün bağlantıları tutup anlatıyı susturuyordu.
+introClip(0); addEventListener('load', () => setTimeout(loadCh3, 300));
 let introI = 0, introA = null, introT = 0;
 function introStop() { clearTimeout(introT); if (introA) { introA.onended = null; try { introA.pause(); } catch (e) {} introA = null; } }
 // Giriş görselleri: her cümlenin arkasında boyalı bir sahne, yavaş yakınlaşır; iki katman arasında yumuşak geçiş
