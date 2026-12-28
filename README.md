@@ -14,7 +14,7 @@ Four houses on one power line. Someone is locked inside each, and Fatih walks al
 - Endings that change with who you saved, who you left and what you chose
 - Item locations are shuffled on every run
 - A three-storey house with rotten floorboards you can fall through
-- In-game menu (Esc): resume, restart chapter, main page, volume and mute
+- In-game menu (Esc): resume, restart chapter, main page, brightness, look speed, volume and mute
 - Dying restarts the current chapter, not the whole game
 - An antidote hidden in the first cellar: shoot Enes or heal him
 - A finale that depends on your choices, with scenes that show what they left behind
@@ -37,10 +37,11 @@ Four houses on one power line. Someone is locked inside each, and Fatih walks al
 | H | Use first aid |
 | J / Tab | Journal |
 | M | Map (3 times per house) |
+| B | Put in a new battery |
 | Mouse | Look |
 | G | Fire |
 
-**Phone:** Hold the phone sideways. Drag on the left half to walk (push past the ring to sprint), drag on the right half to look. The buttons are at the bottom right.
+**Phone:** Hold the phone sideways. Drag on the left half to walk (push past the ring to sprint), drag on the right half to look. When the name of a thing appears, tap the right side or press Use. The buttons are at the bottom right.
 
 ## Design documents
 

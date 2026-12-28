@@ -193,7 +193,7 @@ body.touch #prompt kbd{display:none}
 body.touch .keys,body.touch .desk{display:none}
 .touchtip{display:none}body.touch .touchtip{display:block}
 #rot{display:none;position:fixed;inset:0;z-index:50;background:#060506;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:var(--display);font-size:30px;color:var(--blood)}
-@media (max-height:300px){#tbUse{bottom:calc(10px + env(safe-area-inset-bottom,0px))}#tbCrouch{bottom:calc(96px + env(safe-area-inset-bottom,0px))}#tbLight{bottom:calc(88px + env(safe-area-inset-bottom,0px))}#tbHeal{bottom:calc(84px + env(safe-area-inset-bottom,0px))}#tbFire{bottom:calc(10px + env(safe-area-inset-bottom,0px))}}
+@media (max-height:300px){#keysScr h2{display:none}#tbUse{bottom:calc(10px + env(safe-area-inset-bottom,0px))}#tbCrouch{bottom:calc(96px + env(safe-area-inset-bottom,0px))}#tbLight{bottom:calc(88px + env(safe-area-inset-bottom,0px))}#tbHeal{bottom:calc(84px + env(safe-area-inset-bottom,0px))}#tbFire{bottom:calc(10px + env(safe-area-inset-bottom,0px))}}
 @media (orientation:portrait){body.touch.playing #rot{display:flex}}
 body.touch button.sm{min-height:40px;min-width:44px;font-size:12px}
 @media (max-height:480px){.modeRows.set{display:grid;grid-template-columns:auto auto;gap:6px 14px;justify-content:center;align-items:center}.modeRows.set .lab{margin:0}.modeRows.set .row{justify-content:flex-start;flex-wrap:nowrap}#keysScr{padding-top:10px;padding-bottom:10px}#keysScr .card{gap:10px}#keysScr h2{font-size:24px}#keysScr p{margin:0;font-size:14px;line-height:1.35}#pause{padding-top:10px;padding-bottom:10px}#pause .card{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(620px,94vw)}#pause h2{display:none}#pause .card>:not(button){grid-column:1/-1}
@@ -323,7 +323,7 @@ tr: {
   k_move: 'yürü', k_look: 'bak', k_run: 'koş (ses çıkarır)', k_crouch: 'çömel (sessiz)', k_use: 'etkileşim / saklan', k_light: 'fener',
   k_fire: 'ateş et', k_heal: 'ilk yardım', k_distract: 'dikkat dağıt', k_journal: 'günlük', k_map: 'harita (ev başına sınırlı)', tb_map: 'Har', mapWarn: n => n === 1 ? 'Bu evde haritayı yalnızca 1 kez açabilirsin.' : `Bu evde haritayı sadece ${n} kez açabilirsin.`, mapNone: 'Harita hakkın kalmadı.', mapLeft: n => 'Harita · kalan hak: ' + n, mapLeg: 'Beyaz nokta sensin. E kurtarılacak kişi · K anahtar · F sigorta · B sigorta kutusu · G tabanca · + sargı · P pil · ↑↓ merdiven · × çürük zemin · ? rakamlı eşya · Z panzehir · yeşil kapı çıkış',
   tb_use: 'Kullan', tb_fire: 'Ateş', tb_crouch: 'Çömel', tb_light: 'Fener', tb_heal: 'Sargı', tb_decoy: 'Oyala', tb_journal: 'Not', rotate: 'Telefonu yan çevir',
-  touchtip: 'Kulaklık önerilir. Telefonu yan tut. Ekranın sol yarısına dokunup sürükleyerek yürü; halkanın dışına itersen koşarsın (gürültü yapar). Sağ yarıda sürükleyerek etrafa bak. Düğmeler sağ altta.',
+  touchtip: 'Kulaklık önerilir. Telefonu yan tut. Ekranın sol yarısına dokunup sürükleyerek yürü; halkanın dışına itersen koşarsın (gürültü yapar). Sağ yarıda sürükleyerek etrafa bak. Bir eşyanın adı çıkınca ekranın sağına kısaca dokun ya da KULLAN düğmesine bas.', touchHint: 'Sol yarı: yürü. Sağ yarı: bak. Eşyanın adı çıkınca sağa dokun.',
   tip: 'Kulaklık önerilir. Fare kilitlenmezse basılı tutup sürükleyerek ya da ok tuşlarıyla bakabilirsin. Esc duraklatır.',
   warn: 'Uyarı: karanlık temalar, ani korkutmalar, şiddet. 16 yaş ve üzeri.',
   start: 'Uyan', cont: 'Devam et', newGame: 'Yeni oyun', contd: n => `Kaldığın yerden: ${HN[n - 1] ? HN[n - 1] + ' evinin' : 'son evin'} başı.`, gallery: 'Galeri', scenes: 'Sahneler', slogan: 'Last Fuse or Last Chance?', controls: 'Kontroller', ok: 'Tamam', paused: 'Menü', resume: 'Devam etmek için tıkla', close: 'Kapat (E)', exitlock: 'Çıkış kilidi · 4 hane',
@@ -397,7 +397,7 @@ tr: {
   a_code: 'Kodu gir', a_exit: 'Çıkış kapısı', a_unlock: 'Kilidi aç', a_locked: 'Kilitli', a_close: 'Kapıyı kapat', a_open: 'Kapıyı aç', a_push: 'Duvarı it',
   i_gun: 'Tabanca', i_med: 'İlk yardım', i_key: 'Anahtar', i_fuse: 'Sigorta', i_elifQ: 'Ilgın <span>· Q: oyala</span>', i_elif: '<span>Ilgın yanında</span>',
   i_with: n => `${n} yanında`, i_decoy: n => `Oyalama <span>× ${n} · Q</span>`, i_crouch: '<span>Çömelmiş</span>', i_dark: '<span>Fener kapalı</span>', m_chase: 'Peşinde', m_stun: 'Sersemledi', m_search: 'Arıyor',
-  o_explore: 'Evi keşfet. Bir çıkış yolu bul.', o_lock: 'Çıkış kilidi', o_power: 'Elektrik var. Çıkış kapısına koş.', o_reset: 'Sigorta attı. Şalteri yeniden kaldır.',
+  o_explore: 'Evi keşfet. Önce notları ve sigortayı bul.', o_lock: 'Çıkış kilidi', o_power: 'Elektrik var. Çıkış kapısına koş.', o_reset: 'Sigorta attı. Şalteri yeniden kaldır.',
   o_insert: 'Sigortayı sigorta kutusuna tak.', o_find: 'Kapıya elektrik gerek. Sigortayı bul.', o_elifKey: n => `${n} kilitli odada. Kilidi aç.`, o_elifNo: n => `${n} kilitli. Anahtarı bul.`,
   journal: 'Günlük', noNotes: 'Henüz hiç not bulmadın.',
   h0n1t: 'Günlük · 3 Kasım', h0n1: (a) => `Elektrik yine kesildi. Ön kapının kilidi akım olmadan açılmıyor; sigortayı ben söktüm, Fatih dışarı çıkmasın diye.\n\nKodu unutursam diye yazıyorum. İlk iki hane: ${a}\n\nGerisini Ilgın'a söyledim.`,
@@ -434,7 +434,7 @@ en: {
   k_move: 'move', k_look: 'look', k_run: 'sprint (loud)', k_crouch: 'crouch (silent)', k_use: 'interact / hide', k_light: 'flashlight',
   k_fire: 'fire', k_heal: 'first aid', k_distract: 'distract', k_journal: 'journal', k_map: 'map (limited per house)', tb_map: 'Map', mapWarn: n => n === 1 ? 'You can open the map only once in this house.' : `You can open the map only ${n} times in this house.`, mapNone: 'You have no map uses left.', mapLeft: n => 'Map · uses left: ' + n, mapLeg: 'The white dot is you. E survivor · K key · F fuse · B fuse box · G pistol · + dressing · P battery · ↑↓ stairs · × rotten floor · ? object with a digit · Z antidote · green door is the exit',
   tb_use: 'Use', tb_fire: 'Fire', tb_crouch: 'Crouch', tb_light: 'Light', tb_heal: 'Heal', tb_decoy: 'Decoy', tb_journal: 'Notes', rotate: 'Turn your phone sideways',
-  touchtip: 'Headphones recommended. Hold the phone sideways. Touch and drag on the left half to walk; push past the ring to sprint (it is noisy). Drag on the right half to look around. Buttons are at the bottom right.',
+  touchtip: 'Headphones recommended. Hold the phone sideways. Touch and drag on the left half to walk; push past the ring to sprint (it is noisy). Drag on the right half to look around. When the name of a thing appears, tap the right side of the screen or press USE.', touchHint: 'Left half: walk. Right half: look. When a name appears, tap the right side.',
   tip: 'Headphones recommended. If the mouse does not lock, hold and drag or use the arrow keys to look. Esc pauses.',
   warn: 'Warning: dark themes, jump scares, violence. Ages 16 and up.',
   start: 'Wake up', cont: 'Continue', newGame: 'New game', contd: n => `Picking up at the start of ${HN[n - 1] ? 'the ' + HN[n - 1] + ' house' : 'the last house'}.`, gallery: 'Gallery', scenes: 'Scenes', slogan: 'Last Fuse or Last Chance?', controls: 'Controls', ok: 'Got it', paused: 'Menu', resume: 'Click to continue', close: 'Close (E)', exitlock: 'Exit lock · 4 digits',
@@ -508,7 +508,7 @@ en: {
   a_code: 'Enter code', a_exit: 'Exit door', a_unlock: 'Unlock', a_locked: 'Locked', a_close: 'Close door', a_open: 'Open door', a_push: 'Push the wall',
   i_gun: 'Pistol', i_med: 'First aid', i_key: 'Key', i_fuse: 'Fuse', i_elifQ: 'Ilgın <span>· Q: distract</span>', i_elif: '<span>Ilgın is with you</span>',
   i_with: n => `${n} is with you`, i_decoy: n => `Distract <span>× ${n} · Q</span>`, i_crouch: '<span>Crouching</span>', i_dark: '<span>Flashlight off</span>', m_chase: 'Hunting', m_stun: 'Stunned', m_search: 'Searching',
-  o_explore: 'Explore the house. Find a way out.', o_lock: 'Exit lock', o_power: 'The power is on. Run to the exit door.', o_reset: 'The fuse blew. Reset the breaker.',
+  o_explore: 'Explore the house. Find the notes and the fuse first.', o_lock: 'Exit lock', o_power: 'The power is on. Run to the exit door.', o_reset: 'The fuse blew. Reset the breaker.',
   o_insert: 'Fit the fuse into the fuse box.', o_find: 'The door needs power. Find the fuse.', o_elifKey: n => `${n} is in the locked room. Unlock it.`, o_elifNo: n => `${n} is locked in. Find the key.`,
   journal: 'Journal', noNotes: 'You have not found any notes yet.',
   h0n1t: 'Diary · November 3', h0n1: (a) => `The power is out again. The front door lock will not open without current; I pulled the fuse myself so that Fatih cannot get out.\n\nI am writing the code down in case I forget. First two digits: ${a}\n\nI told Ilgın the rest.`,
@@ -1807,16 +1807,16 @@ function useBat() { if (!G.bats) { say(t('noBat'), 2); return; } if (P.bat > 95)
 // Dokunmatik denetimler
 function setTouch() { TM = true; document.body.classList.add('touch'); if (document.pointerLockElement) document.exitPointerLock(); }
 if (TM) setTouch(); addEventListener('touchstart', () => { if (!TM) setTouch(); }, { passive: true });
-{ const pad = $('tcPad'), stick = $('tcStick'), R = 50; let mvId = null, lkId = null, m0 = null, l0 = null;
+{ const pad = $('tcPad'), stick = $('tcStick'), R = 50; let mvId = null, lkId = null, m0 = null, l0 = null, tapT = 0, tapD = 0;
   const stop = () => { mvId = null; tmx = tmz = 0; trun = false; stick.style.display = 'none'; stick.classList.remove('run'); };
   pad.addEventListener('touchstart', e => { e.preventDefault(); for (const c of e.changedTouches) {
     if (c.clientX < innerWidth * .45 && mvId === null) { mvId = c.identifier; m0 = { x: c.clientX, y: c.clientY }; stick.style.left = m0.x + 'px'; stick.style.top = m0.y + 'px'; stick.firstChild.style.transform = ''; stick.style.display = 'block'; }
-    else if (lkId === null) { lkId = c.identifier; l0 = { x: c.clientX, y: c.clientY }; } } }, { passive: false });
+    else if (lkId === null) { lkId = c.identifier; l0 = { x: c.clientX, y: c.clientY }; tapT = e.timeStamp; tapD = 0; } } }, { passive: false });
   pad.addEventListener('touchmove', e => { e.preventDefault(); for (const c of e.changedTouches) {
     if (c.identifier === mvId) { const dx = c.clientX - m0.x, dy = c.clientY - m0.y, l = Math.hypot(dx, dy) || 1, k = Math.min(l, R * 1.35) / l;
       stick.firstChild.style.transform = `translate(${dx * k}px,${dy * k}px)`; if (l < R * .22) { tmx = tmz = 0; trun = false; } else { tmx = dx / l; tmz = dy / l; trun = l > R * 1.25; } stick.classList.toggle('run', trun); }
-    else if (c.identifier === lkId) { if (state === 'play' && !paused && !modal) { const k = Math.min(.011, 7 / innerWidth) * LOOK[MODE.s]; P.yaw -= (c.clientX - l0.x) * k; P.pitch = clamp(P.pitch - (c.clientY - l0.y) * k * .8, -1.3, 1.3); } l0 = { x: c.clientX, y: c.clientY }; } } }, { passive: false });
-  const end = e => { for (const c of e.changedTouches) { if (c.identifier === mvId) stop(); else if (c.identifier === lkId) lkId = null; } };
+    else if (c.identifier === lkId) { tapD += Math.abs(c.clientX - l0.x) + Math.abs(c.clientY - l0.y); if (state === 'play' && !paused && !modal) { const k = Math.min(.011, 7 / innerWidth) * LOOK[MODE.s]; P.yaw -= (c.clientX - l0.x) * k; P.pitch = clamp(P.pitch - (c.clientY - l0.y) * k * .8, -1.3, 1.3); } l0 = { x: c.clientX, y: c.clientY }; } } }, { passive: false });
+  const end = e => { for (const c of e.changedTouches) { if (c.identifier === mvId) stop(); else if (c.identifier === lkId) { lkId = null; if (e.type === 'touchend' && e.timeStamp - tapT < 250 && tapD < 12 && $('prompt').textContent) doKey('KeyE'); } } };   // sağda kısa dokunuş: ekranda adı yazan şeyi kullan
   pad.addEventListener('touchend', end); pad.addEventListener('touchcancel', end); addEventListener('blur', stop);
   const tb = (id, fn) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); fn(); });
   tb('tbUse', () => doKey('KeyE')); tb('tbFire', () => doKey('KeyG')); tb('tbCrouch', () => doKey('KeyC')); tb('tbLight', () => doKey('KeyF')); tb('tbHeal', () => doKey('KeyH')); tb('tbDecoy', () => doKey('KeyQ')); tb('tbJournal', () => doKey('KeyJ')); tb('tbMap', () => doKey('KeyM')); tb('tbBat', () => doKey('KeyB'));
@@ -1843,7 +1843,8 @@ function introBg(i) { const im = iPre[i]; if (!im || !im.complete || !im.natural
 function introShow() { const L = t('intro'); if (introI >= L.length) return startPlay(); introBg(introI); const el = $('introText'); el.textContent = L[introI]; el.classList.remove('in'); void el.offsetWidth; el.classList.add('in');
   introStop(); try { const a = introA = introClip(introI), i = introI; if (i + 1 < L.length) introClip(i + 1); a.currentTime = 0; a.volume = Math.min(1, .95 * volNow() / .85); a.onended = () => { introT = setTimeout(() => { if (state === 'intro' && introI === i) introNext(); }, 700); }; const pr = a.play(); if (pr && pr.catch) pr.catch(e => { if (e.name === 'NotSupportedError' && state === 'intro' && introI === i) introT = setTimeout(introNext, 5000); }); } catch (e) {} } // ses inmezse yazı 5 sn sonra kendisi ilerler
 function introNext() { if (state !== 'intro') return; introI++; introShow(); }
-function startPlay() { introStop(); preVox(); buildLevel(0, true); snap(); $('intro').hidden = true; setView('play'); $('hud').hidden = false; state = 'play'; cv.focus(); tryLock(); say(t('wake') + ' ' + t('mapWarn', DIFF.maps), 7); }
+function startPlay() { introStop(); preVox(); buildLevel(0, true); snap(); $('intro').hidden = true; setView('play'); $('hud').hidden = false; state = 'play'; cv.focus(); tryLock(); say(t('wake') + ' ' + t('mapWarn', DIFF.maps), 7);
+  let seen = !TM; try { seen = seen || localStorage.getItem('lf_hint'); localStorage.setItem('lf_hint', '1'); } catch (e) {} if (!seen) setTimeout(() => { if (state === 'play' && !M.active) say(t('touchHint'), 7); }, 7500); }
 // Ana ekran: yanan fitil, şimşek ve şimşekte bir an görünen Fatih. Olay zamanlaması tasarım paketindeki gibi (düzensiz aralıklar, her üçüncü olayda Fatih).
 if (loadSave()) { $('btnCont').hidden = false; $('btnStart').dataset.t = 'newGame'; $('btnStart').textContent = t('newGame'); }
 $('btnCont').onclick = () => { const sv = loadSave(); if (!sv) return; if (!AC) initAudio(); goFull(); $('start').hidden = true; $('intro').hidden = true; preVox(); CK = sv; retry(); say(t('contd', LV + 1), 6); };
