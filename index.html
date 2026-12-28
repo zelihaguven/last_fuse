@@ -1888,6 +1888,9 @@ function galCam(now, dt) { const a = RM ? .6 : now / 3500, gi = galI - SC.length
 
 /* ---------- Oyuncu / Player ---------- */
 function solidAt(x, z) { const r = .42; for (const [ox, oz] of [[-r, -r], [r, -r], [-r, r], [r, r]]) { const [cx, cz] = toCell(x + ox, z + oz); if (blocked(cx, cz) && !fFree(cx, cz, x, z)) return true; } return false; }
+// Dibinde durduğun kapı kapanınca kapı hücresine değmiş kalırsın; o kapıdan uzaklaşan adım serbesttir, yoksa olduğun yerde kilitlenirdin.
+function stepOK(x, z) { if (!solidAt(x, z)) return true; if (!solidAt(P.x, P.z)) return false; const r = CS / 2 + .42, far = (d, a, b) => Math.max(Math.abs(a - d.x), Math.abs(b - d.z));
+  const d = doors.find(d => !d.open && far(d, P.x, P.z) < r); return !!d && far(d, x, z) > far(d, P.x, P.z); }
 // eşya hücresi: yalnızca eşyanın görünen gövdesi (+0.3 m) kapalıdır; hücrenin kalanı yürünebilir
 function fFree(cx, cz, x, z) { const b = fBox.get(cx + ',' + cz), q = .3; return !!b && (x + q <= b[0] || x - q >= b[2] || z + q <= b[1] || z - q >= b[3]); }
 let danT = 0, lastCell = null, hbT = 0, whisperT = 25, ambT = 6, flick = 0, lowWarned = false;
@@ -1898,7 +1901,7 @@ function updatePlayer(dt) {
   P.st = clamp(P.st + (run ? -17 : 12) * dt, 0, 100);
   if (moving) { const l = Math.hypot(mx, mz), sp = (P.crouch ? 1.4 : run ? 5.4 : 3.2) * (P.hp < 30 ? .9 : 1) * dt, s = Math.sin(P.yaw), c = Math.cos(P.yaw);
     const dx = (mx * c + mz * s) / l * sp, dz = (-mx * s + mz * c) / l * sp;
-    if (!solidAt(P.x + dx, P.z)) P.x += dx; else bump(P.x + Math.sign(dx) * .62, P.z, run); if (!solidAt(P.x, P.z + dz)) P.z += dz; else bump(P.x, P.z + Math.sign(dz) * .62, run);
+    if (stepOK(P.x + dx, P.z)) P.x += dx; else bump(P.x + Math.sign(dx) * .62, P.z, run); if (stepOK(P.x, P.z + dz)) P.z += dz; else bump(P.x, P.z + Math.sign(dz) * .62, run);
     P.step += sp; P.bob += sp * 2.6; if (P.step > (run ? 2.6 : 2)) { P.step = 0; if (!P.crouch) { sfx.step(run ? .3 : .13); addNoise(run ? 17 : 3); } } }
   if (P.light) { P.bat -= dt * 100 / 240 * DIFF.bat; if (P.bat < 20 && !lowWarned) { lowWarned = true; say(t('batLow'), 3); } if (P.bat <= 0) { P.bat = 0; P.light = false; say(t('batDead'), 3); } } else if (P.bat > 25) lowWarned = false;
   P.eye += ((P.hidden ? 1.4 : P.crouch ? 1.0 : 1.65) - P.eye) * Math.min(1, dt * 10);
