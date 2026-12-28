@@ -136,7 +136,6 @@ button:focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
 #note .card{background:var(--paper);color:var(--ink);padding:30px 28px;max-width:460px;max-height:86vh;overflow:auto;transform:rotate(-.6deg);box-shadow:0 20px 60px #000}
 #gmap{align-items:center}#gmap .mcard{display:flex;flex-direction:column;gap:10px;align-items:center;max-width:94vw}#gmap canvas{max-width:92vw;max-height:62vh;width:auto;height:auto;border:1px solid #3a3028}#gmap .mleg{color:#a39c8e;font-size:12px;text-align:center;max-width:640px}#gmap .lab{color:#d9a441}
 #endBody .el{display:block;opacity:0;margin:0 0 .7em;animation:elIn 1.6s forwards}#endBody.all .el{animation:none;opacity:1}@keyframes elIn{to{opacity:1}}
-#tbBat{right:calc(166px + env(safe-area-inset-right,0px));top:calc(64px + env(safe-area-inset-top,0px));width:42px!important;height:42px!important}
 #cut{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
 #cut i{display:block;height:11vh;background:#000}
 #cutCap{position:absolute;left:8%;right:8%;bottom:14vh;margin:0;text-align:center;font-family:var(--prose);font-style:italic;font-size:clamp(17px,2.4vw,26px);line-height:1.4;color:#e9e1d6;text-shadow:0 2px 12px #000,0 0 3px #000;transition:opacity .6s}
@@ -170,10 +169,10 @@ body.touch #tc{display:block}
 #tcStick{position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;border:1px solid rgba(220,211,194,.35);background:rgba(220,211,194,.06);display:none}
 #tcStick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(220,211,194,.4)}
 #tcStick.run{border-color:var(--blood)}#tcStick.run i{background:var(--blood)}
-#tc button{position:absolute;pointer-events:auto;touch-action:none;width:56px;height:56px;padding:0;border-radius:50%;background:rgba(10,8,10,.55);color:var(--bone);border:1px solid rgba(220,211,194,.45);font-size:9.5px;letter-spacing:.06em;-webkit-tap-highlight-color:transparent}
+#tc button{position:absolute;pointer-events:auto;touch-action:none;width:56px;height:56px;padding:0;border-radius:50%;background:rgba(10,8,10,.55);color:var(--bone);border:1px solid rgba(220,211,194,.45);font-size:11px;letter-spacing:.02em;-webkit-tap-highlight-color:transparent}
 #tc button:active{background:rgba(220,211,194,.3)}
 #tc button[hidden]{display:none}
-#tbUse{right:calc(22px + env(safe-area-inset-right,0px));bottom:calc(26px + env(safe-area-inset-bottom,0px));width:78px!important;height:78px!important;font-size:11px!important}
+#tbUse{right:calc(22px + env(safe-area-inset-right,0px));bottom:calc(26px + env(safe-area-inset-bottom,0px));width:78px!important;height:78px!important;font-size:13px!important}
 #tbUse.on{background:var(--bone)!important;color:#0b090b!important}
 #tbFire{right:calc(112px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));width:66px!important;height:66px!important;border-color:var(--blood)!important}
 #tbCrouch{right:calc(28px + env(safe-area-inset-right,0px));bottom:calc(118px + env(safe-area-inset-bottom,0px))}
@@ -181,17 +180,20 @@ body.touch #tc{display:block}
 #tbLight{right:calc(98px + env(safe-area-inset-right,0px));bottom:calc(98px + env(safe-area-inset-bottom,0px))}
 #tbHeal{right:calc(168px + env(safe-area-inset-right,0px));bottom:calc(92px + env(safe-area-inset-bottom,0px));width:50px!important;height:50px!important}
 #tbDecoy{right:calc(192px + env(safe-area-inset-right,0px));bottom:calc(22px + env(safe-area-inset-bottom,0px));width:50px!important;height:50px!important}
-#tbJournal,#tbPause,#tbMap{top:calc(64px + env(safe-area-inset-top,0px));width:42px!important;height:42px!important}
-#tbPause{right:calc(16px + env(safe-area-inset-right,0px))}#tbJournal{right:calc(66px + env(safe-area-inset-right,0px))}#tbMap{right:calc(116px + env(safe-area-inset-right,0px))}
+#tbJournal,#tbPause,#tbMap,#tbBat{top:calc(62px + env(safe-area-inset-top,0px));width:46px!important;height:46px!important}
+#tbPause{right:calc(16px + env(safe-area-inset-right,0px))}#tbJournal{right:calc(72px + env(safe-area-inset-right,0px))}#tbMap{right:calc(128px + env(safe-area-inset-right,0px))}#tbBat{right:calc(184px + env(safe-area-inset-right,0px))}
 body.touch{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-body.touch #inv{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px));right:calc(160px + env(safe-area-inset-right,0px));font-size:11px;line-height:1.5}
+/* telefonda çanta yazısı düğmelerin altında kalmasın: solda, can çubuklarının yanında tek akış; II varken ayrıca MENÜ düğmesi yok (sayacın üstüne biniyordu) */
+body.touch #inv{left:calc(152px + env(safe-area-inset-left,0px));right:calc(256px + env(safe-area-inset-right,0px));text-align:left;font-size:12px;line-height:1.4}body.touch .lab{font-size:11px}body.touch #btnMenu{display:none}body.touch #obj{max-width:min(340px,calc(50vw - 76px))}
 body.touch #vitals{width:120px}
 .modeRows{display:flex;flex-direction:column;align-items:center;gap:6px}.modeRows .lab{margin-top:8px}.modeRows .row{justify-content:center;gap:6px;flex-wrap:wrap}#pause .modeRows p{display:none}#pause .modeRows{gap:4px}#pause .card{max-height:calc(100vh - 24px);overflow-y:auto}#modeScr .card{background:rgba(8,7,9,.94)}.modeRows p{font-size:12px;line-height:1.4;color:var(--dust);margin:2px 0 4px;text-align:center;max-width:380px;min-height:34px}
-.touch #toast{max-width:max(260px,calc(100vw - 440px));font-size:16px}
+.touch #toast{max-width:max(260px,calc(100vw - 440px));font-size:16px}body.touch #prompt{top:calc(50% - 40px);font-size:14px}
+@media (max-width:700px){.touch #toast{left:calc(50% - 30px);max-width:212px}}@media (max-width:600px){.touch #toast{max-width:190px;font-size:14px}}
 body.touch #prompt kbd{display:none}
 body.touch .keys,body.touch .desk{display:none}
 .touchtip{display:none}body.touch .touchtip{display:block}
 #rot{display:none;position:fixed;inset:0;z-index:50;background:#060506;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:var(--display);font-size:30px;color:var(--blood)}
+@media (max-height:300px){#tbUse{bottom:calc(10px + env(safe-area-inset-bottom,0px))}#tbCrouch{bottom:calc(96px + env(safe-area-inset-bottom,0px))}#tbLight{bottom:calc(88px + env(safe-area-inset-bottom,0px))}#tbHeal{bottom:calc(84px + env(safe-area-inset-bottom,0px))}#tbFire{bottom:calc(10px + env(safe-area-inset-bottom,0px))}}
 @media (orientation:portrait){body.touch.playing #rot{display:flex}}
 @media (max-height:480px){.screen{align-items:flex-start}#keypad{padding-top:8px;padding-bottom:8px}#keypad .card{max-width:440px;padding:12px;gap:9px}#keypad .pad{grid-template-columns:repeat(6,1fr)}#keypad .pad button{padding:12px 0}#keypad .dim{display:none}#disp{min-height:0;font-size:32px;line-height:1.2}#start .card{gap:8px;padding-top:12px;padding-bottom:12px}#start h1{font-size:50px!important}#start .lead{font-size:15px!important;line-height:1.3!important}#start .drips{display:none}#start .menu{flex-direction:row;flex-wrap:wrap;width:auto}#start .menu button{padding:9px 14px}#toast{bottom:30%;font-size:17px}#gal h2{font-size:21px}#gal p{font-size:13px;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#galH{margin-bottom:2px}#galH button{padding:4px 9px;font-size:10px}}
 #gal{position:fixed;left:0;right:0;bottom:0;display:flex;gap:14px;align-items:center;background:linear-gradient(transparent,rgba(5,3,4,.92) 40%);
@@ -2062,8 +2064,8 @@ function hud(dt) {
   $('mstate').textContent = !M.active ? '' : M.state === 'chase' ? t('m_chase') : M.state === 'stun' ? t('m_stun') : t('m_search');
   $('mstate').style.color = M.state === 'chase' ? 'var(--blood)' : 'var(--lamp)';
   const inv = []; if (G.hasGun) inv.push(`${t('i_gun')} <span>×</span> ${G.ammo}`); if (G.medkits) inv.push(`${t('i_med')} <span>×</span> ${G.medkits}`); if (G.hasKey) inv.push(t('i_key')); if (G.bats) inv.push(`${t('i_bat')} <span>×</span> ${G.bats}`); if (G.hasBear) inv.push(t('i_bear')); if (G.hasFuse) inv.push(t('i_fuse'));
-  if (S.following) inv.push('<span>' + t('i_with', S.name) + '</span>'); if (C.decoys) inv.push(t('i_decoy', C.decoys)); if (P.crouch) inv.push(t('i_crouch')); if (!P.light) inv.push(t('i_dark'));
-  const ih = inv.join('<br>'); if (hud.i !== ih) { hud.i = ih; $('inv').innerHTML = ih; }
+  if (S.following) inv.push('<span>' + t('i_with', S.name) + '</span>'); if (C.decoys) inv.push(TM ? t('i_decoy', C.decoys).replace(' · Q', '') : t('i_decoy', C.decoys)); if (P.crouch) inv.push(t('i_crouch')); if (!P.light) inv.push(t('i_dark'));
+  const ih = inv.join(TM ? ' · ' : '<br>'); if (hud.i !== ih) { hud.i = ih; $('inv').innerHTML = ih; }
   const d1 = G.notes.has(1) ? code.slice(0, 2) : '??', d2 = G.notes.has(2) ? code.slice(2) : '??'; let o;
   if (!G.knowsExit && !G.notes.size && !G.fuseIn && !G.hasFuse && !G.askedBear && !G.seekLover && !G.seekRing) o = t('o_explore');
   else { o = `${t('o_lock')}: <b>${d1} ${d2}</b><br>` + t(G.power ? 'o_power' : G.fuseIn ? 'o_reset' : G.hasFuse ? 'o_insert' : 'o_find');
