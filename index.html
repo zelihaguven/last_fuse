@@ -2106,7 +2106,7 @@ buildLevel(0);
 const _apply = applyLang; setLang.after = () => { modeUI(); setVol(VOL, MUTE); if (state === 'gallery') showGal(); };   // duraklatma menüsündeki ses ve zorluk yazıları hangi yoldan açılırsa açılsın dolu olsun
 $('lgTR').onclick = () => { setLang('tr'); setLang.after(); }; $('lgEN').onclick = () => { setLang('en'); setLang.after(); };
 _apply(); setLang.after(); setView('ext');
-let last = performance.now();
+let last = performance.now(), warm = false;
 function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now;
   document.body.classList.toggle('playing', state === 'play'); if (TM) touchHud();
   if (state === 'cut') { if (CUT && !paused) cutUpdate(dt); }
@@ -2115,7 +2115,11 @@ function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now;
   else if (state === 'gallery') galCam(now, dt);
   winLit.forEach(w => { const v = .55 + .45 * Math.sin(now / 130 + w.ph) * Math.sin(now / 370 + w.ph * 2); w.m.color.setRGB(.85 * v, .64 * v, .25 * v); });
   extF.visible = view === 'ext' && state !== 'gallery' && state !== 'play' && !RM && (now % 17000) > 13800;
-  fatTick(paused ? 0 : dt, now); sprFace(now); if (!paused) { flashSway(dt); DUST.tick(dt, now); } AMB.tick(dt); PFX.render(paused ? 0 : dt); requestAnimationFrame(frame); }
+  fatTick(paused ? 0 : dt, now); sprFace(now); if (!paused) { flashSway(dt); DUST.tick(dt, now); } AMB.tick(dt);
+  // Ana ekran ve giriş anlatısı sahneyi tamamen örter, 3B çizim yapılmaz. Sayfa yüklenince bir kez ilk evin başından çizilir ki oyun açılırken takılmasın.
+  if (state !== 'menu' && state !== 'intro') PFX.render(paused ? 0 : dt);
+  else if (!warm && document.readyState === 'complete') { warm = true; setView('play'); flash.intensity = 1.7; camera.position.set(P.x, 1.65, P.z); camera.rotation.set(0, P.yaw, 0); renderer.compile(scene, camera); PFX.render(0); setView('ext'); }
+  requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
 window.__g = { get R() { return renderer; }, get GH() { return GH; }, inCellar, keys, findTarget, label, doKey, keypadPress, closeModal, memoClose, heal, mBlocked, blocked, solidAt, bfsMap, isWall, get code() { return code; }, get items() { return items; }, get modal() { return modal; }, get paused() { return paused; }, get exitDoor() { return exitDoor; }, get fuseBox() { return fuseBox; }, get startCell() { return startCell; }, get W() { return W; }, get H() { return H; }, get LEVEL() { return LEVEL; }, memo, MEMO_SEEN, trafoIntro, exitChoice, pullBreaker, houseDone, get trafoPos() { return trafoPos; }, fev: { knock: () => fevKnock(), move: () => fevMove(), lamp: () => fevLamp() }, get HAUNT() { return HAUNT; }, get lamps() { return lamps; }, get DIFF() { return DIFF; }, get FEAR() { return FEAR; }, MODE, get fGrpM() { return fGrp; }, G, P, M, S, C, LEVELS, bfs, toCell, cellC, use, hurt, galStep, galHouse, retry, snap, openMenu, zChoice, styleS, GH, ghostShot, dealScene, sacScene, startFinal, endSeq, cutNext, get CUT() { return CUT; }, get interact() { return interact; }, scare, LOVER, choose, moveAgent, climb, fall, shuffleMap, get holes() { return holes; }, get MAP() { return MAP; }, get grid() { return grid; }, furnish, get time() { return time; }, Z, ghost, stagePass, behindYou, zombieHit, shMesh, get roomOf() { return roomOf; }, get roomVisits() { return roomVisits; }, buildLevel, houseDone, spawnMonster, end, get doors() { return doors; }, get items() { return items; }, get code() { return code; }, get state() { return state; }, get lang() { return lang; }, get lv() { return LV; } };
 })();
