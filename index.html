@@ -1744,7 +1744,7 @@ function closeModal() { if (!modal) return; $(modal).hidden = true; modal = null
 let entry = '';
 function keypadPress(k) { if (k === 'C') entry = ''; else if (entry.length < 4) entry += k; sfx.beep(700 + 60 * (+k || 0)); addNoise(3); const d = $('disp'); d.classList.remove('bad'); d.textContent = entry.padEnd(4, '·');
   if (entry.length === 4) { if (entry === code) { G.codeOk = true; sfx.beep(1320); closeModal(); houseDone(S.following); }
-    else { d.classList.add('bad'); sfx.beep(180); addNoise(18); entry = ''; setTimeout(() => { if (modal === 'keypad') d.textContent = '····'; }, 500); } } }
+    else { d.classList.add('bad'); sfx.beep(180); addNoise(18); entry = ''; setTimeout(() => { if (modal === 'keypad') d.textContent = entry.padEnd(4, '·'); }, 500); } } }
 '123456789C0'.split('').forEach(k => { const b = document.createElement('button'); b.textContent = k; b.onclick = () => keypadPress(k); $('padKeys').appendChild(b); });
 
 function label(o) {
