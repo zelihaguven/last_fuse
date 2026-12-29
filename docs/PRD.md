@@ -23,7 +23,7 @@ Goals:
 | Session length | 8 to 15 minutes for the current House 1 slice (GDD target for a dressed MVP: 20 to 30) |
 | Languages | Turkish and English, switchable on the title screen, choice remembered per browser |
 | Release target | Published under the dumpzgo label with the game's title, and linked from the portfolio (decided 3 December 2026) |
-| Hosting | GitHub Pages from the repository zelihaguven/last_fuse, served at lastfuse.dumpzgo.com. The game is one HTML file plus the three.js CDN script |
+| Hosting | GitHub Pages from the repository zelihaguven/last_fuse, served at lastfuse.dumpzgo.com. The game is one HTML file plus three.js in `lib/` |
 
 ## 3. Functional requirements
 

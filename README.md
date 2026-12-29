@@ -65,7 +65,7 @@ The recorded voices are in `audio/`. Every sound effect and ambience layer is sy
 
 ## Development
 
-The whole game is one file, `index.html`, with no build step. three.js r128 loads from cdnjs and the fonts from Google Fonts.
+The whole game is one file, `index.html`, with no build step. three.js r180 is in `lib/` and the fonts load from Google Fonts. It needs a web server; opening the file directly does not work.
 
 ```bash
 python3 -m http.server 8000

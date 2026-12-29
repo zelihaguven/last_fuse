@@ -628,6 +628,7 @@ scene.add(camera);
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
+const QS = location.search, HQ = /[?&]hq/.test(QS), LQ = /[?&]lq/.test(QS), COARSE = matchMedia('(pointer:coarse)').matches;
 function tex(w, h, draw, rx, ry) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
   const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(rx || 1, ry || 1); return tx;
@@ -655,6 +656,16 @@ const doorTex = tex(128, 256, (g, w, h) => {
 const TL = new THREE.TextureLoader();
 function imgTex(url, cb) { return TL.load(url, tx => { tx.ok = true; if (cb) cb(tx); }, undefined, () => {}); }
 function imgInto(tx, url, cb) { TL.load(url, n => { tx.dispose(); tx.image = n.image; tx.needsUpdate = true; if (cb) cb(); }, undefined, () => {}); }
+// Kabartma: resmin koyu yeri çukur, açık yeri tümsek sayılır; girinti çıkıntı (n) ve parlaklık (r) dokusu buradan bir kez hesaplanır.
+// smooth: açık yerlerin pürüzü (küçük = parlak). Telefonda ve ?lq ile kapalı.
+const REL = !COARSE && !LQ;
+function relief(img, deep, smooth) { const w = img.width, h = img.height, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+  const px = g.getImageData(0, 0, w, h).data, H = new Float32Array(w * h), n = new Uint8Array(w * h * 4), ro = new Uint8Array(w * h * 4); let lo = 0; for (let i = 0; i < H.length; i++) lo += H[i] = (px[i * 4] * .3 + px[i * 4 + 1] * .6 + px[i * 4 + 2] * .1) / 255; lo /= H.length;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x, l = y * w + (x + w - 1) % w, r = y * w + (x + 1) % w, u = (y + h - 1) % h * w + x, d = (y + 1) % h * w + x, o = ((h - 1 - y) * w + x) * 4;   // DataTexture alttan başlar
+      const nx = (H[l] - H[r]) * deep, ny = (H[d] - H[u]) * deep, k = 127.5 / Math.hypot(nx, ny, 1); n[o] = 127.5 + nx * k; n[o + 1] = 127.5 + ny * k; n[o + 2] = 127.5 + k; n[o + 3] = 255;
+      ro[o] = ro[o + 2] = 0; ro[o + 1] = 255 * clamp(smooth + (1 - H[i] / (lo * 1.15)) * .7, smooth, 1); ro[o + 3] = 255; }
+  const T = a => { const t = new THREE.DataTexture(a, w, h); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; }; return { n: T(n), r: T(ro) }; }
+function emboss(m, k, s) { if (!k) return; m.normalMap = k.n; m.roughnessMap = k.r; m.roughness = 1; m.normalScale.setScalar(s || 1); m.needsUpdate = true; }
 const rpt = tx => { tx.wrapS = tx.wrapT = THREE.RepeatWrapping; return tx; };
 // Işık haritası: her ev kurulurken mum, lamba, ay ışığı ve köşe gölgesi üstten görünen küçük bir dokuya yazılır (bakeLight).
 // Bütün yüzeyler oradan okur; ek ışık kaynağı olmadığı için ucuzdur. r: mum, g: açıklık (köşe gölgesi), b: ay, a: tavan lambası; lmP: pencerenin yerdeki izi.
@@ -671,9 +682,18 @@ const lit = m => { m.onBeforeCompile = s => { Object.assign(s.uniforms, LM);
       if (lmO > .5) { vec3 n_ = normalize(vLN), warm = vec3(1., .58, .26), moonC = vec3(.34, .5, .86); vec4 lm = texture2D(lmT, (vLW.xz + n_.xz * .45) / lmS);
         float ao = n_.y > .5 && vLW.y < .1 ? smoothstep(.12, .8, lm.g) : 1., up = 1. - smoothstep(.6, 3.2, vLW.y);
         ao *= mix(1., mix(.45, 1., smoothstep(0., .5, vLW.y)) * mix(.4, 1., smoothstep(0., .8, 3.2 - vLW.y)), 1. - abs(n_.y));
+        float rel = 1.;
+        #ifdef USE_NORMALMAP
+          // Haritadaki ışığın nereden geldiği, parlaklığın arttığı yönden bulunur: girinti çıkıntı ona göre aydınlanır ve parlar.
+          vec2 q = (vLW.xz + n_.xz * .45) / lmS, e = .35 / lmS; const vec4 ch = vec4(1., 0., 1., 0.);
+          vec2 dl = vec2(dot(texture2D(lmT, q + vec2(e.x, 0.)) - texture2D(lmT, q - vec2(e.x, 0.)), ch), dot(texture2D(lmT, q + vec2(0., e.y)) - texture2D(lmT, q - vec2(0., e.y)), ch)) / (lm.r + lm.b + .03);
+          vec3 nw = inverseTransformDirection(normal, viewMatrix), to = normalize(vec3(dl.x, 0., dl.y) * 2.5 + n_ * .5 + vec3(0., .12, 0.)), hv = normalize(to + normalize(cameraPosition - vLW));
+          rel = clamp(1. + (dot(nw, to) - dot(n_, to)) * 2.2, .25, 2.2);
+          reflectedLight.directSpecular += (warm * lm.r + moonC * lm.b) * ao * pow(max(dot(nw, hv), 0.), mix(90., 6., roughnessFactor)) * (1. - roughnessFactor) * (n_.y > .5 ? 1.5 : .6);
+        #endif
         reflectedLight.directDiffuse *= mix(.5, 1., ao); reflectedLight.indirectDiffuse *= ao;
-        reflectedLight.indirectDiffuse += diffuseColor.rgb * ao * (warm * (lm.r * mix(.55, 1.15, up) + lmL * lm.a) + moonC * lm.b * mix(.5, 1., up));
-        if (n_.y > .5 && vLW.y < 1.3) reflectedLight.indirectDiffuse += (diffuseColor.rgb * 1.5 + .05) * moonC * texture2D(lmP, vLW.xz / lmS).r * 1.5; }`); };
+        reflectedLight.indirectDiffuse += diffuseColor.rgb * ao * rel * (warm * (lm.r * mix(.55, 1.15, up) + lmL * lm.a) + moonC * lm.b * mix(.5, 1., up));
+        if (n_.y > .5 && vLW.y < 1.3) reflectedLight.indirectDiffuse += (diffuseColor.rgb * 1.5 + .05) * moonC * texture2D(lmP, vLW.xz / lmS).r * 1.5 * rel; }`); };
   m.customProgramCacheKey = () => 'lit'; return m; };
 const M_ = (o) => lit(new THREE.MeshStandardMaterial(Object.assign({ roughness: .95, metalness: 0 }, o)));
 const B_ = (c, fog) => new THREE.MeshBasicMaterial({ color: c, fog: fog !== false });
@@ -683,9 +703,11 @@ const cyl = (rt, rb, h, mat, x, y, z) => put(new THREE.Mesh(new THREE.CylinderGe
 const sph = (r, mat, x, y, z) => put(new THREE.Mesh(new THREE.SphereGeometry(r, 12, 9), mat), x, y, z);
 const box = (w, h, d, mat, x, y, z) => put(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat), x, y, z);
 const wallMat = M_({ map: wallTex }), wall2Mat = M_({ map: wallTex }), floorMat = M_({ map: floorTex }), ceilMat = M_({ color: 0x24221f });
-imgInto(wallTex, 'img/wall.jpg'); imgInto(floorTex, 'img/floor.jpg'); imgInto(doorTex, 'img/door.jpg');
-const ceilTex = rpt(imgTex('img/ceil.jpg', tx => { ceilMat.map = tx; ceilMat.needsUpdate = true; applyTheme(LV); }));
-rpt(imgTex('img/wall2.jpg', tx => { wall2Mat.map = tx; wall2Mat.color.setHex(0xd8d8d8); wall2Mat.needsUpdate = true; }));
+imgInto(wallTex, 'img/wall.jpg'); imgInto(floorTex, 'img/floor.jpg', () => { if (!REL) return; const k = relief(floorTex.image, 9, .24); k.n.repeat = k.r.repeat = floorTex.repeat; emboss(floorMat, k, 1); });
+let doorRel = null; const doorM = c => { const m = M_({ map: doorTex, color: c }); emboss(m, doorRel, 1); return m; };
+imgInto(doorTex, 'img/door.jpg', () => { if (!REL) return; doorRel = relief(doorTex.image, 4, .5); world.traverse(o => { if (o.isMesh && o.material.map === doorTex) emboss(o.material, doorRel, 1); }); });
+const ceilTex = rpt(imgTex('img/ceil.jpg', tx => { ceilMat.map = tx; ceilMat.needsUpdate = true; if (REL) { const k = relief(tx.image, 5, .8); k.n.repeat = k.r.repeat = tx.repeat; emboss(ceilMat, k, .9); } applyTheme(LV); }));
+rpt(imgTex('img/wall2.jpg', tx => { wall2Mat.map = tx; wall2Mat.color.setHex(0xd8d8d8); wall2Mat.needsUpdate = true; if (REL) emboss(wall2Mat, relief(tx.image, 5, .55), 1.2); }));
 const PIC = [1, 2, 3, 4].map(i => imgTex('img/pic' + i + '.jpg')), RUG = imgTex('img/rug.jpg');
 
 const amb = new THREE.AmbientLight(0x30343f, 0.55); scene.add(amb);
@@ -725,9 +747,17 @@ function drawTheme(T) { const c = document.createElement('canvas'), w = 512, h =
   if (wallImg.complete && wallImg.naturalWidth) { g.globalCompositeOperation = 'multiply'; g.globalAlpha = .5; g.drawImage(wallImg, 0, wy, w, h - wy); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
   for (let i = 0; i < 26; i++) { const x = r(0, w), y = r(0, h), rr = r(20, 90), gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, `rgba(25,18,10,${r(.08, .22)})`); gr.addColorStop(1, 'rgba(25,18,10,0)'); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }   // yumuşak lekeler
   for (let i = 0; i < 5; i++) { g.fillStyle = 'rgba(20,10,5,.22)'; g.fillRect(r(0, w), 0, r(2, 5), r(40, 200)); }   // akıntı lekeleri
-  const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 4; return tx; }
+  const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 4; if (REL) tx.userData.rel = wallRelief(T); return tx; }
+// Duvarın kabartması: kâğıdın altındaki sıva, desenin hafif izi, lambri çıtaları ve süpürgelik
+function wallRelief(T) { const w = 512, h = 512, wy = h * .7, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#b4b4b4'; g.fillRect(0, 0, w, h);
+  if (T.pat === 'blocks') { g.fillStyle = '#4a4a4a'; for (let y = 0; y < h; y += 64) { g.fillRect(0, y, w, 4); for (let x = (y / 64) % 2 ? 0 : 64; x < w; x += 128) g.fillRect(x, y, 4, 64); } }
+  if (T.pat === 'stripe') { g.fillStyle = '#c4c4c4'; for (let x = 0; x < w; x += 64) g.fillRect(x, 0, 22, wy); }
+  if (wallImg.complete && wallImg.naturalWidth) { g.globalCompositeOperation = 'multiply'; g.drawImage(wallImg, 0, 0, w, h); g.globalCompositeOperation = 'source-over'; }
+  g.fillStyle = '#8e8e8e'; g.fillRect(0, wy, w, h - wy); g.filter = 'blur(1.5px)'; for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${i % 2 ? '60,60,60' : '190,190,190'},.10)`; g.fillRect(Math.random() * w, wy + Math.random() * (h - wy), 1.5, 20 + Math.random() * 90); }
+  for (let x = 0; x < w; x += 128) { g.strokeStyle = '#3a3a3a'; g.lineWidth = 5; g.strokeRect(x + 14, wy + 20, 100, h - wy - 54); g.strokeStyle = '#d0d0d0'; g.lineWidth = 3; g.strokeRect(x + 20, wy + 26, 88, h - wy - 66); }
+  g.fillStyle = '#ececec'; g.fillRect(0, wy - 2, w, 9); g.fillStyle = '#dcdcdc'; g.fillRect(0, h - 22, w, 24); g.filter = 'none'; return relief(c, 6, T.pat === 'blocks' ? .7 : .5); }
 function applyTheme(n) { const T = THEMES[n] || THEMES[0]; if (!themeTx[n]) themeTx[n] = drawTheme(T);
-  wallMat.map = themeTx[n]; wallMat.roughness = .8; floorMat.roughness = .62; wallMat.color.setHex(T.wall); wallMat.needsUpdate = true; floorMat.color.setHex(T.floor); ceilMat.color.setHex(ceilMat.map ? 0x5e5a54 : 0x24221f).multiply(new THREE.Color(T.ceil));
+  wallMat.map = themeTx[n]; if (themeTx[n].userData.rel) emboss(wallMat, themeTx[n].userData.rel, .55); else wallMat.roughness = .8; if (!floorMat.roughnessMap) floorMat.roughness = .62; wallMat.color.setHex(T.wall); wallMat.needsUpdate = true; floorMat.color.setHex(T.floor); ceilMat.color.setHex(ceilMat.map ? 0x5e5a54 : 0x24221f).multiply(new THREE.Color(T.ceil));
   amb.color.setHex(T.amb); scene.fog.color.setHex(T.fog); scene.background.setHex(T.fog); BASEFOG = T.dens || .075; if (view === 'play' && scene.fog.density > .06) scene.fog.density = BASEFOG; }
 let BASEFOG = .075; wallImg.onload = () => { themeTx = []; if (LEVEL) applyTheme(LV); }; wallImg.src = 'img/wall.jpg';
 const flash = new THREE.SpotLight(0xfff0d2, 1.7, 24, 0.52, 0.55, 1.1);
@@ -750,7 +780,6 @@ function modeUI() { document.querySelectorAll('.modeRows').forEach(el => { el.in
     const l = document.createElement('div'); l.className = 'lab'; l.textContent = t(lab); el.appendChild(l);
     const r = document.createElement('div'); r.className = 'row'; opts.forEach((o, i) => { const b = document.createElement('button'); b.className = 'ghost sm'; b.textContent = t(o); b.setAttribute('aria-pressed', MODE[k] === i ? 'true' : 'false'); b.onclick = () => setMode(k, i); r.appendChild(b); }); el.appendChild(r);
     if (k === 'b' || k === 's') return; const d = document.createElement('p'); d.textContent = t(opts[MODE[k]] + 'x'); el.appendChild(d); }); }); }
-const QS = location.search, HQ = /[?&]hq/.test(QS), LQ = /[?&]lq/.test(QS), COARSE = matchMedia('(pointer:coarse)').matches;
 const PFX = (() => {
   const rt = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: true, samples: COARSE ? 2 : 4 });
   const U = { tD: { value: rt.texture }, uT: { value: 0 }, uFear: { value: 0 }, uHp: { value: 1 }, uKick: { value: 0 }, uRes: { value: new THREE.Vector2(4, 4) }, uB: { value: 1 }, tB: { value: null } };
@@ -1028,7 +1057,7 @@ function addLamp(cx, cz) { const c = cellC(cx, cz); const l = new THREE.PointLig
 function makeDoor(cx, cz, lock) {
   const alongX = isWall(cx - 1, cz) && isWall(cx + 1, cz), c = cellC(cx, cz), pivot = new THREE.Group(); let base = 0, mesh;
   if (lock === 'secret') { mesh = new THREE.Mesh(new THREE.BoxGeometry(CS * .94, WH, CS), M_({ map: wallTex, color: 0xcfc6c0 })); pivot.position.set(c.x, WH / 2, c.z); }
-  else { mesh = new THREE.Mesh(new THREE.BoxGeometry(CS, WH, .14), M_({ map: doorTex, color: lock === 'exit' ? 0x8a8f99 : lock === 'key' ? 0xb08a7a : lock === 'bar' ? 0x6f7f8f : (THEMES[LV] || THEMES[0]).door })); mesh.position.x = CS / 2;
+  else { mesh = new THREE.Mesh(new THREE.BoxGeometry(CS, WH, .14), doorM(lock === 'exit' ? 0x8a8f99 : lock === 'key' ? 0xb08a7a : lock === 'bar' ? 0x6f7f8f : (THEMES[LV] || THEMES[0]).door)); mesh.position.x = CS / 2;
     if (alongX) pivot.position.set(c.x - CS / 2, WH / 2, c.z); else { pivot.position.set(c.x, WH / 2, c.z - CS / 2); base = -Math.PI / 2; } }
   pivot.add(mesh); pivot.rotation.y = base; world.add(pivot);
   const d = { kind: 'door', cx, cz, x: c.x, z: c.z, open: false, lock: lock || null, unlocked: false, pivot, base, ang: 0 };
