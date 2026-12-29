@@ -51,7 +51,7 @@ body{background:var(--soot);color:var(--bone);font-family:var(--body);overflow:h
 #obj{top:calc(14px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));max-width:min(340px,60vw);line-height:1.45;text-shadow:0 1px 3px #000}
 #obj b{color:var(--lamp);font-weight:600}
 #noiseBox{top:calc(14px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));width:130px;text-align:right}
-#timer{top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);font-family:var(--display);font-weight:600;font-size:34px;color:var(--lamp);font-variant-numeric:tabular-nums;text-shadow:0 0 12px #000}
+#timer{top:calc(44px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);font-family:var(--display);font-weight:600;font-size:34px;color:var(--lamp);font-variant-numeric:tabular-nums;text-shadow:0 0 12px #000}
 .bar{height:5px;background:rgba(255,255,255,.1);margin-top:5px;overflow:hidden}
 .bar i{display:block;height:100%;width:100%;background:var(--bone);transition:width .15s}
 #vitals{bottom:calc(14px + env(safe-area-inset-bottom,0px));left:max(16px,env(safe-area-inset-left,0px));width:170px;display:flex;flex-direction:column;gap:8px}
@@ -184,7 +184,7 @@ body.touch #tc{display:block}
 #tbPause{right:calc(16px + env(safe-area-inset-right,0px))}#tbJournal{right:calc(72px + env(safe-area-inset-right,0px))}#tbMap{right:calc(128px + env(safe-area-inset-right,0px))}#tbBat{right:calc(184px + env(safe-area-inset-right,0px))}
 body.touch{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* telefonda çanta yazısı düğmelerin altında kalmasın: solda, can çubuklarının yanında tek akış; II varken ayrıca MENÜ düğmesi yok (sayacın üstüne biniyordu) */
-body.touch #inv{left:calc(152px + env(safe-area-inset-left,0px));right:calc(256px + env(safe-area-inset-right,0px));text-align:left;font-size:12px;line-height:1.4}body.touch .lab{font-size:11px}body.touch #btnMenu{display:none}body.touch #obj{max-width:min(340px,calc(50vw - 76px))}
+body.touch #inv{left:calc(152px + env(safe-area-inset-left,0px));right:calc(256px + env(safe-area-inset-right,0px));text-align:left;font-size:12px;line-height:1.4}body.touch .lab{font-size:11px}body.touch #btnMenu{display:none}body.touch #timer{top:calc(10px + env(safe-area-inset-top,0px))}body.touch #obj{max-width:min(340px,calc(50vw - 76px))}
 body.touch #vitals{width:120px}
 .modeRows{display:flex;flex-direction:column;align-items:center;gap:6px}.modeRows .lab{margin-top:8px}.modeRows .row{justify-content:center;gap:6px;flex-wrap:wrap}#pause .modeRows p{display:none}#pause .modeRows{gap:4px}#pause .card{max-height:calc(100vh - 24px);overflow-y:auto}#modeScr .card{background:rgba(8,7,9,.94)}.modeRows p{font-size:12px;line-height:1.4;color:var(--dust);margin:2px 0 4px;text-align:center;max-width:380px;min-height:34px}
 .touch #toast{max-width:max(260px,calc(100vw - 440px));font-size:16px}body.touch #prompt{top:calc(50% - 40px);font-size:14px}
