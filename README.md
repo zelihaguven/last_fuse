@@ -58,11 +58,10 @@ The opening narration loads from `audio/intro/`; character lines load from `audi
 
 ## Audio files
 
-Everything you hear is in `audio/`:
+The recorded voices are in `audio/`. Every sound effect and ambience layer is synthesised live with Web Audio, so it has no file:
 
 - `audio/vo/tr`, `audio/vo/en`: character lines (mp3), used by the game
 - `audio/intro/tr`, `audio/intro/en`: the opening narration (mp3), used by the game
-- `audio/sfx`: every sound effect and ambience layer rendered to WAV. In the game these are synthesised live with Web Audio, so the files are a reference export
 
 ## Development
 
