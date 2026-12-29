@@ -925,9 +925,12 @@ loadFatih('models/fatih.glb');
 // Blender'da hazırlanan iskeletli modeller: Idle, Walk, Run, Sit (büzülmüş), Scared, Wave, Hit, Death, Interact.
 // Model yüklenene kadar (ya da yüklenemezse) eski resimli karakterler görünür.
 const CH3 = {}, CH3_IDS = ['ilgin', 'iclal', 'zehra', 'irem', 'sister'], ch3Users = new Set();
-function loadCh3() { if (!THREE.GLTFLoader || !THREE.SkeletonUtils) return; const L = new THREE.GLTFLoader();
-  CH3_IDS.forEach(id => L.load('models/ch/' + id + '.glb', g => { g.scene.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; o.receiveShadow = false; o.userData.noCast = true; const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(m => { if (m.color && !m.userData.srgb) { m.color.convertLinearToSRGB(); m.userData.srgb = 1; m.roughness = .9; m.metalness = 0; } }); } });
-    g.scene.updateMatrixWorld(true); let hy = 0; g.scene.traverse(o => { if (o.isBone && /^Head/.test(o.name)) { const v = new THREE.Vector3(); o.getWorldPosition(v); hy = Math.max(hy, v.y); } }); CH3[id] = { g, h: hy > .5 && hy < 3 ? hy * 1.12 : 1.75 }; sprs.forEach(x => { if (x.userData.sk === id) setSpr(x, id); }); }, undefined, () => {})); }
+// Her model kendi evine gelince iner (her biri 1,1 MB). Sayfa yüklenene kadar istenenler sırada bekler.
+const ch3Want = new Set(); let ch3Ready = false;
+function ch3Need(...ids) { ids.forEach(id => { if (CH3_IDS.includes(id) && !ch3Want.has(id)) { ch3Want.add(id); if (ch3Ready) loadCh3(id); } }); }
+function loadCh3(id) { if (!THREE.GLTFLoader || !THREE.SkeletonUtils) return; const L = new THREE.GLTFLoader();
+  L.load('models/ch/' + id + '.glb', g => { g.scene.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; o.receiveShadow = false; o.userData.noCast = true; const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(m => { if (m.color && !m.userData.srgb) { m.color.convertLinearToSRGB(); m.userData.srgb = 1; m.roughness = .9; m.metalness = 0; } }); } });
+    g.scene.updateMatrixWorld(true); let hy = 0; g.scene.traverse(o => { if (o.isBone && /^Head/.test(o.name)) { const v = new THREE.Vector3(); o.getWorldPosition(v); hy = Math.max(hy, v.y); } }); CH3[id] = { g, h: hy > .5 && hy < 3 ? hy * 1.12 : 1.75 }; sprs.forEach(x => { if (x.userData.sk === id) setSpr(x, id); }); }, undefined, () => { ch3Want.delete(id); }); }
 function ch3Show(g, k) { const u = g.userData, C = CH3[k]; if (!C) return false;
   if (u.c3 && u.c3k !== k) { g.remove(u.c3.root); u.c3 = null; }
   if (!u.c3) { const root = THREE.SkeletonUtils.clone(C.g.scene), wrap = new THREE.Group(); wrap.add(root); const sc = (u.sh || 1.9) * .93 / C.h; wrap.scale.setScalar(sc); g.add(wrap);
@@ -961,7 +964,7 @@ let leoTex = null;
 function leopard() { if (leoTex) return leoTex; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#c9963c'; g.fillRect(0, 0, 128, 128);
   for (let i = 0; i < 46; i++) { const x = Math.random() * 128, y = Math.random() * 128, r = 4 + Math.random() * 5; g.fillStyle = '#8a5a1c'; g.beginPath(); g.ellipse(x, y, r, r * .8, Math.random() * 3, 0, 7); g.fill(); g.strokeStyle = '#17100a'; g.lineWidth = 2.6; for (let k = 0; k < 3; k++) { const a = Math.random() * 6.3; g.beginPath(); g.ellipse(x, y, r + 1, r * .8 + 1, 0, a, a + 1.3); g.stroke(); } }
   leoTex = new THREE.CanvasTexture(c); leoTex.wrapS = leoTex.wrapT = THREE.RepeatWrapping; leoTex.repeat.set(3, 2); return leoTex; }
-function styleS(id, mesh) { mesh = mesh || S.mesh; const sv = SURV[id], d = mesh.userData.dress; if (mesh.userData.ex) mesh.remove(mesh.userData.ex); const ex = new THREE.Group(); mesh.userData.ex = ex; mesh.add(ex);
+function styleS(id, mesh) { ch3Need(id, id === 'irem' && 'sister'); mesh = mesh || S.mesh; const sv = SURV[id], d = mesh.userData.dress; if (mesh.userData.ex) mesh.remove(mesh.userData.ex); const ex = new THREE.Group(); mesh.userData.ex = ex; mesh.add(ex);
   d.map = id === 'iclal' ? leopard() : null; d.color.setHex(id === 'iclal' ? 0xffffff : sv.dress); d.needsUpdate = true; mesh.scale.setScalar(sv.scale || .92);
   if (id === 'ilgin') { const h = M_({ color: 0x2b1a10 }); for (let i = 0; i < 54; i++) { const a = Math.random() * Math.PI * 2, up = Math.random(), back = Math.cos(a) < .35; if (!back && up < .55) continue; const y = 1.92 - up * .62, r = .15 + (1 - Math.abs(up - .5)) * .05; ex.add(sph(.045 + Math.random() * .025, h, Math.sin(a) * r, y, -Math.cos(a) * r * (up < .45 ? 1 : .8) - .02)); } }
   if (id === 'zehra') { const fr = M_({ color: 0x1a1512 }), cd = M_({ color: 0x8a3a32 }); for (const sx of [-.047, .047]) { const r = new THREE.Mesh(new THREE.TorusGeometry(.032, .006, 5, 14), fr); r.position.set(sx, 1.775, .128); ex.add(r); } ex.add(box(.03, .006, .006, fr, 0, 1.778, .13), sph(.075, M_({ color: 0x17120f }), 0, 1.93, -.1), box(.3, .34, .22, cd, 0, 1.4, 0), box(.13, .18, .03, M_({ color: 0x2a4a6a }), .2, 1.05, .08)); }
@@ -1050,7 +1053,7 @@ function shuffleMap(rows, L) { const g = rows.map(r => r.split('')), Hh = g.leng
     let best = null, bs = -1; for (let n = 0; n < 40; n++) { const pp = pool.slice().sort(() => Math.random() - .5).slice(0, its.length), fi = its.indexOf('f'), ki = its.indexOf('k'), sc = Math.min(fi < 0 ? 99 : far(pp[fi], fb) - 4, ki < 0 ? 99 : far(pp[ki], kd)); if (sc > bs) { bs = sc; best = pp; } if (sc >= 7) break; }
     r.spots.forEach(([x, z]) => g[z][x] = '.'); its.forEach((ch, k) => g[best[k][1]][best[k][0]] = ch); }
   return g.map(r => r.join('')); }
-function buildLevel(n, shuf) {
+function buildLevel(n, shuf) { if (n > 3) ch3Need(...CH3_IDS);
   LV = n; LEVEL = LEVELS[n]; MAP = shuf ? shuffleMap(LEVEL.map, LEVEL) : LEVEL.map; H = MAP.length; W = MAP[0].length; grid = MAP.map(r => r.split(''));
   // ilk yardım çantası: evde en fazla 3 tane; fazlası rastgele seçilip kaldırılır
   { const md = []; grid.forEach((r, z) => r.forEach((ch, x) => { if (ch === 'm') md.push([x, z]); })); if (md.length > MEDMAX) { md.sort(() => Math.random() - .5).slice(MEDMAX).forEach(([x, z]) => grid[z][x] = '.'); MAP = grid.map(r => r.join('')); } }
@@ -1832,7 +1835,7 @@ $('noteClose').onclick = closeModal; $('kpClose').onclick = closeModal; $('gmapC
 const introC = {};
 function introClip(i) { const k = lang + '/line' + (i + 1); if (!introC[k]) { introC[k] = new Audio('audio/intro/' + k + '.mp3'); introC[k].preload = 'auto'; } return introC[k]; }
 // Önce sayfa ve anlatı, sonra 5,6 MB'lık karakter modelleri: yavaş ağda modeller bütün bağlantıları tutup anlatıyı susturuyordu.
-introClip(0); addEventListener('load', () => setTimeout(loadCh3, 300));
+introClip(0); addEventListener('load', () => setTimeout(() => { ch3Ready = true; ch3Want.forEach(loadCh3); }, 300));
 let introI = 0, introA = null, introT = 0;
 function introStop() { clearTimeout(introT); if (introA) { introA.onended = null; try { introA.pause(); } catch (e) {} introA = null; } }
 // Giriş görselleri: her cümlenin arkasında boyalı bir sahne, yavaş yakınlaşır; iki katman arasında yumuşak geçiş
@@ -1933,7 +1936,7 @@ function galStep(d) { galI = (galI + d + GAL.length) % GAL.length; showGal(); }
 function galHouse(n) { scReset(); buildLevel(n); drawMap(); showGal(); }
 LEVELS.slice(0, 4).forEach((_, i) => { const b = document.createElement('button'); b.className = 'ghost'; b.onclick = () => galHouse(i); $('galH').appendChild(b); });
 function galClose() { scReset(); if (LV) buildLevel(0); S.mesh.rotation.y = 0; state = 'menu'; $('gal').hidden = true; $('mapWrap').hidden = true; $('start').hidden = false; gM.visible = gE.visible = gI.visible = false; setView('ext'); }
-function galOpen(i) { if (!AC) initAudio(); galI = i; state = 'gallery'; $('start').hidden = true; $('gal').hidden = false; drawMap(); showGal(); }
+function galOpen(i) { ch3Need(...CH3_IDS); if (!AC) initAudio(); galI = i; state = 'gallery'; $('start').hidden = true; $('gal').hidden = false; drawMap(); showGal(); }
 $('btnGal').onclick = () => galOpen(SC.length); $('btnScn').onclick = () => galOpen(0);
 $('galPrev').onclick = () => galStep(-1); $('galNext').onclick = () => galStep(1); $('galBack').onclick = galClose;
 function extCam(now) { const a = RM ? .5 : now / 9000; camera.position.set(EX.x + Math.sin(a) * 9, 2.4, EX.z - 27 + Math.cos(a) * 2); camera.lookAt(EX.x, 4.3, EX.z); }
