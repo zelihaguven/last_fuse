@@ -305,10 +305,9 @@ body.touch button.sm{min-height:40px;min-width:44px;font-size:12px}
   <button id="galBack" data-t="back"></button>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="lib/GLTFLoader.js"></script>
-<script src="lib/SkeletonUtils.js"></script>
-<script>
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+<script type="module">
+const THREE = await Promise.all([import('three'), import('./lib/GLTFLoader.js'), import('./lib/SkeletonUtils.js')]).then(([core, gltf, skel]) => ({ ...core, GLTFLoader: gltf.GLTFLoader, SkeletonUtils: skel })).catch(() => null);
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -549,7 +548,7 @@ function setLang(l) { lang = l; try { localStorage.setItem('ke_lang', l); } catc
 $('lgTR').onclick = () => setLang('tr'); $('lgEN').onclick = () => setLang('en');
 // Oyun açılamıyorsa: çalışmayan düğmeler gizlenir, nedeni ana ekranda yazar.
 const dead = k => { const p = document.createElement('p'); p.dataset.t = k; p.style.cssText = 'position:absolute;left:0;right:0;top:46%;padding:0 24px;text-align:center;font-size:20px;max-width:none'; $('start').appendChild(p); $('start').querySelector('.lfMenu').hidden = $('lgMode').hidden = true; applyLang(); };
-if (!window.THREE) return dead('loadErr');
+if (!THREE) return dead('loadErr');
 
 /* ---------- Harita / Map ---------- */
 const CS = 3, WH = 3.2;
@@ -608,7 +607,14 @@ const COOL = [40, 32, 24, 16];           // GDD 5.6: 75/60/45/30 s; kısa protot
 const cool = () => COOL[G.str] * DIFF.cd;
 
 /* ---------- Sahne / Scene ---------- */
-let renderer; try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { return dead('glErr'); }
+// Oyunun ışıkları ve renkleri three.js'in eski hesabıyla (r128) ayarlandı. Yeni sürümde aynı görünsün diye renk çevirisi kapalı,
+// ışığın uzaklıkla sönmesi ve gücü eski formülle.
+THREE.ColorManagement.enabled = false;
+{ const C = THREE.ShaderChunk, k = 'lights_pars_begin', swap = (a, b) => { if (!C[k].includes(a)) console.warn('ışık formülü bulunamadı: ' + a); C[k] = C[k].replace(a, b); };
+  swap('float distanceFalloff = 1.0 / max( pow( lightDistance, decayExponent ), 0.01 );', 'if ( cutoffDistance > 0.0 && decayExponent > 0.0 ) return pow( saturate( 1.0 - lightDistance / cutoffDistance ), decayExponent );\n\tfloat distanceFalloff = 1.0;');
+  swap('vec3 irradiance = ambientLightColor;', 'vec3 irradiance = ambientLightColor * PI;'); swap('light.color = directionalLight.color;', 'light.color = directionalLight.color * PI;');
+  swap('light.color = pointLight.color;', 'light.color = pointLight.color * PI;'); swap('light.color = spotLight.color * spotAttenuation;', 'light.color = spotLight.color * spotAttenuation * PI;'); }
+let renderer; try { renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; } catch (e) { return dead('glErr'); }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 const cv = renderer.domElement; cv.tabIndex = 0;
 $('stage').appendChild(cv);
@@ -648,7 +654,7 @@ const doorTex = tex(128, 256, (g, w, h) => {
 // Görseller (img/): yüklenince elle çizilen dokuların yerini alır; yüklenmezse eski çizimler kalır.
 const TL = new THREE.TextureLoader();
 function imgTex(url, cb) { return TL.load(url, tx => { tx.ok = true; if (cb) cb(tx); }, undefined, () => {}); }
-function imgInto(tx, url, cb) { TL.load(url, n => { tx.image = n.image; tx.needsUpdate = true; if (cb) cb(); }, undefined, () => {}); }
+function imgInto(tx, url, cb) { TL.load(url, n => { tx.dispose(); tx.image = n.image; tx.needsUpdate = true; if (cb) cb(); }, undefined, () => {}); }
 const rpt = tx => { tx.wrapS = tx.wrapT = THREE.RepeatWrapping; return tx; };
 // Işık haritası: her ev kurulurken mum, lamba, ay ışığı ve köşe gölgesi üstten görünen küçük bir dokuya yazılır (bakeLight).
 // Bütün yüzeyler oradan okur; ek ışık kaynağı olmadığı için ucuzdur. r: mum, g: açıklık (köşe gölgesi), b: ay, a: tavan lambası; lmP: pencerenin yerdeki izi.
@@ -746,8 +752,7 @@ function modeUI() { document.querySelectorAll('.modeRows').forEach(el => { el.in
     if (k === 'b' || k === 's') return; const d = document.createElement('p'); d.textContent = t(opts[MODE[k]] + 'x'); el.appendChild(d); }); }); }
 const QS = location.search, HQ = /[?&]hq/.test(QS), LQ = /[?&]lq/.test(QS), COARSE = matchMedia('(pointer:coarse)').matches;
 const PFX = (() => {
-  const gl2 = renderer.capabilities.isWebGL2, RT = gl2 && THREE.WebGLMultisampleRenderTarget ? THREE.WebGLMultisampleRenderTarget : THREE.WebGLRenderTarget;
-  const rt = new RT(4, 4, { depthBuffer: true }); if (rt.samples !== undefined) rt.samples = COARSE ? 2 : 4;
+  const rt = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: true, samples: COARSE ? 2 : 4 });
   const U = { tD: { value: rt.texture }, uT: { value: 0 }, uFear: { value: 0 }, uHp: { value: 1 }, uKick: { value: 0 }, uRes: { value: new THREE.Vector2(4, 4) }, uB: { value: 1 }, tB: { value: null } };
   // Işıma: parlak yerler ekranın altıda biri boyunda bulanık bir dokuya bir kez yazılır, son geçiş oradan tek örnek okur
   const rb = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false }); U.tB.value = rb.texture;
@@ -921,8 +926,8 @@ function fatBuild(pos, uv, idx, img) { const n = pos.length / 3, P = new Float32
     w.forEach(([bi, v], k) => { si[i * 4 + k] = bi; sw[i * 4 + k] = v / s; }); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
   geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); geo.computeVertexNormals();
-  const tx = new THREE.Texture(img); tx.flipY = false; tx.encoding = THREE.sRGBEncoding; tx.needsUpdate = true;
-  return { geo, mat: new THREE.MeshStandardMaterial({ map: tx, roughness: 1, metalness: 0, skinning: true }) }; }
+  const tx = new THREE.Texture(img); tx.flipY = false; tx.colorSpace = THREE.SRGBColorSpace; tx.needsUpdate = true;
+  return { geo, mat: new THREE.MeshStandardMaterial({ map: tx, roughness: 1, metalness: 0 }) }; }
 function loadFatih(url) { fetch(url).then(r => r.ok ? r.arrayBuffer() : null).then(ab => { if (!ab) return; const dv = new DataView(ab), jl = dv.getUint32(12, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 20, jl))), b0 = 20 + jl + 8;
   const view = i => { const v = J.bufferViews[i]; return [b0 + (v.byteOffset || 0), v.byteLength]; }, acc = (i, T, k) => { const a = J.accessors[i], [o] = view(a.bufferView); return new T(ab.slice(o, o + a.count * k * T.BYTES_PER_ELEMENT)); };
   const pr = J.meshes[0].primitives[0], [io, il] = view(J.images[0].bufferView), img = new Image();
@@ -1910,7 +1915,7 @@ $('noteClose').onclick = closeModal; $('kpClose').onclick = closeModal; $('gmapC
 const introC = {};
 function introClip(i) { const k = lang + '/line' + (i + 1); if (!introC[k]) { introC[k] = new Audio('audio/intro/' + k + '.mp3'); introC[k].preload = 'auto'; } return introC[k]; }
 // Önce sayfa ve anlatı, sonra 5,6 MB'lık karakter modelleri: yavaş ağda modeller bütün bağlantıları tutup anlatıyı susturuyordu.
-introClip(0); addEventListener('load', () => setTimeout(() => { ch3Ready = true; ch3Want.forEach(loadCh3); }, 300));
+introClip(0); { const go = () => setTimeout(() => { ch3Ready = true; ch3Want.forEach(loadCh3); }, 300); if (document.readyState === 'complete') go(); else addEventListener('load', go); }
 let introI = 0, introA = null, introT = 0;
 function introStop() { clearTimeout(introT); if (introA) { introA.onended = null; try { introA.pause(); } catch (e) {} introA = null; } }
 // Giriş görselleri: her cümlenin arkasında boyalı bir sahne, yavaş yakınlaşır; iki katman arasında yumuşak geçiş
