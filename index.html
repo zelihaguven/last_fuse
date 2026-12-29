@@ -721,7 +721,7 @@ function drawTheme(T) { const c = document.createElement('canvas'), w = 512, h =
   for (let i = 0; i < 5; i++) { g.fillStyle = 'rgba(20,10,5,.22)'; g.fillRect(r(0, w), 0, r(2, 5), r(40, 200)); }   // akıntı lekeleri
   const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 4; return tx; }
 function applyTheme(n) { const T = THEMES[n] || THEMES[0]; if (!themeTx[n]) themeTx[n] = drawTheme(T);
-  wallMat.map = themeTx[n]; if (!COARSE) { wallMat.bumpMap = themeTx[n]; wallMat.bumpScale = .02; floorMat.bumpMap = floorTex; floorMat.bumpScale = .03; } wallMat.roughness = .8; floorMat.roughness = .62; wallMat.color.setHex(T.wall); wallMat.needsUpdate = true; floorMat.color.setHex(T.floor); ceilMat.color.setHex(ceilMat.map ? 0x5e5a54 : 0x24221f).multiply(new THREE.Color(T.ceil));
+  wallMat.map = themeTx[n]; wallMat.roughness = .8; floorMat.roughness = .62; wallMat.color.setHex(T.wall); wallMat.needsUpdate = true; floorMat.color.setHex(T.floor); ceilMat.color.setHex(ceilMat.map ? 0x5e5a54 : 0x24221f).multiply(new THREE.Color(T.ceil));
   amb.color.setHex(T.amb); scene.fog.color.setHex(T.fog); scene.background.setHex(T.fog); BASEFOG = T.dens || .075; if (view === 'play' && scene.fog.density > .06) scene.fog.density = BASEFOG; }
 let BASEFOG = .075; wallImg.onload = () => { themeTx = []; if (LEVEL) applyTheme(LV); }; wallImg.src = 'img/wall.jpg';
 const flash = new THREE.SpotLight(0xfff0d2, 1.7, 24, 0.52, 0.55, 1.1);
@@ -747,7 +747,7 @@ function modeUI() { document.querySelectorAll('.modeRows').forEach(el => { el.in
 const QS = location.search, HQ = /[?&]hq/.test(QS), LQ = /[?&]lq/.test(QS), COARSE = matchMedia('(pointer:coarse)').matches;
 const PFX = (() => {
   const gl2 = renderer.capabilities.isWebGL2, RT = gl2 && THREE.WebGLMultisampleRenderTarget ? THREE.WebGLMultisampleRenderTarget : THREE.WebGLRenderTarget;
-  const rt = new RT(4, 4, { depthBuffer: true, type: gl2 && !COARSE && renderer.extensions.has('EXT_color_buffer_float') ? THREE.HalfFloatType : THREE.UnsignedByteType }); if (rt.samples !== undefined) rt.samples = COARSE ? 2 : 4;
+  const rt = new RT(4, 4, { depthBuffer: true }); if (rt.samples !== undefined) rt.samples = COARSE ? 2 : 4;
   const U = { tD: { value: rt.texture }, uT: { value: 0 }, uFear: { value: 0 }, uHp: { value: 1 }, uKick: { value: 0 }, uRes: { value: new THREE.Vector2(4, 4) }, uB: { value: 1 }, tB: { value: null } };
   // Işıma: parlak yerler ekranın altıda biri boyunda bulanık bir dokuya bir kez yazılır, son geçiş oradan tek örnek okur
   const rb = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false }); U.tB.value = rb.texture;
