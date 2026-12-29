@@ -1906,7 +1906,7 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 let held = []; document.addEventListener('visibilitychange', () => { if (document.hidden) { openMenu(); held = [voxCur, introA].filter(a => a && !a.paused); held.forEach(a => a.pause()); if (AC) AC.suspend(); } else { if (AC) AC.resume(); held.forEach(a => a.play().catch(() => {})); held = []; } });
 $('noteClose').onclick = closeModal; $('kpClose').onclick = closeModal; $('gmapClose').onclick = closeModal;
 // Açılış anlatısı: oyuna girmeden önce birkaç satırlık iç ses; tıkla/dokun ilerler, Geç atlar
-// Açılış seslendirmesi: Piper ile önceden üretilmiş kısa mp3'ler (TR: dfki, EN: kristin): audio/intro/. İlk cümle sayfa açılınca, sonrakiler sırası gelmeden yüklenir
+// Açılış seslendirmesi: Gemini ile önceden üretilmiş kısa mp3'ler (bkz. audio/VOICES.md): audio/intro/. İlk cümle sayfa açılınca, sonrakiler sırası gelmeden yüklenir
 const introC = {};
 function introClip(i) { const k = lang + '/line' + (i + 1); if (!introC[k]) { introC[k] = new Audio('audio/intro/' + k + '.mp3'); introC[k].preload = 'auto'; } return introC[k]; }
 // Önce sayfa ve anlatı, sonra 5,6 MB'lık karakter modelleri: yavaş ağda modeller bütün bağlantıları tutup anlatıyı susturuyordu.
