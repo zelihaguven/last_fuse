@@ -932,53 +932,31 @@ function makeMonster(eyes) {
     up.add(a); arms.push(a); }
   g.userData.arms = arms; g.visible = false; scene.add(g); fatUse(g, eyes); return g;   // oyun içindeki Fatih üç boyutlu modeldir; resim yalnızca ana ekranda kullanılır
 }
+// Çizimden yapılan modeller: karanlıkta yüz okunsun diye çizimin kendisi çok hafif ışır.
+const selfLit = (m, k) => { if (m.map) { m.emissiveMap = m.map; m.emissive.setHex(0xffffff); m.emissiveIntensity = k; } };
 // ---------- 3D Fatih (models/fatih.glb) ----------
-// Model dosyası iskeletsiz gelir; kemikleri ve ağırlıkları burada kuruyoruz. Yürüme, koşma, uzanma hareketleri koddan.
+// Model, ana ekrandaki Fatih çiziminden hacim verilerek yapıldı; iskeleti dosyadan gelir. Yürüme, koşma, uzanma hareketleri koddan.
 // Model yüklenemezse eski çizim Fatih görünmeye devam eder.
-let FAT = null; const fatUsers = [], FAT_H = 2.3;
-const FB = { // modelin kendi ölçüsünde (ayak 0, baş tepesi 1) kemik başları; son eleman ebeveyn
-  hips: [0, .50, 0, null], spine: [0, .61, 0, 'hips'], chest: [0, .73, 0, 'spine'], head: [-.02, .845, 0, 'chest'],
-  armL: [.112, .80, -.06, 'chest'], foreL: [.155, .60, -.005, 'armL'], armR: [-.118, .80, -.05, 'chest'], foreR: [-.158, .60, -.005, 'armR'],
-  legL: [.05, .47, 0, 'hips'], shinL: [.05, .255, 0, 'legL'], legR: [-.05, .47, 0, 'hips'], shinR: [-.05, .255, 0, 'legR'] };
-const FB_END = { hips: [0, .61, 0], spine: [0, .73, 0], chest: [0, .845, 0], head: [-.02, 1, 0], armL: FB.foreL, foreL: [.16, .34, .115], armR: FB.foreR, foreR: [-.16, .34, .112], legL: FB.shinL, shinL: [.05, .02, 0], legR: FB.shinR, shinR: [-.05, .02, 0] };
-const FB_N = Object.keys(FB);
-function fatOK(name, x, y, z) { // bu kemik bu noktayı etkileyebilir mi?
-  if (name === 'head') return y > .79;
-  if (name[0] === 'a' || name[0] === 'f') { const L = name.endsWith('L'); if (L ? x < .03 : x > -.03) return false; const s = L ? 'L' : 'R', d = Math.sqrt(Math.min(fatSeg([x, y, z], FB['arm' + s], FB['fore' + s], 1), fatSeg([x, y, z], FB['fore' + s], FB_END['fore' + s], 1))); return Math.max(0, Math.min(1, 1 - (d - .028) / .06)); }
-  if (name[0] === 'l' || name[0] === 's' && name !== 'spine') { if (y > .54) return false; const L = name.endsWith('L'); return y > .37 || (L ? x > 0 : x < 0); }
-  return 1; }
-function fatSeg(p, a, b, iso) { const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], ap = [p[0] - a[0], p[1] - a[1], p[2] - a[2]], l2 = ab[0] * ab[0] + ab[1] * ab[1] + ab[2] * ab[2]; let t = l2 ? (ap[0] * ab[0] + ap[1] * ab[1] + ap[2] * ab[2]) / l2 : 0; t = Math.max(0, Math.min(1, t));
-  const dx = ap[0] - ab[0] * t, dy = ap[1] - ab[1] * t, dz = (ap[2] - ab[2] * t) * (iso ? 1 : .6); return dx * dx + dy * dy + dz * dz; }
-function fatBuild(pos, uv, idx, img) { const n = pos.length / 3, P = new Float32Array(pos.length), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
-  for (let i = 0; i < n; i++) { const x = pos[i * 3], y = pos[i * 3 + 1] + .5, z = pos[i * 3 + 2]; P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z;
-    const w = FB_N.map((k, bi) => [bi, (+fatOK(k, x, y, z)) / Math.pow(fatSeg([x, y, z], FB[k], FB_END[k]) + 2e-4, 2)]).sort((a, b) => b[1] - a[1]).slice(0, 4); const s = w.reduce((a, b) => a + b[1], 0) || 1;
-    w.forEach(([bi, v], k) => { si[i * 4 + k] = bi; sw[i * 4 + k] = v / s; }); }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
-  geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); geo.computeVertexNormals();
-  const tx = new THREE.Texture(img); tx.flipY = false; tx.colorSpace = THREE.SRGBColorSpace; tx.needsUpdate = true;
-  return { geo, mat: new THREE.MeshStandardMaterial({ map: tx, roughness: 1, metalness: 0 }) }; }
-function loadFatih(url) { fetch(url).then(r => r.ok ? r.arrayBuffer() : null).then(ab => { if (!ab) return; const dv = new DataView(ab), jl = dv.getUint32(12, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 20, jl))), b0 = 20 + jl + 8;
-  const view = i => { const v = J.bufferViews[i]; return [b0 + (v.byteOffset || 0), v.byteLength]; }, acc = (i, T, k) => { const a = J.accessors[i], [o] = view(a.bufferView); return new T(ab.slice(o, o + a.count * k * T.BYTES_PER_ELEMENT)); };
-  const pr = J.meshes[0].primitives[0], [io, il] = view(J.images[0].bufferView), img = new Image();
-  img.onload = () => { FAT = fatBuild(acc(pr.attributes.POSITION, Float32Array, 3), acc(pr.attributes.TEXCOORD_0, Float32Array, 2), acc(pr.indices, Uint16Array, 1), img); fatUsers.forEach(fatAttach); };
-  img.src = URL.createObjectURL(new Blob([new Uint8Array(ab, io, il)], { type: J.images[0].mimeType || 'image/jpeg' })); }).catch(() => {}); }
+let FAT = null; const fatUsers = [], FAT_H = 2.3, FB_N = ['hips', 'spine', 'chest', 'head', 'armL', 'foreL', 'armR', 'foreR', 'legL', 'shinL', 'legR', 'shinR'];
+const FAT_EYES = [[-0.026, 0.0805, 0.0911], [0.013, 0.0895, 0.0929]];   // göz bebekleri, kafa kemiğine göre
+function loadFatih(url) { if (!THREE.GLTFLoader || !THREE.SkeletonUtils) return;
+  new THREE.GLTFLoader().load(url, g => { g.scene.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = true; selfLit(o.material, .1); } }); FAT = g.scene; fatUsers.forEach(fatAttach); }, undefined, () => {}); }
 function fatUse(g, eyes) { g.userData.fEyes = eyes; fatUsers.push(g); if (FAT) fatAttach(g); }
-function fatAttach(g) { if (g.userData.fat) return; const B = {}; FB_N.forEach(k => { const b = new THREE.Bone(), d = FB[k], p = d[3] ? FB[d[3]] : [0, 0, 0]; b.position.set(d[0] - p[0], d[1] - p[1], d[2] - p[2]); B[k] = b; if (d[3]) B[d[3]].add(b); });
-  const sm = new THREE.SkinnedMesh(FAT.geo, FAT.mat); sm.add(B.hips); sm.bind(new THREE.Skeleton(FB_N.map(k => B[k]))); sm.frustumCulled = false;
-  const wrap = new THREE.Group(); wrap.scale.setScalar(FAT_H); wrap.add(sm); g.children.forEach(c => c.visible = false); g.add(wrap);
-  if (g.userData.fEyes) for (const s of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.0026, 8, 6), new THREE.MeshBasicMaterial({ color: 0xc8a89a, fog: false })); e.position.set(-.02 + s * .021 - FB.head[0], .925 - FB.head[1], .06); B.head.add(e); }
-  g.userData.fat = { B, last: null, ph: Math.random() * 6, sp: 0 }; }
+function fatAttach(g) { if (g.userData.fat) return; const root = THREE.SkeletonUtils.clone(FAT), B = {}; FB_N.forEach(k => { B[k] = root.getObjectByName(k[0].toUpperCase() + k.slice(1)); });
+  const wrap = new THREE.Group(); wrap.scale.setScalar(FAT_H); wrap.add(root); g.children.forEach(c => c.visible = false); g.add(wrap);
+  if (g.userData.fEyes) for (const p of FAT_EYES) { const e = new THREE.Mesh(new THREE.SphereGeometry(.0026, 8, 6), new THREE.MeshBasicMaterial({ color: 0xe08a72, fog: false })); e.position.fromArray(p); B.head.add(e); }
+  g.userData.fat = { B, hy: B.hips.position.y, last: null, ph: Math.random() * 6, sp: 0 }; }
 function fatTick(dt, now) { for (const g of fatUsers) { const F = g.userData.fat; if (!F || !g.visible) { if (F) F.last = null; continue; } const B = F.B, p = g.position;
     let v = 0; if (F.last && dt > 0) v = Math.min(8, Math.hypot(p.x - F.last.x, p.z - F.last.z) / dt); F.last = { x: p.x, z: p.z }; F.sp += (v - F.sp) * Math.min(1, dt * 8);
     const sp = F.sp, run = Math.min(1, Math.max(0, (sp - 2.8) / 1.5)); F.ph += dt * (sp > .15 ? 2.2 + sp * 1.35 : 0);
     const arms = g.userData.arms || [], lift = arms.map(a => Math.max(0, -(a.rotation.x + .24)));
     const k = Math.min(1, sp / 2.5), sw = Math.sin(F.ph) * (.38 + .2 * run) * k;
     B.legL.rotation.x = sw; B.legR.rotation.x = -sw; B.shinL.rotation.x = Math.max(0, Math.sin(F.ph + 1.6)) * (.55 + .3 * run) * k; B.shinR.rotation.x = Math.max(0, Math.sin(F.ph + 1.6 + Math.PI)) * (.55 + .3 * run) * k;
-    B.hips.position.y = FB.hips[1] + Math.abs(Math.sin(F.ph)) * .012 * k; B.hips.rotation.y = Math.sin(F.ph) * .1 * k;
+    B.hips.position.y = F.hy + Math.abs(Math.sin(F.ph)) * .012 * k; B.hips.rotation.y = Math.sin(F.ph) * .1 * k;
     const lean = .08 + .14 * run + Math.min(1.1, Math.max(...lift, 0)) * .2; B.spine.rotation.x = lean * .6; B.chest.rotation.x = lean * .4; B.chest.rotation.y = -Math.sin(F.ph) * .12 * k;
     B.head.rotation.x = -.1 - Math.min(1.1, Math.max(...lift, 0)) * .12 + Math.sin(now * .0011) * .05; B.head.rotation.z = Math.sin(now * .0007) * .12;   // yavaş, yamuk kafa sallantısı
     [['armL', 'foreL', 0, 1], ['armR', 'foreR', 1, -1]].forEach(([a, f, i, s]) => { const l = lift[i] || 0, rx = arms[i] ? arms[i].rotation.x + .24 : 0;
-      B[a].rotation.x = -Math.min(l, 1.1) * .2 - sw * .55 * s + (l < .2 ? rx * .6 : 0) - .05; B[a].rotation.z = s * (.04 + l * .12); B[f].rotation.x = -.14 - Math.min(l, 1.1) * .3 + Math.sin(now * .002 + i) * .03; }); } }
+      B[a].rotation.x = -Math.min(l, 1.1) * .85 - sw * .55 * s + (l < .2 ? rx * .6 : 0) - .12; B[a].rotation.z = s * (.04 + l * .12); B[f].rotation.x = -.22 - Math.min(l, 1.1) * .35 + Math.sin(now * .002 + i) * .03; }); } }
 loadFatih('models/fatih.glb');
 // ---------- 3D karakterler (models/ch/<id>.glb) ----------
 // Blender'da hazırlanan iskeletli modeller: Idle, Walk, Run, Sit (büzülmüş), Scared, Wave, Hit, Death, Interact.
@@ -988,7 +966,7 @@ const CH3 = {}, CH3_IDS = ['ilgin', 'iclal', 'zehra', 'irem', 'sister'], ch3User
 const ch3Want = new Set(); let ch3Ready = false;
 function ch3Need(...ids) { ids.forEach(id => { if (CH3_IDS.includes(id) && !ch3Want.has(id)) { ch3Want.add(id); if (ch3Ready) loadCh3(id); } }); }
 function loadCh3(id) { if (!THREE.GLTFLoader || !THREE.SkeletonUtils) return; const L = new THREE.GLTFLoader();
-  L.load('models/ch/' + id + '.glb', g => { g.scene.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; o.receiveShadow = false; o.userData.noCast = true; const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(m => { if (m.color && !m.userData.srgb) { m.color.convertLinearToSRGB(); m.userData.srgb = 1; m.roughness = .9; m.metalness = 0; if (m.isMeshStandardMaterial) { m.color.multiplyScalar(.8); lit(m); } } }); } });
+  L.load('models/ch/' + id + '.glb', g => { g.scene.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; o.receiveShadow = false; o.userData.noCast = true; const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(m => { if (m.color && !m.userData.srgb) { m.color.convertLinearToSRGB(); m.userData.srgb = 1; m.roughness = .9; m.metalness = 0; if (m.isMeshStandardMaterial) { if (m.map) { selfLit(m, .12); m.color.setScalar(1.5); } else m.color.multiplyScalar(.8); lit(m); } } }); } });
     g.scene.updateMatrixWorld(true); let hy = 0; g.scene.traverse(o => { if (o.isBone && /^Head/.test(o.name)) { const v = new THREE.Vector3(); o.getWorldPosition(v); hy = Math.max(hy, v.y); } }); CH3[id] = { g, h: hy > .5 && hy < 3 ? hy * 1.12 : 1.75 }; sprs.forEach(x => { if (x.userData.sk === id) setSpr(x, id); }); }, undefined, () => { ch3Want.delete(id); }); }
 function ch3Show(g, k) { const u = g.userData, C = CH3[k]; if (!C) return false;
   if (u.c3 && u.c3k !== k) { u.c3.root.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); }); g.remove(u.c3.root); u.c3 = null; }
@@ -1482,7 +1460,7 @@ gI.add(box(3.6, .9, .5, M_({ color: 0x1c1714 }), 0, .45, 0));
 ['key', 'fuse', 'gun', 'medkit', 'battery', 'note'].forEach((ty, i) => { const m = itemMesh(ty); m.scale.setScalar(1.7); m.position.set(-1.4 + i * .56, 1.3, 0); gI.add(m); });
 gI.visible = false;
 function setView(v) { view = v; scene.fog.density = v === 'play' || v === 'interior' ? BASEFOG : v === 'ext' ? .011 : .05;
-  moon.intensity = v === 'ext' ? 1.5 : 0; amb.intensity = v === 'ext' ? 1.5 : .85; stKey.intensity = v === 'studio' ? 2.4 : 0; stRim.intensity = v === 'studio' ? 1.6 : 0;
+  moon.intensity = v === 'ext' ? 1.5 : 0; amb.intensity = v === 'ext' ? 1.5 : .85; stKey.intensity = v === 'studio' ? 5 : 0; stRim.intensity = v === 'studio' ? 1.6 : 0;
   if (v !== 'play') flash.intensity = v === 'interior' ? 1.7 : 0; }
 
 /* ---------- Ses / Audio ---------- */
@@ -2056,7 +2034,7 @@ function galCam(now, dt) { const a = RM ? .6 : now / 3500, gi = galI - SC.length
   const lo = innerHeight < 480 ? .5 : 0;   // kısa ekranda alt şerit modeli örtmesin diye bakışı aşağı al
   if (gi === 1) { const b = Math.sin(a) * .5; camera.position.set(ST.x + Math.sin(b) * 3.7, 1.4, ST.z + Math.cos(b) * 3.7); camera.lookAt(ST.x, 1 - lo, ST.z); return; }
   if (gi === 2) { const b = Math.sin(a) * .55; camera.position.set(ST.x + Math.sin(b) * 2.7, 1.55, ST.z + Math.cos(b) * 2.7); camera.lookAt(ST.x, 1.25 - lo, ST.z); gI.children.forEach((m, i) => { if (i) m.rotation.y = a * 1.5; }); return; }
-  const tall = gi === 0, r = tall ? 4.3 : 3; camera.position.set(ST.x + Math.sin(a) * r, tall ? 1.9 : 1.4, ST.z + Math.cos(a) * r); camera.lookAt(ST.x, (tall ? 1.55 : 1.05) - lo, ST.z);
+  const tall = gi === 0, r = tall ? 3.7 : 3, b = Math.sin(a) * .9; camera.position.set(ST.x + Math.sin(b) * r, tall ? 1.7 : 1.4, ST.z + Math.cos(b) * r); camera.lookAt(ST.x, (tall ? 1.55 : 1.05) - lo, ST.z);
   if (tall) gM.userData.arms.forEach((ar, i) => ar.rotation.x = -.24 + Math.sin(now / 700 + i * 2) * .18); }
 
 /* ---------- Oyuncu / Player ---------- */
